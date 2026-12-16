@@ -1,0 +1,62 @@
+# Skills
+
+A collection of reusable skills for AI coding agents. Each skill lives in its own folder under [`skills/`](skills/) and includes a `SKILL.md` plus any supporting reference files it needs.
+
+## Available skills
+
+| Skill | Description |
+| --- | --- |
+| [`manager-update`](skills/manager-update/SKILL.md) | Turns a work session into a short, ready-to-paste status update for your manager. It leads with outcomes that matter, uses only verified facts, and keeps technical and process details out. |
+
+## Installation
+
+Clone the repository:
+
+```sh
+git clone https://github.com/abdalla93/skills.git
+cd skills
+```
+
+Copy the skill folder you want into your agent's skills directory. For example, to install `manager-update` for OpenCode:
+
+**PowerShell (Windows):**
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.config\opencode\skills" | Out-Null
+Copy-Item -Recurse -Force ".\skills\manager-update" "$HOME\.config\opencode\skills\"
+```
+
+**Bash (macOS / Linux):**
+
+```bash
+mkdir -p ~/.config/opencode/skills
+cp -R ./skills/manager-update ~/.config/opencode/skills/
+```
+
+If you use a different agent, copy the same folder into that agent's skills directory. Restart or reload the agent if the skill does not appear right away.
+
+To update an installed skill later:
+
+```sh
+git pull
+```
+
+Then copy the skill folder again.
+
+## Usage
+
+Invoke the skill directly, or ask for what it does in your own words. For example, after finishing a task in a coding session:
+
+- `@manager-update`
+- "Write a manager update for what we did this session."
+
+The skill produces a single paragraph you can paste into a message to your manager.
+
+## Adding a skill
+
+1. Create `skills/<skill-name>/SKILL.md`.
+2. Start `SKILL.md` with YAML frontmatter containing `name` and `description`.
+3. Put any long examples or supporting material in a `references/` folder next to `SKILL.md`.
+4. Add the skill to the table in this README.
+
+Keep each skill focused on one job and self-contained inside its folder.
