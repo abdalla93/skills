@@ -7,6 +7,7 @@ A collection of reusable skills for AI coding agents. Each skill lives in its ow
 | Skill | Description |
 | --- | --- |
 | [`manager-update`](skills/manager-update/SKILL.md) | Turns a work session into a short, ready-to-paste status update for your manager. It leads with outcomes that matter, uses only verified facts, and keeps technical and process details out. |
+| [`tech-lead-update`](skills/tech-lead-update/SKILL.md) | Turns a work session into a short, ready-to-paste status update for your tech lead. It keeps the technical detail they need (what changed, what it was verified against, what it affects) and leaves out process narration and hype. |
 
 ## Installation
 
@@ -47,10 +48,10 @@ Then copy the skill folder again.
 
 Invoke the skill directly, or ask for what it does in your own words. For example, after finishing a task in a coding session:
 
-- `@manager-update`
-- "Write a manager update for what we did this session."
+- `@manager-update` — "Write a manager update for what we did this session."
+- `@tech-lead-update` — "Write a tech lead update for what we did this session."
 
-The skill produces a single paragraph you can paste into a message to your manager.
+The skill produces a single paragraph you can paste into a message to your manager or tech lead.
 
 ## Adding a skill
 
