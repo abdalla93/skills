@@ -721,13 +721,7 @@ def _resolve_active_variant(guide: dict[str, Any], url: str) -> dict[str, Any] |
 
 def _resolve_route(cfg: dict[str, Any]) -> dict[str, Any] | None:
     """Resolve route name/role/note from top-level or nested cfg.route keys."""
-    route_cfg = cfg.get("route") if isinstance(cfg.get("route"), dict) else {}
-    route = {"name": cfg.get("route_name") or route_cfg.get("name"),
-             "role": cfg.get("route_role") or route_cfg.get("role"),
-             "note": cfg.get("route_note") or route_cfg.get("note")}
-    if not any(v for v in route.values()):
-        route = None
-    return route
+    return L.resolve_route(cfg)
 
 
 def _collect_warnings(stages: list[dict[str, Any]]) -> list[str]:

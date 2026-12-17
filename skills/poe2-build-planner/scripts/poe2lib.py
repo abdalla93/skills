@@ -151,6 +151,19 @@ def add_anomaly(stage: dict[str, Any], anomaly_type: str, message: str) -> None:
         anomalies.append({"type": anomaly_type, "message": message})
 
 
+def resolve_route(cfg: dict[str, Any]) -> dict[str, Any] | None:
+    """Resolve route name/role/note from top-level or nested cfg.route keys (None when all empty)."""
+    route_cfg = cfg.get("route") if isinstance(cfg.get("route"), dict) else {}
+    route = {
+        "name": cfg.get("route_name") or route_cfg.get("name"),
+        "role": cfg.get("route_role") or route_cfg.get("role"),
+        "note": cfg.get("route_note") or route_cfg.get("note"),
+    }
+    if not any(v for v in route.values()):
+        route = None
+    return route
+
+
 # ---------------------------------------------------------------------------
 # Point / level arithmetic (PoE 2 1.0)
 # ---------------------------------------------------------------------------
