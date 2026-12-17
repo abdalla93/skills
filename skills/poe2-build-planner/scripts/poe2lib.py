@@ -6,6 +6,7 @@ import copy
 import gzip
 import json
 import re
+import unicodedata
 import zlib
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -55,11 +56,119 @@ def rich_text(node) -> str:
         return "- " + inner + "\n"
     if t == "link":
         return inner
+    if t == "rotation-container":
+        return inner
+    if t == "rotation-title":
+        return (inner + "\n") if inner.strip() else ""
+    if t == "rotation":
+        lines = []
+        data = node.get("data") or {}
+        for phase in ("opener", "loop"):
+            parts = []
+            for it in data.get(phase) or []:
+                if not isinstance(it, dict):
+                    continue
+                nm = ((it.get("entity") or {}).get("name") or "").strip()
+                if not nm:
+                    continue
+                hint = (it.get("hint") or "").strip()
+                parts.append(f"{nm} ({hint})" if hint else nm)
+            if parts:
+                lines.append(" -> ".join(parts))
+        return ("\n".join(lines) + "\n") if lines else ""
+    if t == "rotation-description":
+        return (inner + "\n") if inner.strip() else ""
     return inner
 
 
 def strip_braces(s: str) -> str:
     return (s or "").replace("{", "(").replace("}", ")")
+
+
+def to_ascii(s: str) -> str:
+    """Normalise common Unicode punctuation to plain ASCII (safe for .build note text)."""
+    if not s:
+        return ""
+    repl = {
+        "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
+        "\u2013": "-", "\u2014": "-", "\u2026": "...", "\u00a0": " ",
+        "\u2022": "-", "\u2192": "->", "\u00d7": "x",
+    }
+    for k, v in repl.items():
+        s = s.replace(k, v)
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("ascii")
+    return s
+
+
+def plain_note_text(s: str, strip_markup: bool = False) -> str:
+    """Make guide text safe for .build descriptions/additional_text: ASCII, no brace markup."""
+    s = to_ascii(s or "").replace("\r", "\n")
+    if strip_markup:
+        s = re.sub(r"<[^>]+>", "", s)
+    s = strip_braces(s)
+    s = re.sub(r"[ \t]+\n", "\n", s)
+    s = re.sub(r"\n{3,}", "\n\n", s)
+    return s.strip()
+
+
+# ---------------------------------------------------------------------------
+# Point / level arithmetic (PoE 2 1.0)
+# ---------------------------------------------------------------------------
+
+LEVEL_UP_POINTS_MAX = 99            # levels 2..100
+CAMPAIGN_POINTS_STANDARD = 24       # standard campaign quest passive points
+CAMPAIGN_POINTS_EXTRA = 2           # two single-point optional rewards
+ASCENDANCY_POINTS_TOTAL = 8         # 4 in campaign + 4 from endgame trials, separate pool
+
+
+def level_for_regular_points(points, campaign_points=CAMPAIGN_POINTS_STANDARD):
+    """Naive derived level for a regular passive-point total (None if impossible with that budget).
+
+    Regular points = (character level - 1) level-up points + campaign_points.  This ignores
+    points that are not yet available at low levels, so treat low-level results as estimates.
+    """
+    if points is None:
+        return None
+    lap = int(points) - int(campaign_points)
+    if lap < 0 or lap > LEVEL_UP_POINTS_MAX:
+        return None
+    return lap + 1
+
+
+def point_math(regular_points):
+    """Derived level checks used when planner exports carry no character level (level_interval [0,100])."""
+    max_standard = LEVEL_UP_POINTS_MAX + CAMPAIGN_POINTS_STANDARD
+    max_extra = LEVEL_UP_POINTS_MAX + CAMPAIGN_POINTS_STANDARD + CAMPAIGN_POINTS_EXTRA
+    return {
+        "regular_points": regular_points,
+        "max_regular_standard": max_standard,
+        "max_regular_with_extra": max_extra,
+        "level_with_24_campaign": level_for_regular_points(regular_points, CAMPAIGN_POINTS_STANDARD),
+        "level_with_26_campaign": level_for_regular_points(regular_points, CAMPAIGN_POINTS_STANDARD + CAMPAIGN_POINTS_EXTRA),
+        "over_budget": regular_points is not None and regular_points > max_extra,
+        "ascendancy_points_separate": ASCENDANCY_POINTS_TOTAL,
+    }
+
+
+def regular_points_at_level(level, campaign_points=CAMPAIGN_POINTS_STANDARD, extra_rewards=0):
+    """Regular passive points available at a character level (levels 2-100 -> 1 point each)."""
+    try:
+        lv = max(1, min(int(level), 100))
+    except Exception:
+        return 0
+    return (lv - 1) + int(campaign_points) + int(extra_rewards)
+
+
+POINT_MATH_REFERENCE = (
+    "Levels 2-100 grant 99 passive points (1 per level-up). The standard 1.0 campaign grants "
+    "24 regular passive points from quests (26 with both extra single-point rewards), so a Lv 100 "
+    "character has up to 123 regular points (125 with both extras). Ascendancy points (up to 8: "
+    "4 in the campaign, 4 from endgame trials) and Weapon Set passive points (up to 24 from dedicated "
+    "Weapon Set Passive Skill Point quest rewards) are separate pools and are NOT paid for from the "
+    "regular pool. Derived checks: 72 regular points ~Lv 49-53 depending on campaign progress; 97 "
+    "~Lv 74 with all 24 campaign points; 114 ~Lv 91 (or ~Lv 89 with both extras); 124 needs both "
+    "extras and ~Lv 99-100."
+)
 
 
 # ---------------------------------------------------------------------------
@@ -87,6 +196,21 @@ class GameData:
                     self.asc_by_id[aid] = {"class": cls.get("name"), "name": asc.get("name") or aid}
                     if asc.get("name"):
                         self.asc_id_by_name[asc["name"].lower()] = aid
+        # Lower-cased node names for stale-note cross-checks (planner notes can mention
+        # ascendancy or passive names that no longer exist in the 1.0 tree export).
+        self.node_names_lower = set()
+        for n in self.nodes_by_id.values():
+            nm = (n.get("name") or "").strip()
+            if nm:
+                self.node_names_lower.add(nm.lower())
+        self.asc_notable_names_lower = {
+            (n.get("name") or "").strip().lower()
+            for n in self.nodes_by_id.values()
+            if n.get("isNotable") and n.get("ascendancyId") and n.get("name")
+        }
+
+    def has_node_name(self, name):
+        return (name or "").strip().lower() in self.node_names_lower
 
     def node(self, node_id):
         return self.nodes_by_id.get(node_id)
