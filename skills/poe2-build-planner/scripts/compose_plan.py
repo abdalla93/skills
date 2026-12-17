@@ -16,20 +16,25 @@ Examples:
       --guide out-high/builds/maxroll_summary.json --out out --builds-subdir builds/
 """
 from __future__ import annotations
-import argparse, json, re, sys
+
+import argparse
+import json
+import re
+import sys
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import poe2lib as plib
 
-SLOT_NAMES = {
+SLOT_NAMES: dict[str, str] = {
     "Weapon1": "Weapon (set 1)", "Weapon2": "Weapon (set 2)", "Offhand1": "Off-hand (set 1)", "Offhand2": "Off-hand (set 2)",
     "Weapon3": "Weapon (set 3)", "Offhand3": "Off-hand (set 3)", "Helm1": "Helmet", "BodyArmour1": "Body armour",
     "Gloves1": "Gloves", "Boots1": "Boots", "Amulet1": "Amulet", "Ring1": "Ring 1", "Ring2": "Ring 2", "Ring3": "Ring 3", "Belt1": "Belt",
 }
-FLASK_SLOTS = ["Life flask", "Mana flask", "Charm 1", "Charm 2", "Charm 3"]
-PLANNER_SLOT_LABELS = {
+FLASK_SLOTS: list[str] = ["Life flask", "Mana flask", "Charm 1", "Charm 2", "Charm 3"]
+PLANNER_SLOT_LABELS: dict[str, str] = {
     "Weapon": "Weapon (set 1)", "Offhand": "Off-hand (set 1)", "Weapon2": "Weapon (set 2)", "Offhand2": "Off-hand (set 2)",
     "Weapon3": "Weapon (set 3)", "Offhand3": "Off-hand (set 3)", "Helm": "Helmet", "Helmet": "Helmet",
     "BodyArmour": "Body armour", "Body": "Body armour", "Gloves": "Gloves", "Boots": "Boots", "Belt": "Belt",
@@ -37,7 +42,7 @@ PLANNER_SLOT_LABELS = {
     "Flask1": "Life flask", "Flask2": "Mana flask", "Charm1": "Charm 1", "Charm2": "Charm 2", "Charm3": "Charm 3",
     "Charm4": "Charm 4", "Charm5": "Charm 5", "Charm6": "Charm 6",
 }
-ANOMALY_LABELS = {
+ANOMALY_LABELS: dict[str, str] = {
     "missing_ascendancy": "Missing ascendancy in this export",
     "ascendancy_frontloaded": "Campaign ascendancy front-loading",
     "stale_widget_note_nodes": "Stale planner note text (cross-checked against 1.0 tree)",
@@ -49,7 +54,7 @@ ANOMALY_LABELS = {
     "tree_mismatch": "Downloaded `.build` differs from guide state",
     "support_gem_not_in_bundled_db": "Support gem missing from bundled gem database",
 }
-WIDGET_LABELS = {
+WIDGET_LABELS: dict[str, str] = {
     "descriptionPoeEquipment": "Gear rules",
     "descriptionPoeSkillGems": "Skill gems / rotations",
     "descriptionPoe2PassiveTree": "Passive tree notes",
@@ -59,9 +64,16 @@ WIDGET_LABELS = {
     "equipment": "Equipment notes",
     "ascendancy": "Ascendancy notes",
 }
+MAX_GEAR_MODS: int = 4
+MAX_GEAR_REF_MODS: int = 6
+MAX_GEAR_REF_PRIORITY: int = 6
+MAX_GEAR_REF_STATS: int = 5
+MAX_ENDGAME_MODS: int = 5
+STAGE_STEP_CHUNK_SIZE: int = 10
 
 
-def slot_label(entry):
+def slot_label(entry: dict[str, Any]) -> str:
+    """Human-readable inventory slot label for a .build inventory slot entry."""
     iid = entry.get("inventory_id", "")
     x = int(entry.get("slot_x", 0) or 0)
     if iid == "Flask1":
@@ -76,7 +88,8 @@ def slot_label(entry):
     return SLOT_NAMES.get(iid, iid)
 
 
-def plain_markup(text):
+def plain_markup(text: str | None) -> str:
+    """Strip HTML tags/braces and decode common HTML entities for terminal-safe display."""
     s = re.sub(r"<[^>]+>", "", text or "")
     s = s.replace("{", "").replace("}", "")
     s = s.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').replace("&#x27;", "'")
@@ -84,16 +97,17 @@ def plain_markup(text):
     return s
 
 
-def cell(text):
+def cell(text: Any) -> str:
     """Escape a value for a Markdown table cell."""
     return re.sub(r"\s+", " ", str(text or "")).replace("|", "\\|").strip()
 
 
-def strip_num(s):
+def strip_num(s: str | None) -> str:
+    """Remove a leading 'N. ' numbering prefix from a tooltip/mod line."""
     return re.sub(r"^\d+\.\s*", "", (s or "").strip())
 
 
-def _band_text(li):
+def _band_text(li: Any) -> str:
     """Render a level_interval ([lo, hi] or int) as 'Lv lo-hi' (or '' when absent)."""
     if isinstance(li, (list, tuple)) and len(li) == 2:
         lo, hi = li
@@ -104,7 +118,8 @@ def _band_text(li):
     return ""
 
 
-def gear_rows(inv, max_mods=4):
+def gear_rows(inv: list[dict[str, Any]], max_mods: int = MAX_GEAR_MODS) -> list[tuple[str, str, str, str]]:
+    """Convert inventory slots into (slot, title, mods, band) table rows."""
     rows = []
     for e in inv:
         raw = plain_markup(e.get("additional_text") or "")
@@ -125,12 +140,14 @@ def gear_rows(inv, max_mods=4):
     return rows
 
 
-def promo_filter(text):
+def promo_filter(text: str | None) -> str:
+    """Drop promotional self-plug lines from guide text."""
     drop = ("Come chill", "Click HERE", "Watch me LIVE", "Join our Discord", "Find my video", "This will be developed")
     return "\n".join(ln for ln in (text or "").splitlines() if not any(p in ln for p in drop)).strip()
 
 
-def fmt_passive_diff(arr):
+def fmt_passive_diff(arr: list[dict[str, Any]]) -> str:
+    """Format passive diff items: key notables/keystones first, then filler name counts."""
     key = [x for x in arr if x.get("notable") or x.get("keystone")]
     filler = []
     for x in arr:
@@ -146,14 +163,16 @@ def fmt_passive_diff(arr):
     return "; ".join(parts) if parts else "—"
 
 
-def counts_text(c):
+def counts_text(c: dict[str, Any]) -> str:
+    """Render passive counts as 'total total = main/asc + WS1 + WS2 (+ WS3)'."""
     bits = [f"{c['main']} main/asc", f"{c.get('weapon_set_1', 0)} WS1", f"{c.get('weapon_set_2', 0)} WS2"]
     if c.get("weapon_set_3"):
         bits.append(f"{c['weapon_set_3']} WS3")
     return f"{c['total']} total = " + " + ".join(bits)
 
 
-def fmt_steps(steps, ws, chunk=10):
+def fmt_steps(steps: list[dict[str, Any]], ws: int | None, chunk: int = STAGE_STEP_CHUNK_SIZE) -> list[str]:
+    """Render allocation steps for one weapon set in chunks of `chunk`."""
     sel = [x for x in steps if x.get("weapon_set") == ws]
     if not sel:
         return []
@@ -166,21 +185,24 @@ def fmt_steps(steps, ws, chunk=10):
     return out
 
 
-def stage_code(s):
+def stage_code(s: dict[str, Any]) -> str:
+    """Return a stage's display code (configured code or numeric number)."""
     c = s.get("code")
     if c is not None and str(c).strip():
         return str(c).strip()
     return str(s.get("number", "?"))
 
 
-def stage_regular_points(s):
+def stage_regular_points(s: dict[str, Any]) -> int:
+    """Return regular (non-ascendancy) passive point count, with fallback from total counts."""
     c = s.get("counts") or {}
     if c.get("regular_points") is not None:
         return c.get("regular_points")
     return (c.get("total") or 0) - (c.get("ascendancy_nodes") or 0)
 
 
-def level_source_kind(s):
+def level_source_kind(s: dict[str, Any]) -> str:
+    """Classify a stage's level band source as explicit, derived or unknown."""
     src = (s.get("level_range_source") or "").lower()
     if src in ("explicit", "title"):
         return "explicit"
@@ -191,11 +213,13 @@ def level_source_kind(s):
     return "unknown"
 
 
-def rng_text(rng):
+def rng_text(rng: Any) -> str:
+    """Strip a leading '~' from a level range string."""
     return re.sub(r"^~\s*", "", str(rng or "")).strip()
 
 
-def level_display(s, for_table=False):
+def level_display(s: dict[str, Any]) -> str:
+    """Render a compact level target for stage tables/options (point-math estimate when unknown)."""
     rng = rng_text(s.get("level_range"))
     kind = level_source_kind(s)
     if rng and kind == "explicit":
@@ -211,7 +235,8 @@ def level_display(s, for_table=False):
     return "not stated"
 
 
-def level_paragraph(s):
+def level_paragraph(s: dict[str, Any]) -> str:
+    """Build the stage 'Goal & level band' paragraph with level source and point math."""
     rng = rng_text(s.get("level_range"))
     kind = level_source_kind(s)
     note = s.get("level_note")
@@ -249,18 +274,21 @@ def level_paragraph(s):
     return " ".join(bits)
 
 
-def anomaly_text(a):
+def anomaly_text(a: Any) -> str:
+    """Return the textual message for an anomaly dict or string."""
     if isinstance(a, dict):
         return a.get("message") or a.get("type") or str(a)
     return str(a)
 
 
-def anomaly_label(a):
+def anomaly_label(a: Any) -> str:
+    """Return the human-readable label for an anomaly dict's type."""
     typ = a.get("type") if isinstance(a, dict) else ""
     return ANOMALY_LABELS.get(typ, typ.replace("_", " ").capitalize() or "Flag")
 
 
-def passive_signature(s):
+def passive_signature(s: dict[str, Any]) -> frozenset[tuple[Any, Any]]:
+    """Set of (node id, weapon_set) pairs allocated by a stage."""
     out = set()
     for key, ws in (("main", None), ("weapon_set_1", 1), ("weapon_set_2", 2), ("weapon_set_3", 3)):
         for x in (s.get("passives") or {}).get(key) or []:
@@ -268,12 +296,13 @@ def passive_signature(s):
     return frozenset(out)
 
 
-def passive_changes(a, b):
-    """Passive changes from stage a to stage b."""
+def passive_changes(a: dict[str, Any], b: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Return (removed, added) passive info lists from stage a to stage b."""
     ka, kb = passive_signature(a), passive_signature(b)
     removed = ka - kb
     added = kb - ka
-    def names_for(keys):
+
+    def names_for(keys: set[tuple[Any, Any]]) -> list[dict[str, Any]]:
         name_by = {}
         for st in (a, b):
             for key, ws in (("main", None), ("weapon_set_1", 1), ("weapon_set_2", 2), ("weapon_set_3", 3)):
@@ -283,11 +312,12 @@ def passive_changes(a, b):
     return names_for(removed), names_for(added)
 
 
-def _skill_id_map(s):
+def _skill_id_map(s: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Map skill id -> skill entry for a stage."""
     return {sk["id"]: sk for sk in s.get("skills") or []}
 
 
-def skill_changes(a, b):
+def skill_changes(a: dict[str, Any], b: dict[str, Any]) -> list[str]:
     """Return list of human-readable skill/support changes from a to b."""
     sa, sb = _skill_id_map(a), _skill_id_map(b)
     out = []
@@ -314,7 +344,8 @@ def skill_changes(a, b):
     return out
 
 
-def gear_name_map(s):
+def gear_name_map(s: dict[str, Any]) -> dict[str, str]:
+    """Map slot label -> displayed item name (inventory slots, else gear reference)."""
     out = {}
     for e in s.get("inventory_slots") or []:
         slot = slot_label(e)
@@ -333,7 +364,8 @@ def gear_name_map(s):
     return out
 
 
-def gear_changes(a, b):
+def gear_changes(a: dict[str, Any], b: dict[str, Any]) -> list[str]:
+    """Return human-readable gear slot changes from stage a to stage b."""
     ga, gb = gear_name_map(a), gear_name_map(b)
     if ga == gb:
         return []
@@ -350,7 +382,7 @@ def gear_changes(a, b):
     return out
 
 
-def comparison_lines(base, cur):
+def comparison_lines(base: dict[str, Any], cur: dict[str, Any]) -> list[str]:
     """Compare two related stages (parallel option or same-tree variant) without claiming a respec."""
     lines = []
     pb, pc = passive_signature(base), passive_signature(cur)
@@ -382,7 +414,7 @@ def comparison_lines(base, cur):
     return lines
 
 
-def fmt_gear_reference(s):
+def fmt_gear_reference(s: dict[str, Any]) -> list[str]:
     """Render the gear reference (planner state + browser tooltips) for a stage whose .build has 0 inventory_slots."""
     ref = s.get("gear_reference") or {}
     items = ref.get("items") or []
@@ -412,9 +444,9 @@ def fmt_gear_reference(s):
             if meta_bits:
                 item_txt += f" ({', '.join(meta_bits)})"
             mods = it.get("mods") or []
-            mods_txt = "; ".join(mods[:6]) + ("; ..." if len(mods) > 6 else "")
+            mods_txt = "; ".join(mods[:MAX_GEAR_REF_MODS]) + ("; ..." if len(mods) > MAX_GEAR_REF_MODS else "")
             prio = it.get("stat_priority") or []
-            prio_txt = "; ".join(f"{i + 1}. {p}" for i, p in enumerate(prio[:6])) + ("; ..." if len(prio) > 6 else "")
+            prio_txt = "; ".join(f"{i + 1}. {p}" for i, p in enumerate(prio[:MAX_GEAR_REF_PRIORITY])) + ("; ..." if len(prio) > MAX_GEAR_REF_PRIORITY else "")
         else:
             nm = it.get("name") or "(unnamed in planner state)"
             uid = f", unique id `{it['unique_id']}`" if it.get("unique_id") else ""
@@ -427,7 +459,7 @@ def fmt_gear_reference(s):
                 meta_bits.append(f"iLvl {it['item_level']}")
             item_txt += f" (planner state only{uid}" + (f"; {', '.join(meta_bits)}" if meta_bits else "") + "; hover tooltip not captured)"
             stats = it.get("stats") or []
-            mods_txt = "internal stat ids: " + "; ".join(f"{x['stat']}={x['value']}" for x in stats[:5]) + ("; ..." if len(stats) > 5 else "") if stats else "—"
+            mods_txt = "internal stat ids: " + "; ".join(f"{x['stat']}={x['value']}" for x in stats[:MAX_GEAR_REF_STATS]) + ("; ..." if len(stats) > MAX_GEAR_REF_STATS else "") if stats else "—"
             prio_txt = "—"
         out.append(f"| {slot} | {cell(item_txt)} | {cell(mods_txt) or '—'} | {cell(prio_txt) or '—'} |")
     out.append("")
@@ -438,7 +470,8 @@ def fmt_gear_reference(s):
     return out
 
 
-def fmt_jewels_coins(s):
+def fmt_jewels_coins(s: dict[str, Any]) -> list[str]:
+    """Render planner-state jewels and coins lines for a stage (not representable in .build)."""
     out = []
     jewels = s.get("jewels") or []
     if jewels:
@@ -456,36 +489,14 @@ def fmt_jewels_coins(s):
     return out
 
 
-def save_point_math(s):
-    pm = plib.point_math(stage_regular_points(s))
-    s["_point_math"] = pm
-    return pm
-
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--moba", "--guide", dest="guides", action="append", required=True,
-                    help="guide summary JSON (Mobalytics or Maxroll); repeat --guide for multiple sources/planners")
-    ap.add_argument("--endgame", default=None, help="poeninja_summary.json; omit for a guide-only plan")
-    ap.add_argument("--out", required=True)
-    ap.add_argument("--solvedexile-link", default=None)
-    ap.add_argument("--builds-subdir", default="", help="relative prefix to build files from the plan, e.g. builds/")
-    ap.add_argument("--filename", default="step-by-step-plan.md")
-    ap.add_argument("--title", default=None, help="override plan title")
-    args = ap.parse_args()
-
-    guides = [json.loads(Path(p).read_text(encoding="utf-8-sig")) for p in args.guides]
-    E = json.loads(Path(args.endgame).read_text(encoding="utf-8-sig")) if args.endgame else None
-    outdir = Path(args.out); outdir.mkdir(parents=True, exist_ok=True)
-    pref = args.builds_subdir
-
-    # ------------------------------------------------------------------ build source / route / stage structures
+def _prepare_sources(guides: list[dict[str, Any]], guide_paths: list[str]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Copy stages and build per-source records (tag, labels, route) in guide order."""
     sources = []
     all_stages = []
     for gi, G in enumerate(guides):
         meta = G.get("meta") or {}
         src = G.get("source") or meta.get("source") or "guide"
-        raw_title = meta.get("raw_name") or meta.get("name") or Path(args.guides[gi]).stem
+        raw_title = meta.get("raw_name") or meta.get("name") or Path(guide_paths[gi]).stem
         rec = {
             "idx": len(sources), "tag": f"S{len(sources) + 1}", "summary": G, "meta": meta, "source": src,
             "source_label": {"maxroll": "Maxroll", "mobalytics": "Mobalytics", "poe.ninja": "poe.ninja"}.get(src, src.title()),
@@ -504,10 +515,16 @@ def main():
             rec["stages"].append(s)
             all_stages.append(s)
         sources.append(rec)
+    return sources, all_stages
 
+
+def _build_routes(
+    sources: list[dict[str, Any]],
+    multi_sources: bool,
+) -> tuple[list[dict[str, Any]], bool]:
+    """Group sources into routes by shared route name and precompute parallel groups."""
     # Routes: sources that share a route name are one continuous route; distinct route names are alternative routes.
     routes = []
-    multi_sources = len(guides) > 1
     for src in sources:
         r = src["route"] or {}
         rname = r.get("name")
@@ -541,18 +558,26 @@ def main():
             for s in arr:
                 group_by_stage[id(s)] = k
         route["group_by_stage"] = group_by_stage
+    return routes, multi_routes
 
-    meta = sources[0]["meta"]
-    source0 = sources[0]
-    em = E["meta"] if E else None
-    esc = E["source_counts"] if E else None
-    end_pass = E["passives"] if E else None
-    end_hl = E["highlights"] if E else None
-    raw_title = source0["raw_title"]
 
-    # ------------------------------------------------------------------ header
-    out = []
-    w = out.append
+def _any_pob_available(sources: list[dict[str, Any]]) -> Any:
+    """Return truthy when any source summary carries a PoB2 code."""
+    return any((s["meta"].get("pob_code_available") or (s["meta"].get("pob_code") and str(s["meta"].get("pob_code")).strip())) for s in sources)
+
+
+def _render_header(
+    w: Any,
+    args: argparse.Namespace,
+    sources: list[dict[str, Any]],
+    guides: list[dict[str, Any]],
+    routes: list[dict[str, Any]],
+    E: dict[str, Any] | None,
+    em: dict[str, Any] | None,
+    multi_sources: bool,
+    multi_routes: bool,
+) -> None:
+    """Render the plan title and introductory framing paragraphs."""
     if args.title:
         title_line = args.title
     else:
@@ -580,6 +605,15 @@ def main():
         w("**How to read this plan:** " + "; ".join(bits) + ".")
     w("")
 
+
+def _render_sources(
+    w: Any,
+    sources: list[dict[str, Any]],
+    all_stages: list[dict[str, Any]],
+    E: dict[str, Any] | None,
+    em: dict[str, Any] | None,
+) -> None:
+    """Render the Sources section, format-appropriate dates, active variants and level-band note."""
     # ------------------------------------------------------------------ sources
     w("## Sources (PoE 2 1.0; dates from source snapshots)")
     w("")
@@ -618,6 +652,15 @@ def main():
         w("> **Level-band note:** Only level ranges written in a variant title, in the planner profile metadata (`buildMetadata.minLevel`: Maxroll's export panel shows the profile as `<name> (Lv.N+)`), or marked `explicit` in config are stated by the source. Bands labelled **derived** are estimates from the stage config or passive-point arithmetic; **not stated** means the source export has no character-level label (Maxroll `.build` files typically tag every entry `level_interval: [0, 100]`, though one export can bundle several gear/skill level bands). **Point math:** 99 points from levels 2–100 + 24 standard campaign quest points (26 with the two extra single-point rewards) = up to **123 / 125 regular points**; the **8 ascendancy points are separate** (4 in the campaign + 4 from endgame trials).")
         w("")
 
+
+def _render_format_reality(
+    w: Any,
+    sources: list[dict[str, Any]],
+    E: dict[str, Any] | None,
+    all_stages: list[dict[str, Any]],
+    any_pob: Any,
+) -> None:
+    """Render the format reality check and PoB2-code / embedded-notes availability paragraphs."""
     # ------------------------------------------------------------------ format reality
     w("## Format reality check")
     w("")
@@ -629,7 +672,6 @@ def main():
     w("")
     w("SolvedExile and the in-game Build Planner are **not the same system**. SolvedExile reads raw PoB2 codes/links, XML and `.build` files; the game only reads `.build` files (or account subscriptions).")
     w("")
-    any_pob = any((s["meta"].get("pob_code_available") or (s["meta"].get("pob_code") and str(s["meta"].get("pob_code")).strip())) for s in sources)
     if not E:
         if not any_pob:
             w("**No PoB2 code is available from the supplied source(s).** Maxroll planners export `.build` files only, and Mobalytics guides may have an empty `pobCode` / no code in the Path of Building Code widget. No synthetic PoB2 code was generated, so there is **no `.pob.txt`** and **no full-stat SolvedExile calculation** in this bundle. `.build` guide imports compute 0 DPS; full DPS requires a real PoB2 code or manual gear/gem/config setup in SolvedExile or PoB2.")
@@ -644,6 +686,21 @@ def main():
         w("Guide notes can optionally be embedded into stage `.build` descriptions and `skills[].additional_text` with `scripts/enrich_build_notes.py`; SolvedExile's Notes tab displays them automatically after a guide import. Notes improve the guide preview only, not DPS.")
         w("")
 
+
+def _render_stage_map(
+    w: Any,
+    args: argparse.Namespace,
+    sources: list[dict[str, Any]],
+    routes: list[dict[str, Any]],
+    all_stages: list[dict[str, Any]],
+    E: dict[str, Any] | None,
+    em: dict[str, Any] | None,
+    esc: dict[str, Any] | None,
+    multi_sources: bool,
+    multi_routes: bool,
+    pref: str,
+) -> None:
+    """Render the stage map/options table, SolvedExile link and import instructions."""
     # ------------------------------------------------------------------ stage map + routes/options
     w("## Stage map")
     w("")
@@ -676,7 +733,7 @@ def main():
     hdr = ["#"] + (["Route"] if multi_routes else []) + (["Source"] if multi_sources else []) + ["Stage", "Level target", "Ascendancy", "Passives (unique)", "Active skill groups", "File for the game", "SolvedExile"]
     w("| " + " | ".join(hdr) + " |")
     w("|" + "---|" * len(hdr))
-    def map_row(s):
+    def map_row(s: dict[str, Any]) -> None:
         asc = s.get("ascendancy_name") or "?"
         if (s.get("counts") or {}).get("ascendancy_nodes", 0) == 0:
             asc += " (no asc. nodes in export)"
@@ -685,7 +742,7 @@ def main():
             row.append(s.get("_route_name") or "—")
         if multi_sources:
             row.append(s.get("_source_tag") or "—")
-        row += [s.get("title") or "?", level_display(s, True), asc, counts_text(s["counts"]), str(len(s.get("skills") or [])),
+        row += [s.get("title") or "?", level_display(s), asc, counts_text(s["counts"]), str(len(s.get("skills") or [])),
                 f"[`{pref}{s['files']['build']}`]({pref}{s['files']['build']})", f"Import `{pref}{s['files']['build']}` as a guide build"]
         w("| " + " | ".join(cell(x) for x in row) + " |")
     if multi_routes:
@@ -720,8 +777,11 @@ def main():
         w("- **SolvedExile:** `Builds -> Import -> Paste a build` (or `File`), choose Path of Exile 2, paste a PoB code or drop/select a `.build`. Guide `.build` files open as guide builds at the **Character level** set in the import preview (default 100): nothing is equipped and DPS is 0, and gear hints appear only in the **Items** tab as collapsed **Suggested** rows under the **Empty** slots, filtered to the level band that contains that level (set it to your level so the right band's hints show; a Weapon Set 2 hint such as a trap switch shows only with the **II** toggle). Notes embedded in a `.build` render in the **Notes** tab after import. No full PoB code is included in this bundle unless a source provides one.")
     w("")
 
+
+def _render_guide_sections(w: Any, sources: list[dict[str, Any]], multi_sources: bool) -> None:
+    """Render How the build plays plus dedicated guide reference and extra sections."""
     # ------------------------------------------------------------------ guide sections by category
-    def sections_matching(G, pattern):
+    def sections_matching(G: dict[str, Any], pattern: str) -> list[dict[str, Any]]:
         return [s for s in (G.get("guide_sections") or []) if re.search(pattern, s.get("title") or "", re.I)]
 
     playing_titles = re.compile(r"overview|how it plays|playstyle|how to play|how it works|mechanics|introduction", re.I)
@@ -814,249 +874,271 @@ def main():
             w(txt)
             w("")
 
-    # ------------------------------------------------------------------ stage rendering
-    def render_stage(s, prev_stage, heading_level, render_state, siblings=None, base_option=None):
-        h = "#" * heading_level
-        c = s["counts"]
-        code = stage_code(s)
-        kind = level_source_kind(s)
-        rng = rng_text(s.get("level_range"))
-        if rng and kind == "explicit":
-            lvl_suffix = f" (level ~{rng})"
-        elif rng:
-            lvl_suffix = f" (derived level target ~{rng})"
+
+def _render_stage(
+    w: Any,
+    s: dict[str, Any],
+    prev_stage: dict[str, Any] | None,
+    heading_level: int,
+    render_state: dict[str, Any],
+    sources: list[dict[str, Any]],
+    all_stages: list[dict[str, Any]],
+    pref: str,
+    base_option: dict[str, Any] | None = None,
+) -> None:
+    """Render one stage section: header, comparisons, passives, skills, notes, gear and jewels."""
+    h = "#" * heading_level
+    c = s["counts"]
+    code = stage_code(s)
+    kind = level_source_kind(s)
+    rng = rng_text(s.get("level_range"))
+    if rng and kind == "explicit":
+        lvl_suffix = f" (level ~{rng})"
+    elif rng:
+        lvl_suffix = f" (derived level target ~{rng})"
+    else:
+        lvl_suffix = " (no character-level band stated)"
+    w(f"{h} Stage {code} — {s.get('title')}{lvl_suffix} · {s.get('ascendancy_name') or '?'}")
+    w("")
+    src = sources[s["_source_idx"]]
+    src_note = f" — {src['source_label']} `{src['tag']}` [{src['raw_title']}]({src['url']})"
+    rep = ""
+    if s.get("level") is not None and kind in ("explicit", "derived"):
+        origin = (s.get("level_range_origin") or "").strip().lower()
+        if origin == "planner profile metadata":
+            rep_origin = "from planner profile metadata"
+        elif origin == "config" or kind == "derived":
+            rep_origin = "from config"
         else:
-            lvl_suffix = " (no character-level band stated)"
-        w(f"{h} Stage {code} — {s.get('title')}{lvl_suffix} · {s.get('ascendancy_name') or '?'}")
+            rep_origin = "from title"
+        rep = f" Representative level for calculations: {s['level']} ({rep_origin})."
+    w(f"**File for the game:** [`{pref}{s['files']['build']}`]({pref}{s['files']['build']}) · **Source variant:** `{s.get('raw_title') or s.get('title')}`{src_note}.{rep}")
+    w("")
+    w(f"**Goal & level band:** follow this stage's tree, gem links and gear checklist; use it until the next stage's requirements are met. {level_paragraph(s)}")
+    w("")
+    if s.get("level_note") and kind == "explicit":
+        w(f"*Level note:* {s['level_note']}")
         w("")
-        src = sources[s["_source_idx"]]
-        src_note = f" — {src['source_label']} `{src['tag']}` [{src['raw_title']}]({src['url']})"
-        rep = ""
-        if s.get("level") is not None and kind in ("explicit", "derived"):
-            origin = (s.get("level_range_origin") or "").strip().lower()
-            if origin == "planner profile metadata":
-                rep_origin = "from planner profile metadata"
-            elif origin == "config" or kind == "derived":
-                rep_origin = "from config"
-            else:
-                rep_origin = "from title"
-            rep = f" Representative level for calculations: {s['level']} ({rep_origin})."
-        w(f"**File for the game:** [`{pref}{s['files']['build']}`]({pref}{s['files']['build']}) · **Source variant:** `{s.get('raw_title') or s.get('title')}`{src_note}.{rep}")
+    if s.get("description"):
+        desc = promo_filter(plain_markup(s.get("description") or "").strip())
+        if desc:
+            w("**Variant description (guide):**")
+            w("")
+            w(desc)
+            w("")
+    # anomalies / flags
+    flags = s.get("anomalies") or []
+    if flags:
+        w("**Source-data flags for this stage:**")
         w("")
-        w(f"**Goal & level band:** follow this stage's tree, gem links and gear checklist; use it until the next stage's requirements are met. {level_paragraph(s)}")
+        for a in flags:
+            w(f"- **{anomaly_label(a)}:** {anomaly_text(a)}")
         w("")
-        if s.get("level_note") and kind == "explicit":
-            w(f"*Level note:* {s['level_note']}")
-            w("")
-        if s.get("description"):
-            desc = promo_filter(plain_markup(s.get("description") or "").strip())
-            if desc:
-                w("**Variant description (guide):**")
-                w("")
-                w(desc)
-                w("")
-        # anomalies / flags
-        flags = s.get("anomalies") or []
-        if flags:
-            w("**Source-data flags for this stage:**")
-            w("")
-            for a in flags:
-                w(f"- **{anomaly_label(a)}:** {anomaly_text(a)}")
-            w("")
-        # changes vs previous sequential stage (unless grouped option; options compare to sibling instead)
-        if prev_stage is not None:
-            comp = comparison_lines(prev_stage, s)
-            if comp:
-                w(f"**Changes vs previous stage (Stage {stage_code(prev_stage)} → Stage {code}):**")
-                w("")
-                for ln in comp:
-                    if ln.startswith("- "):
-                        w(ln)
-                    else:
-                        w("- " + ln)
-                w("")
-        if base_option is not None and base_option is not s:
-            comp = comparison_lines(base_option, s)
-            w(f"**Option comparison ({stage_code(base_option)} vs {code}):**")
+    # changes vs previous sequential stage (unless grouped option; options compare to sibling instead)
+    if prev_stage is not None:
+        comp = comparison_lines(prev_stage, s)
+        if comp:
+            w(f"**Changes vs previous stage (Stage {stage_code(prev_stage)} → Stage {code}):**")
             w("")
             for ln in comp:
-                w(("- " + ln) if not ln.startswith("- ") else ln)
-            w("")
-
-        # ---------------- passives
-        w(f"**Passive tree ({counts_text(c)} unique passives):**")
-        w("")
-        main_pass = s["passives"]["main"]
-        asc_not = [x["name"] for x in main_pass if x.get("ascendancy") and x.get("notable")]
-        asc_any = [x for x in main_pass if x.get("ascendancy")]
-        kstone = [x["name"] for x in main_pass if x.get("keystone")]
-        attr_counts = {"Strength": 0, "Dexterity": 0, "Intelligence": 0, "Any": 0}
-        for x in main_pass:
-            nid = x.get("id", "")
-            if x.get("name") == "Attribute":
-                if nid.startswith("strength"): attr_counts["Strength"] += 1
-                elif nid.startswith("dexterity"): attr_counts["Dexterity"] += 1
-                elif nid.startswith("intelligence"): attr_counts["Intelligence"] += 1
-                else: attr_counts["Any"] += 1
-        attr_txt = ", ".join(f"{k} {v}" for k, v in attr_counts.items() if v)
-        w(f"- Count: **{c['total']}** unique passives ({c['main']} main/ascendancy" + (f", {c['weapon_set_1']} WS1, {c['weapon_set_2']} WS2" if c.get('weapon_set_1') or c.get('weapon_set_2') else "") + (f", {c['weapon_set_3']} WS3" if c.get("weapon_set_3") else "") + ").")
-        if attr_txt:
-            w(f"- Attribute picks in this file: {attr_txt}.")
-        if asc_not:
-            w("- Ascendancy notables: " + ", ".join(f"**{n}**" for n in asc_not) + f" ({len(asc_any)} ascendancy entries in this `.build`).")
-        else:
-            other = next((o for o in all_stages if o is not s and (o.get("counts") or {}).get("ascendancy_nodes", 0) > 0), None)
-            extra = ""
-            if other is not None:
-                other_asc = ", ".join(f"**{n}**" for n in (other.get("counts") or {}).get("ascendancy_notables") or []) or "its ascendancy notables"
-                extra = f" Keep the {other['counts']['ascendancy_nodes']} ascendancy entries from Stage {stage_code(other)} ({other_asc}) — this export lists 0. "
-            w("- Ascendancy notables: none are listed in this `.build` export." + extra + ("Spend ascendancy points toward the notables in the guide's final variant as you unlock them." if not extra else "Finish the remaining points in the endgame trials."))
-        if kstone:
-            w("- Keystones: " + ", ".join(f"**{n}**" for n in kstone) + ".")
-        pr_main = [p for p in (s.get("priorities", {}).get("main") or []) if p.get("num") in {str(x.get("num")) for x in main_pass}]
-        pr_asc = [p for p in (s.get("priorities", {}).get("ascendancy") or []) if p.get("num") in {str(x.get("num")) for x in main_pass}]
-        prs = pr_main + pr_asc
-        new_pr = [p for p in prs if p["num"] not in render_state["prev_priority"]]
-        render_state["prev_priority"] |= {p["num"] for p in prs}
-        if new_pr:
-            w("- Notable order from the guide (new this stage): " + "; ".join(f"{j + 1}. {p['name']}" + (" *(keystone)*" if (p.get('type') or '').upper().startswith('KEY') else "") for j, p in enumerate(new_pr)) + ".")
-        for ws_key, ws_label, idx in (("weapon_set_1", "Weapon set 1", 1), ("weapon_set_2", "Weapon set 2", 2), ("weapon_set_3", "Weapon set 3", 3)):
-            arr = s["passives"].get(ws_key) or []
-            nums = {str(x.get("num")) for x in arr}
-            new_ws = [x for x in arr if str(x.get("num")) not in render_state["prev_ws"][idx]]
-            render_state["prev_ws"][idx] |= nums
-            if arr:
-                nots = [x["name"] for x in arr if x.get("notable") or x.get("keystone")]
-                same_as_prev = prev_stage is not None and passive_signature(prev_stage) == passive_signature(s)
-                w(f"- {ws_label}: {len(arr)} points" + ("; notables: " + ", ".join(f"**{n}**" for n in nots) if nots else "") + (f". New this stage: {len(new_ws)} points." if (not same_as_prev and len(new_ws) > 0) else "."))
-        w("")
-
-        steps = s.get("allocation_steps") or []
-        if steps:
-            w("**Passive allocation order (parsed from the export's Allocation Step notes):**")
-            w("")
-            for ws, label in ((None, "Main tree / ascendancy"), (1, "Weapon set 1"), (2, "Weapon set 2"), (3, "Weapon set 3")):
-                chunks = fmt_steps(steps, ws)
-                if chunks:
-                    w(f"- **{label}:**")
-                    for ch in chunks:
-                        w(f"  - {ch}")
-            w("")
-
-        # ---------------- skills
-        w("**Skills and supports:**")
-        w("")
-        w("| Active skill | Unlock level | Supports (in this stage) | New supports vs previous stage |")
-        w("|---|---:|---|---|")
-        cur_supports = {}
-        for sk in s["skills"]:
-            li = sk.get("level_interval")
-            if isinstance(li, list) and li and li[0] in (0, None):
-                unlock = "start"  # 0 means "no level restriction exported" (Maxroll exports [0, 100])
-            elif isinstance(li, list) and li:
-                unlock = str(li[0])
-            else:
-                unlock = "start" if not li else str(li)
-            sup_ids = [x["id"] for x in sk.get("supports") or []]
-            cur_supports[sk["id"]] = set(sup_ids)
-            old = render_state["prev_supports"].get(sk["id"], set())
-            new_s = [x["name"] for x in sk.get("supports") or [] if x["id"] not in old]
-            w(f"| **{sk['name']}** | {unlock} | {', '.join(x['name'] for x in sk.get('supports') or []) or '—'} | {', '.join(new_s) if new_s else '—'} |")
-        render_state["prev_supports"] = cur_supports
-        w("")
-        w("Unlock levels are the minimum character levels present on the export where available; `start` means no level restriction was exported (not proof of a level-1 requirement).")
-        late_unlocks = [f"{sk['name']} (level {sk['level_interval'][0]})" for sk in s["skills"] if isinstance(sk.get("level_interval"), list) and sk["level_interval"] and isinstance(s["level"], int) and sk["level_interval"][0] > s["level"]]
-        if late_unlocks:
-            w(f"Listed in this stage's export but with a later level requirement: {', '.join(late_unlocks)} — add them when available.")
-        w("")
-        noted = [sk for sk in s["skills"] if sk.get("additional_text")]
-        if noted:
-            w("**Skill usage notes (embedded in the `.build` `additional_text`):**")
-            w("")
-            for sk in noted:
-                note = re.sub(r"\s+", " ", plain_markup(sk.get("additional_text") or "")).strip()
-                w(f"- **{sk['name']}:** {note}")
-            w("")
-
-        # ---------------- widget notes (per-stage; show when new/changed vs previous in same group/sequence)
-        wn = s.get("widget_notes") or {}
-        prev_wn = (prev_stage.get("widget_notes") or {}) if prev_stage is not None else {}
-        unchanged = []
-        for key, text in wn.items():
-            txt = plain_markup(text or "").strip()
-            if not txt:
-                continue
-            label = WIDGET_LABELS.get(key, key)
-            if prev_wn.get(key) and plain_markup(prev_wn.get(key) or "").strip() == txt:
-                unchanged.append(label)
-                continue
-            w(f"**Guide widget — {label}:**")
-            w("")
-            if key == "skills" and s.get("rotations"):
-                for rot in s["rotations"]:
-                    parts = []
-                    label_r = rot.get("label") or "Rotation"
-                    for it in rot.get("sequence") or []:
-                        nm = it.get("name")
-                        hint = it.get("hint")
-                        if hint and hint != label_r:
-                            parts.append(f"{nm} *({hint})*")
-                        else:
-                            parts.append(nm)
-                    w(f"- **{label_r}:** " + " → ".join(parts))
-            else:
-                w(txt)
-            w("")
-        if unchanged:
-            w(f"*Guide widget notes unchanged from Stage {stage_code(prev_stage)}: {', '.join(unchanged)}.*")
-            w("")
-
-        # ---------------- gear
-        inv = s.get("inventory_slots") or []
-        prev_inv = prev_stage.get("inventory_slots") if prev_stage is not None else None
-        if inv:
-            if prev_inv is not None and inv == prev_inv:
-                w("**Gear checklist:** unchanged from the previous stage (the export has the same slots and notes). Keep following the gearing rules above.")
-                w("")
-            else:
-                w("**Gear checklist for this stage:**")
-                w("")
-                grows = gear_rows(inv)
-                band_set = {r[3] for r in grows if r[3]}
-                show_band = len(band_set) > 1
-                if show_band:
-                    w("| Slot | Level band | Base / unique | Key mods / stat priorities (first few) |")
-                    w("|---|---|---|---|")
-                    for slot, gtitle, mods, band in grows:
-                        w(f"| {cell(slot)} | {cell(band) or '—'} | {cell(gtitle)} | {cell(mods) or '—'} |")
+                if ln.startswith("- "):
+                    w(ln)
                 else:
-                    w("| Slot | Base / unique | Key mods / stat priorities (first few) |")
-                    w("|---|---|---|")
-                    for slot, gtitle, mods, band in grows:
-                        w(f"| {cell(slot)} | {cell(gtitle)} | {cell(mods) or '—'} |")
-                w("")
-                w("Gear entries are hints from the export (base/unique plus affix or stat-priority notes), not rolled items with full item data. Prioritise the listed mods and update slots as you go.")
-                if show_band:
-                    w("")
-                    w("Several gear sets are bundled in this `.build`; the Level band column is each entry's `level_interval` from the export (Maxroll exports all gear variants/skill steps with their level bands).")
-                w("")
-        else:
-            if s.get("gear_reference"):
-                if prev_inv == [] and prev_stage is not None and prev_stage.get("gear_reference") == s.get("gear_reference"):
-                    w("**Gear checklist:** identical gear reference to the previous stage; the `.build` export has 0 `inventory_slots`.")
-                    w("")
-                else:
-                    for ln in fmt_gear_reference(s):
-                        w(ln)
-            else:
-                w("**Gear checklist:** the `.build` export contains 0 `inventory_slots` and no gear reference was extracted. Capture planner gear with browser hover tooltips (`references/browser-recipes.md` §3) or use the planner page; the `.build` carries no gear hints.")
-                w("")
-        jc = fmt_jewels_coins(s)
-        if jc:
-            for ln in jc:
-                w(ln)
+                    w("- " + ln)
             w("")
+    if base_option is not None and base_option is not s:
+        comp = comparison_lines(base_option, s)
+        w(f"**Option comparison ({stage_code(base_option)} vs {code}):**")
+        w("")
+        for ln in comp:
+            w(("- " + ln) if not ln.startswith("- ") else ln)
+        w("")
 
+    # ---------------- passives
+    w(f"**Passive tree ({counts_text(c)} unique passives):**")
+    w("")
+    main_pass = s["passives"]["main"]
+    asc_not = [x["name"] for x in main_pass if x.get("ascendancy") and x.get("notable")]
+    asc_any = [x for x in main_pass if x.get("ascendancy")]
+    kstone = [x["name"] for x in main_pass if x.get("keystone")]
+    attr_counts = {"Strength": 0, "Dexterity": 0, "Intelligence": 0, "Any": 0}
+    for x in main_pass:
+        nid = x.get("id", "")
+        if x.get("name") == "Attribute":
+            if nid.startswith("strength"): attr_counts["Strength"] += 1
+            elif nid.startswith("dexterity"): attr_counts["Dexterity"] += 1
+            elif nid.startswith("intelligence"): attr_counts["Intelligence"] += 1
+            else: attr_counts["Any"] += 1
+    attr_txt = ", ".join(f"{k} {v}" for k, v in attr_counts.items() if v)
+    w(f"- Count: **{c['total']}** unique passives ({c['main']} main/ascendancy" + (f", {c['weapon_set_1']} WS1, {c['weapon_set_2']} WS2" if c.get('weapon_set_1') or c.get('weapon_set_2') else "") + (f", {c['weapon_set_3']} WS3" if c.get("weapon_set_3") else "") + ").")
+    if attr_txt:
+        w(f"- Attribute picks in this file: {attr_txt}.")
+    if asc_not:
+        w("- Ascendancy notables: " + ", ".join(f"**{n}**" for n in asc_not) + f" ({len(asc_any)} ascendancy entries in this `.build`).")
+    else:
+        other = next((o for o in all_stages if o is not s and (o.get("counts") or {}).get("ascendancy_nodes", 0) > 0), None)
+        extra = ""
+        if other is not None:
+            other_asc = ", ".join(f"**{n}**" for n in (other.get("counts") or {}).get("ascendancy_notables") or []) or "its ascendancy notables"
+            extra = f" Keep the {other['counts']['ascendancy_nodes']} ascendancy entries from Stage {stage_code(other)} ({other_asc}) — this export lists 0. "
+        w("- Ascendancy notables: none are listed in this `.build` export." + extra + ("Spend ascendancy points toward the notables in the guide's final variant as you unlock them." if not extra else "Finish the remaining points in the endgame trials."))
+    if kstone:
+        w("- Keystones: " + ", ".join(f"**{n}**" for n in kstone) + ".")
+    pr_main = [p for p in (s.get("priorities", {}).get("main") or []) if p.get("num") in {str(x.get("num")) for x in main_pass}]
+    pr_asc = [p for p in (s.get("priorities", {}).get("ascendancy") or []) if p.get("num") in {str(x.get("num")) for x in main_pass}]
+    prs = pr_main + pr_asc
+    new_pr = [p for p in prs if p["num"] not in render_state["prev_priority"]]
+    render_state["prev_priority"] |= {p["num"] for p in prs}
+    if new_pr:
+        w("- Notable order from the guide (new this stage): " + "; ".join(f"{j + 1}. {p['name']}" + (" *(keystone)*" if (p.get('type') or '').upper().startswith('KEY') else "") for j, p in enumerate(new_pr)) + ".")
+    for ws_key, ws_label, idx in (("weapon_set_1", "Weapon set 1", 1), ("weapon_set_2", "Weapon set 2", 2), ("weapon_set_3", "Weapon set 3", 3)):
+        arr = s["passives"].get(ws_key) or []
+        nums = {str(x.get("num")) for x in arr}
+        new_ws = [x for x in arr if str(x.get("num")) not in render_state["prev_ws"][idx]]
+        render_state["prev_ws"][idx] |= nums
+        if arr:
+            nots = [x["name"] for x in arr if x.get("notable") or x.get("keystone")]
+            same_as_prev = prev_stage is not None and passive_signature(prev_stage) == passive_signature(s)
+            w(f"- {ws_label}: {len(arr)} points" + ("; notables: " + ", ".join(f"**{n}**" for n in nots) if nots else "") + (f". New this stage: {len(new_ws)} points." if (not same_as_prev and len(new_ws) > 0) else "."))
+    w("")
+
+    steps = s.get("allocation_steps") or []
+    if steps:
+        w("**Passive allocation order (parsed from the export's Allocation Step notes):**")
+        w("")
+        for ws, label in ((None, "Main tree / ascendancy"), (1, "Weapon set 1"), (2, "Weapon set 2"), (3, "Weapon set 3")):
+            chunks = fmt_steps(steps, ws)
+            if chunks:
+                w(f"- **{label}:**")
+                for ch in chunks:
+                    w(f"  - {ch}")
+        w("")
+
+    # ---------------- skills
+    w("**Skills and supports:**")
+    w("")
+    w("| Active skill | Unlock level | Supports (in this stage) | New supports vs previous stage |")
+    w("|---|---:|---|---|")
+    cur_supports = {}
+    for sk in s["skills"]:
+        li = sk.get("level_interval")
+        if isinstance(li, list) and li and li[0] in (0, None):
+            unlock = "start"  # 0 means "no level restriction exported" (Maxroll exports [0, 100])
+        elif isinstance(li, list) and li:
+            unlock = str(li[0])
+        else:
+            unlock = "start" if not li else str(li)
+        sup_ids = [x["id"] for x in sk.get("supports") or []]
+        cur_supports[sk["id"]] = set(sup_ids)
+        old = render_state["prev_supports"].get(sk["id"], set())
+        new_s = [x["name"] for x in sk.get("supports") or [] if x["id"] not in old]
+        w(f"| **{sk['name']}** | {unlock} | {', '.join(x['name'] for x in sk.get('supports') or []) or '—'} | {', '.join(new_s) if new_s else '—'} |")
+    render_state["prev_supports"] = cur_supports
+    w("")
+    w("Unlock levels are the minimum character levels present on the export where available; `start` means no level restriction was exported (not proof of a level-1 requirement).")
+    late_unlocks = [f"{sk['name']} (level {sk['level_interval'][0]})" for sk in s["skills"] if isinstance(sk.get("level_interval"), list) and sk["level_interval"] and isinstance(s["level"], int) and sk["level_interval"][0] > s["level"]]
+    if late_unlocks:
+        w(f"Listed in this stage's export but with a later level requirement: {', '.join(late_unlocks)} — add them when available.")
+    w("")
+    noted = [sk for sk in s["skills"] if sk.get("additional_text")]
+    if noted:
+        w("**Skill usage notes (embedded in the `.build` `additional_text`):**")
+        w("")
+        for sk in noted:
+            note = re.sub(r"\s+", " ", plain_markup(sk.get("additional_text") or "")).strip()
+            w(f"- **{sk['name']}:** {note}")
+        w("")
+
+    # ---------------- widget notes (per-stage; show when new/changed vs previous in same group/sequence)
+    wn = s.get("widget_notes") or {}
+    prev_wn = (prev_stage.get("widget_notes") or {}) if prev_stage is not None else {}
+    unchanged = []
+    for key, text in wn.items():
+        txt = plain_markup(text or "").strip()
+        if not txt:
+            continue
+        label = WIDGET_LABELS.get(key, key)
+        if prev_wn.get(key) and plain_markup(prev_wn.get(key) or "").strip() == txt:
+            unchanged.append(label)
+            continue
+        w(f"**Guide widget — {label}:**")
+        w("")
+        if key == "skills" and s.get("rotations"):
+            for rot in s["rotations"]:
+                parts = []
+                label_r = rot.get("label") or "Rotation"
+                for it in rot.get("sequence") or []:
+                    nm = it.get("name")
+                    hint = it.get("hint")
+                    if hint and hint != label_r:
+                        parts.append(f"{nm} *({hint})*")
+                    else:
+                        parts.append(nm)
+                w(f"- **{label_r}:** " + " → ".join(parts))
+        else:
+            w(txt)
+        w("")
+    if unchanged:
+        w(f"*Guide widget notes unchanged from Stage {stage_code(prev_stage)}: {', '.join(unchanged)}.*")
+        w("")
+
+    # ---------------- gear
+    inv = s.get("inventory_slots") or []
+    prev_inv = prev_stage.get("inventory_slots") if prev_stage is not None else None
+    if inv:
+        if prev_inv is not None and inv == prev_inv:
+            w("**Gear checklist:** unchanged from the previous stage (the export has the same slots and notes). Keep following the gearing rules above.")
+            w("")
+        else:
+            w("**Gear checklist for this stage:**")
+            w("")
+            grows = gear_rows(inv)
+            band_set = {r[3] for r in grows if r[3]}
+            show_band = len(band_set) > 1
+            if show_band:
+                w("| Slot | Level band | Base / unique | Key mods / stat priorities (first few) |")
+                w("|---|---|---|---|")
+                for slot, gtitle, mods, band in grows:
+                    w(f"| {cell(slot)} | {cell(band) or '—'} | {cell(gtitle)} | {cell(mods) or '—'} |")
+            else:
+                w("| Slot | Base / unique | Key mods / stat priorities (first few) |")
+                w("|---|---|---|")
+                for slot, gtitle, mods, band in grows:
+                    w(f"| {cell(slot)} | {cell(gtitle)} | {cell(mods) or '—'} |")
+            w("")
+            w("Gear entries are hints from the export (base/unique plus affix or stat-priority notes), not rolled items with full item data. Prioritise the listed mods and update slots as you go.")
+            if show_band:
+                w("")
+                w("Several gear sets are bundled in this `.build`; the Level band column is each entry's `level_interval` from the export (Maxroll exports all gear variants/skill steps with their level bands).")
+            w("")
+    else:
+        if s.get("gear_reference"):
+            if prev_inv == [] and prev_stage is not None and prev_stage.get("gear_reference") == s.get("gear_reference"):
+                w("**Gear checklist:** identical gear reference to the previous stage; the `.build` export has 0 `inventory_slots`.")
+                w("")
+            else:
+                for ln in fmt_gear_reference(s):
+                    w(ln)
+        else:
+            w("**Gear checklist:** the `.build` export contains 0 `inventory_slots` and no gear reference was extracted. Capture planner gear with browser hover tooltips (`references/browser-recipes.md` §3) or use the planner page; the `.build` carries no gear hints.")
+            w("")
+    jc = fmt_jewels_coins(s)
+    if jc:
+        for ln in jc:
+            w(ln)
+        w("")
+
+
+
+def _render_routes(
+    w: Any,
+    routes: list[dict[str, Any]],
+    multi_routes: bool,
+    all_stages: list[dict[str, Any]],
+    sources: list[dict[str, Any]],
+    pref: str,
+) -> None:
+    """Render each route's route heading and sequential/parallel stages."""
     # render routes / stages
     for ri, route in enumerate(routes):
         if multi_routes:
@@ -1091,18 +1173,33 @@ def main():
                 w("| Option | Stage | Level target | Passives | Skills | File |")
                 w("|---|---|---|---|---:|---|")
                 for x in arr:
-                    w(f"| `{stage_code(x)}` | {cell(x.get('title'))} | {cell(level_display(x, True))} | {cell(counts_text(x['counts']))} | {len(x.get('skills') or [])} | [`{pref}{x['files']['build']}`]({pref}{x['files']['build']}) |")
+                    w(f"| `{stage_code(x)}` | {cell(x.get('title'))} | {cell(level_display(x))} | {cell(counts_text(x['counts']))} | {len(x.get('skills') or [])} | [`{pref}{x['files']['build']}`]({pref}{x['files']['build']}) |")
                 w("")
                 for j, x in enumerate(arr):
                     opt_prev = prev_stage if j == 0 else None
-                    render_stage(x, opt_prev, 3, render_state, base_option=(arr[0] if j > 0 else None))
+                    _render_stage(w, x, opt_prev, 3, render_state, sources, all_stages, pref, base_option=(arr[0] if j > 0 else None))
                 prev_stage = arr[0]
             elif not gk:
-                render_stage(s, prev_stage, 2, render_state)
+                _render_stage(w, s, prev_stage, 2, render_state, sources, all_stages, pref)
                 prev_stage = s
             i += 1
 
-    # ------------------------------------------------------------------ endgame (optional, poe.ninja)
+
+def _render_endgame(
+    w: Any,
+    E: dict[str, Any] | None,
+    all_stages: list[dict[str, Any]],
+    pref: str,
+    args: argparse.Namespace,
+) -> None:
+    """Render the optional poe.ninja endgame snapshot, transition/pivot/respec and verification sections."""
+    if not E:
+        return
+    em = E["meta"]
+    esc = E["source_counts"]
+    end_pass = E["passives"]
+    end_hl = E["highlights"]
+        # ------------------------------------------------------------------ endgame (optional, poe.ninja)
     if E:
         stages = all_stages
         n = len(stages) + 1
@@ -1113,7 +1210,7 @@ def main():
         w("### Snapshot stats (from the poe.ninja PoB2 export)")
         w("")
         st = em.get("stats", {})
-        def fnum(v, digits=0):
+        def fnum(v: Any, digits: int = 0) -> str:
             try:
                 return f"{float(v):,.{digits}f}"
             except Exception:
@@ -1205,7 +1302,7 @@ def main():
             w("- Inspect the diffs below; if this is a new character, level with the guide stages and switch to the endgame plan when the required gems/gear are available.")
             w("")
             sec_tree = 2
-        def by_set(group):
+        def by_set(group: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
             return {x["id"]: x for x in group}
         diff_sections = []
         for key, label in (("main", "Main tree + ascendancy"), ("weapon_set_1", "Weapon set 1"), ("weapon_set_2", "Weapon set 2")):
@@ -1258,6 +1355,14 @@ def main():
             w(f"- Quick check: open the verified SolvedExile snapshot: {args.solvedexile_link}")
         w("")
 
+
+def _render_limits(
+    w: Any,
+    sources: list[dict[str, Any]],
+    E: dict[str, Any] | None,
+    any_pob: Any,
+) -> None:
+    """Render the Known limits of the source data bullets."""
     # ------------------------------------------------------------------ limits
     w("## Known limits of the source data")
     w("")
@@ -1284,6 +1389,50 @@ def main():
     w("- Guide site pages and embedded data can change; source PoB codes can lag behind a guide's `.build` exports. Always compare against the live page before spending currency.")
     w("- PoE 2 1.0 is new (December 2026); balance patches can change gems, passives and costs.")
     w("")
+
+
+def main() -> None:
+    """Compose guide summary JSON(s) + optional endgame summary into the Markdown plan + manifest."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--moba", "--guide", dest="guides", action="append", required=True,
+                    help="guide summary JSON (Mobalytics or Maxroll); repeat --guide for multiple sources/planners")
+    ap.add_argument("--endgame", default=None, help="poeninja_summary.json; omit for a guide-only plan")
+    ap.add_argument("--out", required=True, help="output directory for the plan and manifest.json")
+    ap.add_argument("--solvedexile-link", default=None, help="verified SolvedExile snapshot link to include")
+    ap.add_argument("--builds-subdir", default="", help="relative prefix to build files from the plan, e.g. builds/")
+    ap.add_argument("--filename", default="step-by-step-plan.md", help="output plan Markdown filename")
+    ap.add_argument("--title", default=None, help="override plan title")
+    args = ap.parse_args()
+
+    guides = [json.loads(Path(p).read_text(encoding="utf-8-sig")) for p in args.guides]
+    E = json.loads(Path(args.endgame).read_text(encoding="utf-8-sig")) if args.endgame else None
+    outdir = Path(args.out)
+    outdir.mkdir(parents=True, exist_ok=True)
+    pref = args.builds_subdir
+
+    # ------------------------------------------------------------------ build source / route / stage structures
+    sources, all_stages = _prepare_sources(guides, args.guides)
+    multi_sources = len(guides) > 1
+    routes, multi_routes = _build_routes(sources, multi_sources)
+    em = E["meta"] if E else None
+    esc = E["source_counts"] if E else None
+    end_pass = E["passives"] if E else None
+    end_hl = E["highlights"] if E else None
+    raw_title = sources[0]["raw_title"]
+    any_pob = _any_pob_available(sources)
+
+    out: list[str] = []
+    w = out.append
+
+    _render_header(w, args, sources, guides, routes, E, em, multi_sources, multi_routes)
+    _render_sources(w, sources, all_stages, E, em)
+    _render_format_reality(w, sources, E, all_stages, any_pob)
+    _render_stage_map(w, args, sources, routes, all_stages, E, em, esc, multi_sources, multi_routes, pref)
+    _render_guide_sections(w, sources, multi_sources)
+    _render_routes(w, routes, multi_routes, all_stages, sources, pref)
+    if E:
+        _render_endgame(w, E, all_stages, pref, args)
+    _render_limits(w, sources, E, any_pob)
 
     text = "\n".join(out).rstrip() + "\n"
     (outdir / args.filename).write_text(text, encoding="utf-8")
