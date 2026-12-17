@@ -1,0 +1,8 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/validate_build.py",
+    "fixtures/validate/folder"
+  ]
+}

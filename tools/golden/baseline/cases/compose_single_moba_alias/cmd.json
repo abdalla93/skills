@@ -1,0 +1,19 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/compose_plan.py",
+    "--moba",
+    "fixtures/compose/summary_single.json",
+    "--out",
+    "out",
+    "--builds-subdir",
+    "builds/",
+    "--title",
+    "Custom Plan Title",
+    "--solvedexile-link",
+    "https://app.solvedexile.com/b/mb3fazj",
+    "--filename",
+    "custom-plan.md"
+  ]
+}

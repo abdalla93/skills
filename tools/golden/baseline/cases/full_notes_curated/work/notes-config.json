@@ -1,0 +1,43 @@
+{
+  "guide_url": "https://maxroll.gg/poe2/build-guides/curated-override",
+  "snapshot": "2026-12-16",
+  "stages": {
+    "01": {
+      "brief": "Curated full-notes brief 01.",
+      "rotation": "Curated rotation 01.",
+      "faq": "FAQ (from the guide):\nIs this league starter viable?\nYes, it starts cheap.\n\nHow do I gear?\nCap resistances first.",
+      "ascendancy": "ASCENDANCY: allocated notables in this .build: Reaper's Touch, Dark Fortune (8 ascendancy entries).\n\nTake Veil of Night and Elusive Shade first. Allocate Prospero's Coins.\n\nSOURCE-DATA FLAG: This non-final 01 export lists 6 ascendancy entries (Reaper's Touch, Soul Collector, Lethal Venom, Marked for Death, Prospero's Blade plus smalls), but only 4 ascendancy points are obtainable during the campaign (first two trials: 2 + 2). Follow the guide's early picks first and add the remaining ascendancy nodes as you complete the later trials; the final endgame stage export carries the full 8/8 set.\n\nSOURCE-DATA FLAG: Front-loaded ascendancy flag message.\n\nSOURCE-DATA FLAG: Missing ascendancy flag message.",
+      "extra": "EQUIPMENT NOTES (from the guide widget):\nDamage Solves Everything. Cap resistances while leveling.\n\nPASSIVE TREE NOTES (from the guide widget):\nPassive Skill Tree: path to Fast Acting Toxins then Efficient Killing.\n\nEND OF ACT 4: DROPPING TRAPS AND GETTING ECLIPSE:\nDrop traps and get Eclipse at level 52.\n\nEXPERIMENT AND USE SKILLS SITUATIONALLY:\nTry skills when gear allows.\n\nIF THINGS GO WRONG:\nAdapt your setup.\n\nWHAT TO CUT IF YOU WANT TO SIMPLIFY:\nCut extra buttons for simpler play.\n\nNOTES ON GEM CHANGES FOR 1.0:\nGem changes here.\n\nPASSIVE SKILL TREE NOTES:\nTree path notes.\n\nSTAGE FILE STRUCTURE: this .build bundles multiple bands from the Maxroll export. Gear level intervals: [0-9], [10-49], [50-64], [65-100]. Gem-step level intervals: [0-15], [16-32], [33-44], [54-100].\n\nPOINT MATH: the 139 non-ascendancy entries include 24 weapon-set nodes from the separate weapon-set pool (up to 24). Main tree = 123 entries incl. 8 ascendancy = 115 regular main-tree points, within the 123/125 regular budget.\n\nVALIDATOR NOTE: Support gem id(s) not in the bundled gem database: Metadata/Items/Gems/SupportGemBreakPosture, Metadata/Items/Gem/SupportGemMartialTempo. These ids come straight from Maxroll's export/build data (newer 1.0 gems than the bundled PoB2 gem DB); the validator keeps them and warns. Verify their names/stats in the live client.\n\nVALIDATOR NOTE: Support gem id not in the bundled gem database: Metadata/Items/Gems/SupportGemBreakPosture.",
+      "source": "Source: Maxroll guide 'Plan Name' by Override Author, https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide (planner 5b9x6007; checked 2026-12-17).",
+      "skill_notes": {
+        "Shroud": "Curated Shroud note."
+      }
+    },
+    "02": {
+      "brief": "Plan Name by Override Author - Stage 02 Early Maps: 9 passives (9 main incl. 0 ascendancy); 2 gem groups; 3 gear hints. Derived maps band.",
+      "rotation": "ENDGAME SKILLS & ROTATIONS (from the guide):\nEndgame rotation notes.",
+      "faq": "Curated FAQ 02.",
+      "ascendancy": "ASCENDANCY: allocated notables in this .build: none listed (0 ascendancy entries).\n\nTake Reaper's Touch first, then Dark Fortune.\n\nSOURCE-DATA FLAG: This export lists 0 ascendancy nodes while 01 (Leveling) lists 6 (Reaper's Touch, Soul Collector, Lethal Venom, Marked for Death, Prospero's Blade). The profile uses the same ascendancy; keep the ascendancy points from that stage and finish the remaining points in the endgame trials. Do not read the omission as a respec.",
+      "extra": "Curated extra 02.",
+      "source": "Source: Curated 02."
+    },
+    "03a": {
+      "brief": "Plan Name by Override Author - Stage 03a Endgame: 28 passives (21 main incl. 8 ascendancy, 3 WS1, 3 WS2, 1 WS3); 3 gem groups. Stated level band: 65+. Maxroll planner profile metadata buildMetadata.minLevel = 65; the planner's export panel labels this profile 'Lv.65+'.",
+      "rotation": "ROTATIONS (from the guide):\n- Single Target: Shroud (Opener hint) -> Sandblast (Opener hint) -> Shrapnel Trap (Clear rotation) -> Dagger Stab (Boss)\n\nENDGAME SKILLS & ROTATIONS (from the guide):\nEndgame rotation notes.",
+      "faq": "FAQ (from the guide):\nIs this league starter viable?\nYes, it starts cheap.\n\nHow do I gear?\nCap resistances first.",
+      "ascendancy": "Curated ascendancy 03a.",
+      "extra": "EQUIPMENT NOTES (from the guide widget):\nProspero's Coins fund the build; Swords for Sandblast tech; Mana Sustain.\n\nPASSIVE TREE NOTES (from the guide widget):\nPassive Skill Tree: red daggers and green swords note.\n\nVALIDATOR NOTE: Support gem id(s) not in the bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo. These ids come straight from Maxroll's export/build data (newer 1.0 gems than the bundled PoB2 gem DB); the validator keeps them and warns. Verify their names/stats in the live client.",
+      "source": "Source: Maxroll guide 'Plan Name' by Override Author, https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide (planner 5b9x6007; checked 2026-12-17).",
+      "scales": "Curated scales 03a."
+    }
+  },
+  "source_script": "maxroll_full_notes.py",
+  "descriptions": {
+    "01-leveling.build": "Curated full description override."
+  },
+  "skill_notes": {
+    "03a": {
+      "Sandblast": "Curated Sandblast note."
+    }
+  }
+}

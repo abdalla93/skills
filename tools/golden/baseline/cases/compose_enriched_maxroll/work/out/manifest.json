@@ -1,0 +1,69 @@
+{
+  "title": "Plan Name",
+  "mode": "guide-only",
+  "routes": [
+    {
+      "name": "Maxroll Shadow route",
+      "role": "primary",
+      "stages": [
+        "01",
+        "02",
+        "03a"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "tag": "S1",
+      "source": "maxroll",
+      "url": "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+      "title": "Plan Name",
+      "author": "Override Author",
+      "stages": [
+        "01",
+        "02",
+        "03a"
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "number": 1,
+      "code": "01",
+      "title": "Leveling",
+      "variant_type": "leveling",
+      "parallel_group": null,
+      "route": "Maxroll Shadow route",
+      "source": "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+      "files": {
+        "build": "shadow-01-leveling-v2.build"
+      }
+    },
+    {
+      "number": 2,
+      "code": "02",
+      "title": "Early Maps",
+      "variant_type": null,
+      "parallel_group": null,
+      "route": "Maxroll Shadow route",
+      "source": "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+      "files": {
+        "build": "shadow-02-early-maps-v2.build"
+      }
+    },
+    {
+      "number": 3,
+      "code": "03a",
+      "title": "Endgame",
+      "variant_type": "endgame",
+      "parallel_group": "endgame",
+      "route": "Maxroll Shadow route",
+      "source": "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+      "files": {
+        "build": "shadow-03a-endgame-v2.build"
+      }
+    }
+  ],
+  "plan": "step-by-step-plan.md",
+  "solvedexile_link": null
+}

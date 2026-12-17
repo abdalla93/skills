@@ -1,0 +1,83 @@
+{
+  "title": "Custom Plan Title",
+  "mode": "guide-only",
+  "routes": [
+    {
+      "name": null,
+      "role": null,
+      "stages": [
+        "01",
+        "02",
+        "03",
+        "04"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "tag": "S1",
+      "source": "maxroll",
+      "url": "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+      "title": "Synthetic Dagger Build",
+      "author": "Fixture Author",
+      "stages": [
+        "01",
+        "02",
+        "03",
+        "04"
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "number": 1,
+      "code": "01",
+      "title": "Act 1",
+      "variant_type": "leveling",
+      "parallel_group": null,
+      "route": null,
+      "source": "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+      "files": {
+        "build": "01-act-1.build"
+      }
+    },
+    {
+      "number": 2,
+      "code": "02",
+      "title": "Maps",
+      "variant_type": "endgame",
+      "parallel_group": null,
+      "route": null,
+      "source": "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+      "files": {
+        "build": "02-maps.build"
+      }
+    },
+    {
+      "number": 3,
+      "code": "03",
+      "title": "Endgame",
+      "variant_type": "endgame",
+      "parallel_group": null,
+      "route": null,
+      "source": "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+      "files": {
+        "build": "03-endgame.build"
+      }
+    },
+    {
+      "number": 4,
+      "code": "04",
+      "title": "Optional Push",
+      "variant_type": null,
+      "parallel_group": null,
+      "route": null,
+      "source": "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+      "files": {
+        "build": "04-optional-push.build"
+      }
+    }
+  ],
+  "plan": "custom-plan.md",
+  "solvedexile_link": "https://app.solvedexile.com/b/mb3fazj"
+}

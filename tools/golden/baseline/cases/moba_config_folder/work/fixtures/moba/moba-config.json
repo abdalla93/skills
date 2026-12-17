@@ -1,0 +1,49 @@
+{
+  "author": "Config Author",
+  "name": "Configured Arctic Druid Build",
+  "route_name": "Mobalytics cold-crit route",
+  "route_role": "primary",
+  "route_note": "Route note from config",
+  "stages": [
+    {
+      "id": "5",
+      "label": "Early Maps",
+      "code": "M04",
+      "level_range": "~65-78",
+      "level_source": "derived",
+      "level": 78,
+      "level_note": "guide transitions to Endgame Crit at Lv 78+"
+    },
+    {
+      "title": "Endgame Crit",
+      "label": "Endgame Crit",
+      "code": "M05",
+      "level_range": "78-100",
+      "level_source": "explicit",
+      "variant_type": "endgame",
+      "parallel_group": "endgame",
+      "description": "Derived config description."
+    },
+    {
+      "id": "6",
+      "label": "BiS",
+      "code": "M06",
+      "level_range": "100",
+      "level_source": "explicit",
+      "variant_type": "endgame",
+      "parallel_group": "endgame",
+      "is_default": true
+    },
+    {
+      "index": 0,
+      "label": "Act 1 Start",
+      "code": "M01",
+      "level_range": "1-15",
+      "level_source": "explicit"
+    },
+    {
+      "match": "Acts 2-4",
+      "code": "M02"
+    }
+  ]
+}

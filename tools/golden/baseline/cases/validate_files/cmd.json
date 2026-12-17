@@ -1,0 +1,12 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/validate_build.py",
+    "fixtures/validate/valid.build",
+    "fixtures/validate/warning.build",
+    "fixtures/validate/invalid.build",
+    "fixtures/validate/shape.build",
+    "fixtures/validate/many_warnings.build"
+  ]
+}

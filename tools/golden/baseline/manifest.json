@@ -1,0 +1,622 @@
+{
+  "cases": [
+    {
+      "name": "validate_files",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/validate_build.py",
+        "fixtures/validate/valid.build",
+        "fixtures/validate/warning.build",
+        "fixtures/validate/invalid.build",
+        "fixtures/validate/shape.build",
+        "fixtures/validate/many_warnings.build"
+      ],
+      "exit": 1
+    },
+    {
+      "name": "validate_folder",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/validate_build.py",
+        "fixtures/validate/folder"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "validate_glob_quiet",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/validate_build.py",
+        "--quiet",
+        "fixtures/validate/folder/*.build"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "validate_no_match",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/validate_build.py",
+        "fixtures/validate/nope*.build"
+      ],
+      "exit": 1
+    },
+    {
+      "name": "pob_to_build_code",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/pob_to_build.py",
+        "--pob",
+        "fixtures/pob/code.txt",
+        "--out",
+        "out",
+        "--slug",
+        "01-endgame",
+        "--name",
+        "My Build",
+        "--author",
+        "Tester",
+        "--link",
+        "https://example.test/pob",
+        "--description",
+        "Custom description."
+      ],
+      "exit": 0
+    },
+    {
+      "name": "pob_to_build_xml_defaults",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/pob_to_build.py",
+        "--pob",
+        "fixtures/pob/build.xml",
+        "--out",
+        "out"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "pob_to_build_prefixed",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/pob_to_build.py",
+        "--pob",
+        "fixtures/pob/prefixed.txt",
+        "--out",
+        "out",
+        "--slug",
+        "prefixed"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "moba_default",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/make_mobalytics.py",
+        "--state",
+        "fixtures/moba/state.json",
+        "--zip",
+        "fixtures/moba/guide-builds.zip",
+        "--url",
+        "https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6",
+        "--out",
+        "out/builds"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "moba_config_folder",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/make_mobalytics.py",
+        "--state",
+        "fixtures/moba/state_pob.json",
+        "--zip",
+        "fixtures/moba/zip-dir",
+        "--url",
+        "https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6",
+        "--out",
+        "out/builds",
+        "--prefix",
+        "arctic",
+        "--suffix",
+        "oracle",
+        "--config",
+        "fixtures/moba/moba-config.json"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "moba_config_dict_order",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/make_mobalytics.py",
+        "--state",
+        "fixtures/moba/state.json",
+        "--zip",
+        "fixtures/moba/guide-builds.zip",
+        "--url",
+        "https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6",
+        "--out",
+        "out/builds",
+        "--config",
+        "fixtures/moba/moba-config-dict.json"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "moba_no_document",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/make_mobalytics.py",
+        "--state",
+        "fixtures/moba/empty.json",
+        "--zip",
+        "fixtures/moba/guide-builds.zip",
+        "--url",
+        "https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6",
+        "--out",
+        "out/builds"
+      ],
+      "exit": 1
+    },
+    {
+      "name": "maxroll_planner_only",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/make_maxroll.py",
+        "--url",
+        "https://maxroll.gg/poe2/planner/5b9x6007",
+        "--out",
+        "out/builds",
+        "--planner-html",
+        "fixtures/maxroll/planner.html",
+        "--builds-dir",
+        "fixtures/maxroll/builds",
+        "--config",
+        "fixtures/maxroll/maxroll-config-dict.json"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "maxroll_guide_full",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/make_maxroll.py",
+        "--url",
+        "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+        "--out",
+        "out/builds",
+        "--builds-dir",
+        "fixtures/maxroll/builds",
+        "--guide-html",
+        "fixtures/maxroll/guide.html",
+        "--planner-html",
+        "fixtures/maxroll/planner.html",
+        "--config",
+        "fixtures/maxroll/maxroll-config.json",
+        "--gear-json",
+        "fixtures/maxroll/gear-list.json",
+        "--gear-json",
+        "fixtures/maxroll/gear-map.json",
+        "--name",
+        "Plan Name",
+        "--author",
+        "Override Author",
+        "--page-updated",
+        "2026-12-17",
+        "--prefix",
+        "shadow-",
+        "--suffix",
+        "v2"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "maxroll_inject_gear",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/make_maxroll.py",
+        "--url",
+        "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+        "--out",
+        "out/builds",
+        "--guide-html",
+        "fixtures/maxroll/guide.html",
+        "--planner-html",
+        "fixtures/maxroll/planner.html",
+        "--build",
+        "fixtures/maxroll/builds/ZIGGYD - Leveling.build",
+        "--build",
+        "fixtures/maxroll/builds/ZIGGYD - Maps Lv 20-40.build",
+        "--build",
+        "fixtures/maxroll/builds/ZIGGYD - Endgame.build",
+        "--gear-json",
+        "fixtures/maxroll/gear-list.json",
+        "--gear-json",
+        "fixtures/maxroll/gear-map.json",
+        "--inject-gear"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "maxroll_fetch_mock",
+      "cmd": [
+        "python",
+        "-B",
+        "mock_fetch_runner.py",
+        "fixtures/mock-fetch.json",
+        "scripts/make_maxroll.py",
+        "--url",
+        "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+        "--out",
+        "out/builds",
+        "--builds-dir",
+        "fixtures/maxroll/builds",
+        "--config",
+        "fixtures/maxroll/maxroll-config.json",
+        "--gear-json",
+        "fixtures/maxroll/gear-list.json",
+        "--gear-json",
+        "fixtures/maxroll/gear-map.json"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "maxroll_no_builds",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/make_maxroll.py",
+        "--url",
+        "https://maxroll.gg/poe2/planner/5b9x6007",
+        "--out",
+        "out/builds",
+        "--planner-html",
+        "fixtures/maxroll/planner.html"
+      ],
+      "exit": 1
+    },
+    {
+      "name": "maxroll_no_planner_id",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/make_maxroll.py",
+        "--url",
+        "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+        "--out",
+        "out/builds",
+        "--guide-html",
+        "fixtures/maxroll/no-planner.html",
+        "--planner-html",
+        "fixtures/maxroll/planner.html",
+        "--builds-dir",
+        "fixtures/maxroll/builds"
+      ],
+      "exit": 1
+    },
+    {
+      "name": "poeninja_with_build",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/make_poeninja.py",
+        "--pob",
+        "fixtures/pob/code.txt",
+        "--build",
+        "fixtures/pob/poeninja.build",
+        "--url",
+        "https://poe.ninja/poe2/builds/standard/character/TestAcct/ShredShaman",
+        "--out",
+        "out/builds",
+        "--slug",
+        "05-endgame-shaman",
+        "--name",
+        "Shred Shaman Endgame",
+        "--author",
+        "Tester via poe.ninja"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "poeninja_no_build_defaults",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/make_poeninja.py",
+        "--pob",
+        "fixtures/pob/code.txt",
+        "--url",
+        "https://poe.ninja/poe2/builds/standard/character/TestAcct/ShredShaman",
+        "--out",
+        "out/builds"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "enrich_auto_moba",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/enrich_build_notes.py",
+        "--summary",
+        "fixtures/derived/moba_clean/out/builds/mobalytics_summary.json",
+        "--backup-dir",
+        "backups"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "enrich_config_outdir",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/enrich_build_notes.py",
+        "--summary",
+        "fixtures/derived/moba_clean/out/builds/mobalytics_summary.json",
+        "--notes-config",
+        "fixtures/notes/notes-config.json",
+        "--out-dir",
+        "enriched"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "enrich_dryrun_missing",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/enrich_build_notes.py",
+        "--summary",
+        "fixtures/enrich_missing/mobalytics_summary.json",
+        "--builds-dir",
+        "fixtures/derived/moba_clean/out/builds",
+        "--notes-config",
+        "fixtures/notes/notes-config.json",
+        "--backup-dir",
+        "backups",
+        "--dry-run",
+        "--no-update-summary"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "enrich_auto_maxroll",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/enrich_build_notes.py",
+        "--summary",
+        "fixtures/derived/maxroll_clean/out/builds/maxroll_summary.json",
+        "--backup-dir",
+        "backups"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "full_notes_auto",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/maxroll_full_notes.py",
+        "--summary",
+        "fixtures/derived/maxroll_full_notes_summary.json",
+        "--guide-html",
+        "fixtures/maxroll/guide.html",
+        "--planner-html",
+        "fixtures/maxroll/planner.html",
+        "--out",
+        "notes-config.json"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "full_notes_curated",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/maxroll_full_notes.py",
+        "--summary",
+        "fixtures/derived/maxroll_full_notes_summary.json",
+        "--guide-html",
+        "fixtures/maxroll/guide.html",
+        "--planner-html",
+        "fixtures/maxroll/planner.html",
+        "--config",
+        "fixtures/notes/full-notes-curated.json",
+        "--out",
+        "notes-config.json"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "full_notes_fetch_mock",
+      "cmd": [
+        "python",
+        "-B",
+        "mock_fetch_runner.py",
+        "fixtures/mock-fetch.json",
+        "scripts/maxroll_full_notes.py",
+        "--summary",
+        "fixtures/derived/maxroll_full_notes_summary.json",
+        "--out",
+        "notes-config.json"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "compose_single_guide",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/compose_plan.py",
+        "--guide",
+        "fixtures/compose/summary_single.json",
+        "--out",
+        "out",
+        "--builds-subdir",
+        "builds/",
+        "--filename",
+        "step-by-step-plan.md"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "compose_single_moba_alias",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/compose_plan.py",
+        "--moba",
+        "fixtures/compose/summary_single.json",
+        "--out",
+        "out",
+        "--builds-subdir",
+        "builds/",
+        "--title",
+        "Custom Plan Title",
+        "--solvedexile-link",
+        "https://app.solvedexile.com/b/mb3fazj",
+        "--filename",
+        "custom-plan.md"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "compose_mini_fallback",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/compose_plan.py",
+        "--guide",
+        "fixtures/compose/summary_mini.json",
+        "--out",
+        "out"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "compose_parallel_same_route",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/compose_plan.py",
+        "--guide",
+        "fixtures/compose/summary_route_a.json",
+        "--guide",
+        "fixtures/compose/summary_route_b.json",
+        "--out",
+        "out",
+        "--builds-subdir",
+        "builds/"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "compose_multi_routes",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/compose_plan.py",
+        "--guide",
+        "fixtures/compose/summary_route_a.json",
+        "--guide",
+        "fixtures/compose/summary_alt_route.json",
+        "--out",
+        "out"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "compose_guide_endgame_same",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/compose_plan.py",
+        "--guide",
+        "fixtures/compose/summary_single.json",
+        "--endgame",
+        "fixtures/derived/endgame_same.json",
+        "--out",
+        "out",
+        "--builds-subdir",
+        "builds/",
+        "--solvedexile-link",
+        "https://app.solvedexile.com/b/mb3fazj"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "compose_guide_endgame_pivot",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/compose_plan.py",
+        "--guide",
+        "fixtures/compose/summary_single.json",
+        "--endgame",
+        "fixtures/derived/endgame_pivot.json",
+        "--out",
+        "out"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "compose_guide_endgame_newclass",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/compose_plan.py",
+        "--guide",
+        "fixtures/compose/summary_single.json",
+        "--endgame",
+        "fixtures/derived/endgame_newclass.json",
+        "--out",
+        "out"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "compose_enriched_moba",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/compose_plan.py",
+        "--guide",
+        "fixtures/derived/moba_enriched/out/builds/mobalytics_summary.json",
+        "--out",
+        "out"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "compose_enriched_maxroll",
+      "cmd": [
+        "python",
+        "-B",
+        "scripts/compose_plan.py",
+        "--guide",
+        "fixtures/derived/maxroll_enriched/out/builds/maxroll_summary.json",
+        "--out",
+        "out"
+      ],
+      "exit": 0
+    }
+  ]
+}

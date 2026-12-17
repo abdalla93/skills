@@ -1,0 +1,102 @@
+{
+  "name": "Shadow Daggers Leveling 01 Level 1-15 Act 1",
+  "author": "M1PY",
+  "link": "https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6",
+  "description": "Stage 1/6 - Level 1-15 Act 1 (level range 1-15 from title). Guide by M1PY. In-game: put this .build in BuildPlanner. SolvedExile: Builds > Import > File/Paste this .build as a guide build.",
+  "ascendancy": "Shadow1",
+  "passives": [
+    {
+      "id": "ailments38"
+    },
+    {
+      "id": "mana_regeneration49"
+    },
+    {
+      "id": "energy_shield34_"
+    },
+    {
+      "id": "cold_penetration22"
+    },
+    {
+      "id": "strength18"
+    },
+    {
+      "id": "dexterity46"
+    },
+    {
+      "id": "intelligence49"
+    },
+    {
+      "id": "attributes70"
+    }
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemShroud",
+      "level_interval": [
+        0,
+        15
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemAbidingHex"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemBreakPosture"
+        }
+      ],
+      "additional_text": "Use Shroud before packs and bosses."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemSandblast",
+      "level_interval": [
+        16,
+        32
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemAbidingHex"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemMartialTempo"
+        }
+      ],
+      "additional_text": "Main clear skill."
+    }
+  ],
+  "inventory_slots": [
+    {
+      "inventory_id": "Weapon1",
+      "unique_name": "Winter's Bite",
+      "level_interval": [
+        0,
+        9
+      ],
+      "additional_text": "UNIQUE - Winter's Bite\nAdds 10 to 20 Physical Damage\n{crafted} +20% Critical Damage Bonus\nStat Priority\n1. Critical Damage Bonus"
+    },
+    {
+      "inventory_id": "Offhand1",
+      "level_interval": [
+        0,
+        9
+      ],
+      "additional_text": "RARE - Rare Shield \"Bastion\"\n+20 to maximum Life\n- 5% to all Resistances"
+    },
+    {
+      "inventory_id": "Helm1",
+      "level_interval": [
+        10,
+        49
+      ],
+      "additional_text": "MAGIC - Face Mask\n+10 to Dexterity"
+    },
+    {
+      "inventory_id": "BodyArmour1",
+      "level_interval": [
+        10,
+        49
+      ],
+      "additional_text": "NORMAL - Waxed Jacket\n+5 to Evasion Rating"
+    }
+  ]
+}

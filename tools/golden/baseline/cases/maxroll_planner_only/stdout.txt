@@ -1,0 +1,4 @@
+stage 1: Leveling Start -> 01-leveling-start.build (24 passives, 4 skills, 20 gear hints, 22 allocation steps) | validation 0 err / 3 warn
+stage 2: Early Maps -> 02-early-maps.build (9 passives, 2 skills, 3 gear hints, 0 allocation steps) | validation 0 err / 1 warn
+stage 3: Endgame -> 03-endgame.build (28 passives, 3 skills, 0 gear hints, 28 allocation steps) | validation 0 err / 2 warn
+wrote out\builds\maxroll_summary.json (3 stages; level bands without explicit ranges are unknown unless supplied by --config; derived bands are labelled)

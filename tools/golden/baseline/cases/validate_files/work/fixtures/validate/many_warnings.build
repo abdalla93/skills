@@ -1,0 +1,124 @@
+{
+  "name": "Many Warnings",
+  "author": "Fixture Author",
+  "link": "https://example.test/build",
+  "description": "ok",
+  "ascendancy": "Shadow1",
+  "passives": [
+    {
+      "id": "ailments38"
+    }
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemIceNova",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemAbidingHex"
+        }
+      ]
+    }
+  ],
+  "inventory_slots": [
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 0"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 1"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 2"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 3"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 4"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 5"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 6"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 7"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 8"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 9"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 10"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 11"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 12"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 13"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 14"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 15"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 16"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 17"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 18"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 19"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 20"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 21"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 22"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 23"
+    },
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "item 24"
+    }
+  ]
+}

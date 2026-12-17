@@ -1,0 +1,13 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "mock_fetch_runner.py",
+    "fixtures/mock-fetch.json",
+    "scripts/maxroll_full_notes.py",
+    "--summary",
+    "fixtures/derived/maxroll_full_notes_summary.json",
+    "--out",
+    "notes-config.json"
+  ]
+}

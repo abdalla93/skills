@@ -1,0 +1,337 @@
+{
+  "name": "Dict Build Name 01 Leveling Start",
+  "author": "Dict Author",
+  "link": "https://maxroll.gg/poe2/planner/5b9x6007",
+  "description": "Stage 1/3 - Leveling Start. Dict Build Name by Dict Author. Source: https://maxroll.gg/poe2/planner/5b9x6007\n\nOriginal leveling export description.",
+  "ascendancy": "Shadow1",
+  "passives": [
+    {
+      "id": "ailments38",
+      "additional_text": "Allocation Step #1 (Weapon Set 1)\nNext node: next"
+    },
+    {
+      "id": "mana_regeneration49",
+      "additional_text": "Allocation Step #2\nNext node: Efficient Killing"
+    },
+    {
+      "id": "energy_shield34_",
+      "additional_text": "Allocation Step #3\nNext node: Insightfulness"
+    },
+    {
+      "id": "cold_penetration22",
+      "additional_text": "Allocation Step #4 (Weapon Set 1)\nNext node: next"
+    },
+    {
+      "id": "passive_keystone_zealots_oath",
+      "additional_text": "Allocation Step #5\nNext node: Zealot's Oath"
+    },
+    {
+      "id": "passive_keystone_auto_invocation",
+      "additional_text": "Allocation Step #6\nNext node: Ritual Cadence"
+    },
+    {
+      "id": "strength18",
+      "additional_text": "Allocation Step #7 (Weapon Set 1)\nNext node: next"
+    },
+    {
+      "id": "dexterity46",
+      "additional_text": "Allocation Step #8\nNext node: Attribute"
+    },
+    {
+      "id": "intelligence49",
+      "additional_text": "Allocation Step #9\nNext node: Attribute"
+    },
+    {
+      "id": "attributes70",
+      "additional_text": "Allocation Step #10 (Weapon Set 1)\nNext node: next"
+    },
+    {
+      "id": "lightning14",
+      "additional_text": "Allocation Step #11\nNext node: Shock Chance"
+    },
+    {
+      "id": "blind2",
+      "additional_text": "Allocation Step #12\nNext node: Blind Effect"
+    },
+    {
+      "id": "chill_and_freeze19_",
+      "additional_text": "Allocation Step #13 (Weapon Set 1)\nNext node: next"
+    },
+    {
+      "id": "physical58",
+      "additional_text": "Allocation Step #14\nNext node: Physical Damage and Reduced Duration"
+    },
+    {
+      "id": "AscendancyShadow1Start",
+      "additional_text": "Allocation Step #5\nNext node: ascendancy"
+    },
+    {
+      "id": "AscendancyShadow1Notable1",
+      "additional_text": "Allocation Step #6\nNext node: ascendancy"
+    },
+    {
+      "id": "AscendancyShadow1Notable2",
+      "additional_text": "Allocation Step #7\nNext node: ascendancy"
+    },
+    {
+      "id": "AscendancyShadow1Notable3",
+      "additional_text": "Allocation Step #8\nNext node: ascendancy"
+    },
+    {
+      "id": "AscendancyShadow1Notable4",
+      "additional_text": "Allocation Step #9\nNext node: ascendancy"
+    },
+    {
+      "id": "AscendancyShadow1Notable5",
+      "additional_text": "Allocation Step #10\nNext node: ascendancy"
+    },
+    {
+      "id": "minion_offence41",
+      "weapon_set": 1,
+      "additional_text": "Allocation Step #20 (Weapon Set 1)\nNext node: ws"
+    },
+    {
+      "id": "attack_speed2_",
+      "weapon_set": 1
+    },
+    {
+      "id": "elemental27",
+      "weapon_set": 2,
+      "additional_text": "Allocation Step #21 (Weapon Set 2)"
+    },
+    {
+      "id": "accuracy6",
+      "weapon_set": 2
+    }
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemShroud",
+      "level_interval": [
+        0,
+        15
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemAbidingHex"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemBreakPosture"
+        }
+      ],
+      "additional_text": "Use Shroud before packs and bosses."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemSandblast",
+      "level_interval": [
+        16,
+        32
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemAbidingHex"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemMartialTempo"
+        }
+      ],
+      "additional_text": "Main clear skill."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemSpark",
+      "level_interval": [
+        33,
+        44
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemAddedFireDamageSupport"
+        }
+      ],
+      "additional_text": "Single target option."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemPlayerDefaultDagger",
+      "level_interval": [
+        54,
+        100
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemMartialTempo"
+        }
+      ],
+      "additional_text": "Auto attack fallback."
+    }
+  ],
+  "inventory_slots": [
+    {
+      "inventory_id": "Weapon1",
+      "level_interval": [
+        0,
+        9
+      ],
+      "additional_text": "RARE - Simple Dagger\n+10 to Strength"
+    },
+    {
+      "inventory_id": "Offhand1",
+      "level_interval": [
+        0,
+        9
+      ],
+      "additional_text": "RARE - Buckler\n+10% Block Chance"
+    },
+    {
+      "inventory_id": "Helm1",
+      "level_interval": [
+        0,
+        9
+      ],
+      "additional_text": "MAGIC - Face Mask\n+5 to Dexterity"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 0,
+      "level_interval": [
+        0,
+        9
+      ],
+      "additional_text": "NORMAL - Life Flask\nRecovers 100 Life"
+    },
+    {
+      "inventory_id": "Trinket1",
+      "slot_x": 2,
+      "level_interval": [
+        0,
+        9
+      ],
+      "additional_text": "NORMAL - Charm\n+2% Fire Resistance"
+    },
+    {
+      "inventory_id": "Weapon1",
+      "level_interval": [
+        10,
+        49
+      ],
+      "additional_text": "RARE - Simple Dagger\n+10 to Strength"
+    },
+    {
+      "inventory_id": "Offhand1",
+      "level_interval": [
+        10,
+        49
+      ],
+      "additional_text": "RARE - Buckler\n+10% Block Chance"
+    },
+    {
+      "inventory_id": "Helm1",
+      "level_interval": [
+        10,
+        49
+      ],
+      "additional_text": "MAGIC - Face Mask\n+5 to Dexterity"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 0,
+      "level_interval": [
+        10,
+        49
+      ],
+      "additional_text": "NORMAL - Life Flask\nRecovers 100 Life"
+    },
+    {
+      "inventory_id": "Trinket1",
+      "slot_x": 2,
+      "level_interval": [
+        10,
+        49
+      ],
+      "additional_text": "NORMAL - Charm\n+2% Fire Resistance"
+    },
+    {
+      "inventory_id": "Weapon1",
+      "level_interval": [
+        50,
+        64
+      ],
+      "additional_text": "RARE - Simple Dagger\n+10 to Strength"
+    },
+    {
+      "inventory_id": "Offhand1",
+      "level_interval": [
+        50,
+        64
+      ],
+      "additional_text": "RARE - Buckler\n+10% Block Chance"
+    },
+    {
+      "inventory_id": "Helm1",
+      "level_interval": [
+        50,
+        64
+      ],
+      "additional_text": "MAGIC - Face Mask\n+5 to Dexterity"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 0,
+      "level_interval": [
+        50,
+        64
+      ],
+      "additional_text": "NORMAL - Life Flask\nRecovers 100 Life"
+    },
+    {
+      "inventory_id": "Trinket1",
+      "slot_x": 2,
+      "level_interval": [
+        50,
+        64
+      ],
+      "additional_text": "NORMAL - Charm\n+2% Fire Resistance"
+    },
+    {
+      "inventory_id": "Weapon1",
+      "level_interval": [
+        65,
+        100
+      ],
+      "additional_text": "RARE - Simple Dagger\n+10 to Strength"
+    },
+    {
+      "inventory_id": "Offhand1",
+      "level_interval": [
+        65,
+        100
+      ],
+      "additional_text": "RARE - Buckler\n+10% Block Chance"
+    },
+    {
+      "inventory_id": "Helm1",
+      "level_interval": [
+        65,
+        100
+      ],
+      "additional_text": "MAGIC - Face Mask\n+5 to Dexterity"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 0,
+      "level_interval": [
+        65,
+        100
+      ],
+      "additional_text": "NORMAL - Life Flask\nRecovers 100 Life"
+    },
+    {
+      "inventory_id": "Trinket1",
+      "slot_x": 2,
+      "level_interval": [
+        65,
+        100
+      ],
+      "additional_text": "NORMAL - Charm\n+2% Fire Resistance"
+    }
+  ]
+}

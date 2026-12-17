@@ -1,0 +1,11 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/enrich_build_notes.py",
+    "--summary",
+    "fixtures/derived/maxroll_clean/out/builds/maxroll_summary.json",
+    "--backup-dir",
+    "backups"
+  ]
+}

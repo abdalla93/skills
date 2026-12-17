@@ -1,0 +1,1 @@
+endgame: Shred Shaman Endgame | Lv 95 Shaman | clean passives 26 (21 main incl. 8 asc + 2 WS1 + 2 WS2) | removed 0 | skills 2 | gear hints 16 | validation 0 err / 2 warn

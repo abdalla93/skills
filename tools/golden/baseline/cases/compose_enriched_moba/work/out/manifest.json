@@ -1,0 +1,111 @@
+{
+  "title": "Shadow Daggers Leveling Build",
+  "mode": "guide-only",
+  "routes": [
+    {
+      "name": null,
+      "role": null,
+      "stages": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "tag": "S1",
+      "source": "mobalytics",
+      "url": "https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6",
+      "title": "Shadow Daggers Leveling Build",
+      "author": "M1PY",
+      "stages": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "number": 1,
+      "code": "1",
+      "title": "Level 1-15 Act 1",
+      "variant_type": null,
+      "parallel_group": null,
+      "route": null,
+      "source": "https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6",
+      "files": {
+        "build": "01-level-1-15-act-1.build"
+      }
+    },
+    {
+      "number": 2,
+      "code": "2",
+      "title": "Level 16-51 Acts 2-4",
+      "variant_type": null,
+      "parallel_group": null,
+      "route": null,
+      "source": "https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6",
+      "files": {
+        "build": "02-level-16-51-acts-2-4.build"
+      }
+    },
+    {
+      "number": 3,
+      "code": "3",
+      "title": "Level 52+ Act 5-6",
+      "variant_type": null,
+      "parallel_group": null,
+      "route": null,
+      "source": "https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6",
+      "files": {
+        "build": "03-level-52-act-5-6.build"
+      }
+    },
+    {
+      "number": 4,
+      "code": "4",
+      "title": "Early Maps",
+      "variant_type": null,
+      "parallel_group": null,
+      "route": null,
+      "source": "https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6",
+      "files": {
+        "build": "04-early-maps.build"
+      }
+    },
+    {
+      "number": 5,
+      "code": "5",
+      "title": "Endgame Crit",
+      "variant_type": null,
+      "parallel_group": null,
+      "route": null,
+      "source": "https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6",
+      "files": {
+        "build": "05-endgame-crit.build"
+      }
+    },
+    {
+      "number": 6,
+      "code": "6",
+      "title": "BiS",
+      "variant_type": null,
+      "parallel_group": null,
+      "route": null,
+      "source": "https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6",
+      "files": {
+        "build": "06-bis.build"
+      }
+    }
+  ],
+  "plan": "step-by-step-plan.md",
+  "solvedexile_link": null
+}

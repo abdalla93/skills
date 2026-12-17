@@ -1,0 +1,4 @@
+wrote notes-config.json
+stage 01: approx description 2490 chars (brief 28, rotation 20, faq 113, ascendancy 705, extra 1461; skill_notes 1)
+stage 02: approx description 728 chars (brief 138, rotation 68, faq 15, ascendancy 471, extra 17; skill_notes 0)
+stage 03a: approx description 1315 chars (brief 269, rotation 218, faq 113, ascendancy 23, extra 510; skill_notes 0)

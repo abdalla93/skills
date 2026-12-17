@@ -1,0 +1,621 @@
+{
+  "source": "poe.ninja",
+  "url": "https://poe.ninja/poe2/builds/standard/character/TestAcct/ShredShaman",
+  "meta": {
+    "name": "Shred Shaman Endgame",
+    "author": "Tester via poe.ninja",
+    "level": 95,
+    "class": "Druid",
+    "ascendancy": "Shaman",
+    "ascendancy_id": "Druid2",
+    "stats": {
+      "Life": "2135",
+      "EnergyShield": "3681",
+      "Mana": "831",
+      "Spirit": "163",
+      "SpiritUnreserved": "63",
+      "Armour": "12000",
+      "Evasion": "500",
+      "Str": "120",
+      "Dex": "80",
+      "Int": "250",
+      "FireResist": "75",
+      "ColdResist": "75",
+      "LightningResist": "75",
+      "ChaosResist": "10",
+      "TotalDPS": "762000",
+      "CombinedDPS": "800000",
+      "TotalEHP": "30390",
+      "EffectiveMovementSpeedMod": "1.15"
+    },
+    "pob_build": {
+      "level": "95",
+      "className": "Druid",
+      "ascendClassName": "Shaman",
+      "mainSocketGroup": "1"
+    },
+    "tree_version": "1_0"
+  },
+  "files": {
+    "build": "05-endgame-shaman.build",
+    "pob_txt": "05-endgame-shaman.pob.txt"
+  },
+  "source_counts": {
+    "raw_passives": 12,
+    "raw_weapon_set_1": 2,
+    "raw_weapon_set_2": 1,
+    "removed_non_tree": 5,
+    "clean_total": 6,
+    "clean_main": 3,
+    "clean_weapon_set_1": 2,
+    "clean_weapon_set_2": 1,
+    "clean_ascendancy_nodes": 0,
+    "pob_spec_main_nodes": 26,
+    "pob_spec_ws1": 2,
+    "pob_spec_ws2": 2
+  },
+  "removed_passive_ids": [
+    "QuestFlagRewardPassive1",
+    "QuestFlagRewardPassive2",
+    "QuestFlagRewardPassive3",
+    "not_in_tree",
+    "str:strength18"
+  ],
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "support gem id not in bundled gem database: Metadata/Items/Gems/SupportGemBreakPosture",
+      "support gem id not in bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo"
+    ]
+  },
+  "passives": {
+    "main": [
+      {
+        "id": "ailments38",
+        "num": 55,
+        "name": "Fast Acting Toxins",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "Damaging Ailments deal damage 12% faster"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "mana_regeneration49",
+        "num": 94,
+        "name": "Efficient Killing",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "15% increased Mana Regeneration Rate",
+          "Recover 2% of maximum Mana on Kill"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "strength18",
+        "num": 1207,
+        "name": "Attribute",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "+5 to any Attribute"
+        ],
+        "weapon_set": null
+      }
+    ],
+    "weapon_set_1": [
+      {
+        "id": "physical58",
+        "num": 71,
+        "name": "Physical Damage and Reduced Duration",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "4% reduced Skill Effect Duration",
+          "8% increased Physical Damage"
+        ],
+        "weapon_set": 1
+      },
+      {
+        "id": "minion_offence41",
+        "num": 95,
+        "name": "Minion Damage",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "Minions deal 10% increased Damage"
+        ],
+        "weapon_set": 1
+      }
+    ],
+    "weapon_set_2": [
+      {
+        "id": "attack_speed2_",
+        "num": 97,
+        "name": "Attack Speed",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "3% increased Attack Speed"
+        ],
+        "weapon_set": 2
+      }
+    ]
+  },
+  "highlights": {
+    "ascendancy": [],
+    "notables": [
+      {
+        "id": "ailments38",
+        "num": 55,
+        "name": "Fast Acting Toxins",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "Damaging Ailments deal damage 12% faster"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "mana_regeneration49",
+        "num": 94,
+        "name": "Efficient Killing",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "15% increased Mana Regeneration Rate",
+          "Recover 2% of maximum Mana on Kill"
+        ],
+        "weapon_set": null
+      }
+    ],
+    "keystones": []
+  },
+  "weapon_set_1_highlights": {
+    "ascendancy": [],
+    "notables": [],
+    "keystones": []
+  },
+  "weapon_set_2_highlights": {
+    "ascendancy": [],
+    "notables": [],
+    "keystones": []
+  },
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemSandblast",
+      "name": "Sandblast",
+      "level": "20",
+      "quality": null,
+      "supports": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemAbidingHex",
+          "name": "Abiding Hex"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemBreakPosture",
+          "name": "SupportGemBreakPosture"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemShroud",
+      "name": "Shroud",
+      "level": "20",
+      "quality": "10",
+      "supports": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemMartialTempo",
+          "name": "SupportGemMartialTempo"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemSpark",
+      "name": "Spark",
+      "level": null,
+      "quality": null,
+      "supports": []
+    }
+  ],
+  "gear": [
+    {
+      "slot": "Weapon 1",
+      "rarity": "unique",
+      "name": "Winter's Bite",
+      "base": "Glass Shank",
+      "level_req": 65,
+      "mods": [
+        "Physical Damage: 10-20",
+        "Adds 10 to 20 Physical Damage",
+        "+20% Critical Damage Bonus",
+        "Notable Note: ignored? no",
+        "+5 to Strength",
+        "Unidentified"
+      ],
+      "runes": [
+        "Rune of Testing"
+      ]
+    },
+    {
+      "slot": "Weapon 2",
+      "rarity": "rare",
+      "name": "Bastion Guard",
+      "base": "Shield Base",
+      "level_req": 40,
+      "mods": [
+        "+20 to maximum Life",
+        "+10% to all Resistances"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Weapon 1 Swap",
+      "rarity": "unique",
+      "name": "Winter's Bite",
+      "base": "Glass Shank",
+      "level_req": 65,
+      "mods": [
+        "Physical Damage: 10-20",
+        "Adds 10 to 20 Physical Damage",
+        "+20% Critical Damage Bonus",
+        "Notable Note: ignored? no",
+        "+5 to Strength",
+        "Unidentified"
+      ],
+      "runes": [
+        "Rune of Testing"
+      ]
+    },
+    {
+      "slot": "Helmet",
+      "rarity": "rare",
+      "name": "Bastion Guard",
+      "base": "Shield Base",
+      "level_req": 40,
+      "mods": [
+        "+20 to maximum Life",
+        "+10% to all Resistances"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Body Armour",
+      "rarity": "rare",
+      "name": "Bastion Guard",
+      "base": "Shield Base",
+      "level_req": 40,
+      "mods": [
+        "+20 to maximum Life",
+        "+10% to all Resistances"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Gloves",
+      "rarity": "rare",
+      "name": "Bastion Guard",
+      "base": "Shield Base",
+      "level_req": 40,
+      "mods": [
+        "+20 to maximum Life",
+        "+10% to all Resistances"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Boots",
+      "rarity": "rare",
+      "name": "Bastion Guard",
+      "base": "Shield Base",
+      "level_req": 40,
+      "mods": [
+        "+20 to maximum Life",
+        "+10% to all Resistances"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Amulet",
+      "rarity": "unique",
+      "name": "Winter's Bite",
+      "base": "Glass Shank",
+      "level_req": 65,
+      "mods": [
+        "Physical Damage: 10-20",
+        "Adds 10 to 20 Physical Damage",
+        "+20% Critical Damage Bonus",
+        "Notable Note: ignored? no",
+        "+5 to Strength",
+        "Unidentified"
+      ],
+      "runes": [
+        "Rune of Testing"
+      ]
+    },
+    {
+      "slot": "Ring 1",
+      "rarity": "unique",
+      "name": "Winter's Bite",
+      "base": "Glass Shank",
+      "level_req": 65,
+      "mods": [
+        "Physical Damage: 10-20",
+        "Adds 10 to 20 Physical Damage",
+        "+20% Critical Damage Bonus",
+        "Notable Note: ignored? no",
+        "+5 to Strength",
+        "Unidentified"
+      ],
+      "runes": [
+        "Rune of Testing"
+      ]
+    },
+    {
+      "slot": "Ring 2",
+      "rarity": "rare",
+      "name": "Bastion Guard",
+      "base": "Shield Base",
+      "level_req": 40,
+      "mods": [
+        "+20 to maximum Life",
+        "+10% to all Resistances"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Belt",
+      "rarity": "rare",
+      "name": "Bastion Guard",
+      "base": "Shield Base",
+      "level_req": 40,
+      "mods": [
+        "+20 to maximum Life",
+        "+10% to all Resistances"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Flask 1",
+      "rarity": "normal",
+      "name": "Life Flask",
+      "base": "Life Flask",
+      "level_req": 1,
+      "mods": [
+        "Recovers 100 Life"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Flask 2",
+      "rarity": "magic",
+      "name": "Quicksilver Flask",
+      "base": "Quicksilver Flask",
+      "level_req": 5,
+      "mods": [
+        "+20% Movement Speed"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Charm 1",
+      "rarity": "unique",
+      "name": "Winter's Bite",
+      "base": "Glass Shank",
+      "level_req": 65,
+      "mods": [
+        "Physical Damage: 10-20",
+        "Adds 10 to 20 Physical Damage",
+        "+20% Critical Damage Bonus",
+        "Notable Note: ignored? no",
+        "+5 to Strength",
+        "Unidentified"
+      ],
+      "runes": [
+        "Rune of Testing"
+      ]
+    },
+    {
+      "slot": "Charm 2",
+      "rarity": "rare",
+      "name": "Bastion Guard",
+      "base": "Shield Base",
+      "level_req": 40,
+      "mods": [
+        "+20 to maximum Life",
+        "+10% to all Resistances"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Charm 3",
+      "rarity": "unique",
+      "name": "Winter's Bite",
+      "base": "Glass Shank",
+      "level_req": 65,
+      "mods": [
+        "Physical Damage: 10-20",
+        "Adds 10 to 20 Physical Damage",
+        "+20% Critical Damage Bonus",
+        "Notable Note: ignored? no",
+        "+5 to Strength",
+        "Unidentified"
+      ],
+      "runes": [
+        "Rune of Testing"
+      ]
+    },
+    {
+      "slot": "Unknown Slot",
+      "rarity": "unique",
+      "name": "Winter's Bite",
+      "base": "Glass Shank",
+      "level_req": 65,
+      "mods": [
+        "Physical Damage: 10-20",
+        "Adds 10 to 20 Physical Damage",
+        "+20% Critical Damage Bonus",
+        "Notable Note: ignored? no",
+        "+5 to Strength",
+        "Unidentified"
+      ],
+      "runes": [
+        "Rune of Testing"
+      ]
+    }
+  ],
+  "inventory_slots": [
+    {
+      "inventory_id": "Weapon1",
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    },
+    {
+      "inventory_id": "Offhand1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Weapon2",
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    },
+    {
+      "inventory_id": "Helm1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "BodyArmour1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Gloves1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Boots1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Amulet1",
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    },
+    {
+      "inventory_id": "Ring1",
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    },
+    {
+      "inventory_id": "Ring2",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Belt1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "NORMAL - Life Flask\nRecovers 100 Life"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 1,
+      "level_interval": [
+        5,
+        100
+      ],
+      "additional_text": "MAGIC - Quicksilver Flask\n+20% Movement Speed"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 2,
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 3,
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 4,
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    }
+  ],
+  "pob_item_warnings": [
+    "unmapped PoB item slot Unknown Slot"
+  ]
+}

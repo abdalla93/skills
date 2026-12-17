@@ -1,0 +1,991 @@
+{
+  "source": "poe.ninja",
+  "url": "https://poe.ninja/poe2/builds/standard/character/TestAcct/ShredShaman",
+  "meta": {
+    "name": "Shred Shaman Endgame",
+    "author": "Druid player via poe.ninja",
+    "level": 95,
+    "class": "Druid",
+    "ascendancy": "Shaman",
+    "ascendancy_id": "Druid2",
+    "stats": {
+      "Life": "2135",
+      "EnergyShield": "3681",
+      "Mana": "831",
+      "Spirit": "163",
+      "SpiritUnreserved": "63",
+      "Armour": "12000",
+      "Evasion": "500",
+      "Str": "120",
+      "Dex": "80",
+      "Int": "250",
+      "FireResist": "75",
+      "ColdResist": "75",
+      "LightningResist": "75",
+      "ChaosResist": "10",
+      "TotalDPS": "762000",
+      "CombinedDPS": "800000",
+      "TotalEHP": "30390",
+      "EffectiveMovementSpeedMod": "1.15"
+    },
+    "pob_build": {
+      "level": "95",
+      "className": "Druid",
+      "ascendClassName": "Shaman",
+      "mainSocketGroup": "1"
+    },
+    "tree_version": "1_0"
+  },
+  "files": {
+    "build": "05-endgame-shaman.build",
+    "pob_txt": "05-endgame-shaman.pob.txt"
+  },
+  "source_counts": {
+    "raw_passives": 26,
+    "raw_weapon_set_1": 2,
+    "raw_weapon_set_2": 2,
+    "removed_non_tree": 0,
+    "clean_total": 26,
+    "clean_main": 21,
+    "clean_weapon_set_1": 2,
+    "clean_weapon_set_2": 2,
+    "clean_ascendancy_nodes": 8,
+    "pob_spec_main_nodes": 26,
+    "pob_spec_ws1": 2,
+    "pob_spec_ws2": 2
+  },
+  "removed_passive_ids": [],
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "support gem id not in bundled gem database: Metadata/Items/Gems/SupportGemBreakPosture",
+      "gem id not in bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo"
+    ]
+  },
+  "passives": {
+    "main": [
+      {
+        "id": "ailments38",
+        "num": 55,
+        "name": "Fast Acting Toxins",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "Damaging Ailments deal damage 12% faster"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "mana_regeneration49",
+        "num": 94,
+        "name": "Efficient Killing",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "15% increased Mana Regeneration Rate",
+          "Recover 2% of maximum Mana on Kill"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "energy_shield34_",
+        "num": 116,
+        "name": "Insightfulness",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "18% increased maximum Energy Shield",
+          "12% increased Mana Regeneration Rate",
+          "6% increased Intelligence"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "cold_penetration22",
+        "num": 336,
+        "name": "Storm Swell",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "Damage Penetrates 15% Cold Resistance",
+          "Damage Penetrates 8% Lightning Resistance"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "passive_keystone_zealots_oath",
+        "num": 52,
+        "name": "Zealot's Oath",
+        "notable": false,
+        "keystone": true,
+        "ascendancy": null,
+        "stats": [
+          "Excess Life Recovery from Regeneration is applied to Energy Shield\nEnergy Shield does not Recharge"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "passive_keystone_auto_invocation",
+        "num": 11230,
+        "name": "Ritual Cadence",
+        "notable": false,
+        "keystone": true,
+        "ascendancy": null,
+        "stats": [
+          "Invocation Skills instead Trigger Spells every 2 seconds\nInvocation Skills cannot gain Energy while Triggering Spells\nInvoked Spells consume 50% less Energy"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "strength18",
+        "num": 1207,
+        "name": "Attribute",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "+5 to any Attribute"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "dexterity46",
+        "num": 722,
+        "name": "Attribute",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "+5 to any Attribute"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "intelligence49",
+        "num": 1433,
+        "name": "Attribute",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "+5 to any Attribute"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "attributes70",
+        "num": 1200,
+        "name": "Attribute",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "+5 to any Attribute"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "lightning14",
+        "num": 4,
+        "name": "Shock Chance",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "15% increased chance to Shock"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "blind2",
+        "num": 60,
+        "name": "Blind Effect",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "20% increased Blind Effect"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "chill_and_freeze19_",
+        "num": 65,
+        "name": "Freeze Buildup",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "15% increased Freeze Buildup"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "AscendancyDruid2Start",
+        "num": 35535,
+        "name": "Shaman",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": "Druid2",
+        "stats": [],
+        "weapon_set": null
+      },
+      {
+        "id": "AscendancyDruid2Notable1",
+        "num": 62523,
+        "name": "Turning of the Seasons",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": "Druid2",
+        "stats": [
+          "Gain 10% of Damage as Extra Damage of a random Element",
+          "Enemies in your Presence have Exposure"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "AscendancyDruid2Notable2",
+        "num": 28745,
+        "name": "Bringer of the Apocalypse",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": "Druid2",
+        "stats": [
+          "Grants Skill: Apocalypse"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "AscendancyDruid2Notable3",
+        "num": 56933,
+        "name": "Druidic Champion",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": "Druid2",
+        "stats": [
+          "Every 2 Rage also grants 1% more Spell damage"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "AscendancyDruid2Notable4",
+        "num": 58646,
+        "name": "Reactive Growth",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": "Druid2",
+        "stats": [
+          "Adapt to the highest Elemental Damage Type of each Hit you take",
+          "10% less Elemental Damage taken",
+          "10% less Damage taken of each Elemental Damage Type per matching Adaptation"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "AscendancyDruid2Small1",
+        "num": 28022,
+        "name": "Elemental Damage",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": "Druid2",
+        "stats": [
+          "12% increased Elemental Damage"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "AscendancyDruid2Small3",
+        "num": 54512,
+        "name": "Maximum Rage",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": "Druid2",
+        "stats": [
+          "+3 to Maximum Rage"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "AscendancyDruid2Small5",
+        "num": 46654,
+        "name": "Elemental Resistances",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": "Druid2",
+        "stats": [
+          "+3% to all Elemental Resistances"
+        ],
+        "weapon_set": null
+      }
+    ],
+    "weapon_set_1": [
+      {
+        "id": "physical58",
+        "num": 71,
+        "name": "Physical Damage and Reduced Duration",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "4% reduced Skill Effect Duration",
+          "8% increased Physical Damage"
+        ],
+        "weapon_set": 1
+      },
+      {
+        "id": "minion_offence41",
+        "num": 95,
+        "name": "Minion Damage",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "Minions deal 10% increased Damage"
+        ],
+        "weapon_set": 1
+      }
+    ],
+    "weapon_set_2": [
+      {
+        "id": "attack_speed2_",
+        "num": 97,
+        "name": "Attack Speed",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "3% increased Attack Speed"
+        ],
+        "weapon_set": 2
+      },
+      {
+        "id": "elemental27",
+        "num": 144,
+        "name": "Elemental Damage and Freeze Buildup",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "10% increased Freeze Buildup",
+          "8% increased Elemental Damage"
+        ],
+        "weapon_set": 2
+      }
+    ]
+  },
+  "highlights": {
+    "ascendancy": [
+      {
+        "id": "AscendancyDruid2Start",
+        "num": 35535,
+        "name": "Shaman",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": "Druid2",
+        "stats": [],
+        "weapon_set": null
+      },
+      {
+        "id": "AscendancyDruid2Notable1",
+        "num": 62523,
+        "name": "Turning of the Seasons",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": "Druid2",
+        "stats": [
+          "Gain 10% of Damage as Extra Damage of a random Element",
+          "Enemies in your Presence have Exposure"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "AscendancyDruid2Notable2",
+        "num": 28745,
+        "name": "Bringer of the Apocalypse",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": "Druid2",
+        "stats": [
+          "Grants Skill: Apocalypse"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "AscendancyDruid2Notable3",
+        "num": 56933,
+        "name": "Druidic Champion",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": "Druid2",
+        "stats": [
+          "Every 2 Rage also grants 1% more Spell damage"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "AscendancyDruid2Notable4",
+        "num": 58646,
+        "name": "Reactive Growth",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": "Druid2",
+        "stats": [
+          "Adapt to the highest Elemental Damage Type of each Hit you take",
+          "10% less Elemental Damage taken",
+          "10% less Damage taken of each Elemental Damage Type per matching Adaptation"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "AscendancyDruid2Small1",
+        "num": 28022,
+        "name": "Elemental Damage",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": "Druid2",
+        "stats": [
+          "12% increased Elemental Damage"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "AscendancyDruid2Small3",
+        "num": 54512,
+        "name": "Maximum Rage",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": "Druid2",
+        "stats": [
+          "+3 to Maximum Rage"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "AscendancyDruid2Small5",
+        "num": 46654,
+        "name": "Elemental Resistances",
+        "notable": false,
+        "keystone": false,
+        "ascendancy": "Druid2",
+        "stats": [
+          "+3% to all Elemental Resistances"
+        ],
+        "weapon_set": null
+      }
+    ],
+    "notables": [
+      {
+        "id": "ailments38",
+        "num": 55,
+        "name": "Fast Acting Toxins",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "Damaging Ailments deal damage 12% faster"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "mana_regeneration49",
+        "num": 94,
+        "name": "Efficient Killing",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "15% increased Mana Regeneration Rate",
+          "Recover 2% of maximum Mana on Kill"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "energy_shield34_",
+        "num": 116,
+        "name": "Insightfulness",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "18% increased maximum Energy Shield",
+          "12% increased Mana Regeneration Rate",
+          "6% increased Intelligence"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "cold_penetration22",
+        "num": 336,
+        "name": "Storm Swell",
+        "notable": true,
+        "keystone": false,
+        "ascendancy": null,
+        "stats": [
+          "Damage Penetrates 15% Cold Resistance",
+          "Damage Penetrates 8% Lightning Resistance"
+        ],
+        "weapon_set": null
+      }
+    ],
+    "keystones": [
+      {
+        "id": "passive_keystone_zealots_oath",
+        "num": 52,
+        "name": "Zealot's Oath",
+        "notable": false,
+        "keystone": true,
+        "ascendancy": null,
+        "stats": [
+          "Excess Life Recovery from Regeneration is applied to Energy Shield\nEnergy Shield does not Recharge"
+        ],
+        "weapon_set": null
+      },
+      {
+        "id": "passive_keystone_auto_invocation",
+        "num": 11230,
+        "name": "Ritual Cadence",
+        "notable": false,
+        "keystone": true,
+        "ascendancy": null,
+        "stats": [
+          "Invocation Skills instead Trigger Spells every 2 seconds\nInvocation Skills cannot gain Energy while Triggering Spells\nInvoked Spells consume 50% less Energy"
+        ],
+        "weapon_set": null
+      }
+    ]
+  },
+  "weapon_set_1_highlights": {
+    "ascendancy": [],
+    "notables": [],
+    "keystones": []
+  },
+  "weapon_set_2_highlights": {
+    "ascendancy": [],
+    "notables": [],
+    "keystones": []
+  },
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemSandblast",
+      "name": "Sandblast",
+      "level": "20",
+      "quality": null,
+      "supports": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemAbidingHex",
+          "name": "Abiding Hex"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemBreakPosture",
+          "name": "SupportGemBreakPosture"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gem/SupportGemMartialTempo",
+      "name": "SupportGemMartialTempo",
+      "level": null,
+      "quality": null,
+      "supports": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemShroud",
+          "name": "Shroud"
+        }
+      ]
+    }
+  ],
+  "gear": [
+    {
+      "slot": "Weapon 1",
+      "rarity": "unique",
+      "name": "Winter's Bite",
+      "base": "Glass Shank",
+      "level_req": 65,
+      "mods": [
+        "Physical Damage: 10-20",
+        "Adds 10 to 20 Physical Damage",
+        "+20% Critical Damage Bonus",
+        "Notable Note: ignored? no",
+        "+5 to Strength",
+        "Unidentified"
+      ],
+      "runes": [
+        "Rune of Testing"
+      ]
+    },
+    {
+      "slot": "Weapon 2",
+      "rarity": "rare",
+      "name": "Bastion Guard",
+      "base": "Shield Base",
+      "level_req": 40,
+      "mods": [
+        "+20 to maximum Life",
+        "+10% to all Resistances"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Weapon 1 Swap",
+      "rarity": "unique",
+      "name": "Winter's Bite",
+      "base": "Glass Shank",
+      "level_req": 65,
+      "mods": [
+        "Physical Damage: 10-20",
+        "Adds 10 to 20 Physical Damage",
+        "+20% Critical Damage Bonus",
+        "Notable Note: ignored? no",
+        "+5 to Strength",
+        "Unidentified"
+      ],
+      "runes": [
+        "Rune of Testing"
+      ]
+    },
+    {
+      "slot": "Helmet",
+      "rarity": "rare",
+      "name": "Bastion Guard",
+      "base": "Shield Base",
+      "level_req": 40,
+      "mods": [
+        "+20 to maximum Life",
+        "+10% to all Resistances"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Body Armour",
+      "rarity": "rare",
+      "name": "Bastion Guard",
+      "base": "Shield Base",
+      "level_req": 40,
+      "mods": [
+        "+20 to maximum Life",
+        "+10% to all Resistances"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Gloves",
+      "rarity": "rare",
+      "name": "Bastion Guard",
+      "base": "Shield Base",
+      "level_req": 40,
+      "mods": [
+        "+20 to maximum Life",
+        "+10% to all Resistances"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Boots",
+      "rarity": "rare",
+      "name": "Bastion Guard",
+      "base": "Shield Base",
+      "level_req": 40,
+      "mods": [
+        "+20 to maximum Life",
+        "+10% to all Resistances"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Amulet",
+      "rarity": "unique",
+      "name": "Winter's Bite",
+      "base": "Glass Shank",
+      "level_req": 65,
+      "mods": [
+        "Physical Damage: 10-20",
+        "Adds 10 to 20 Physical Damage",
+        "+20% Critical Damage Bonus",
+        "Notable Note: ignored? no",
+        "+5 to Strength",
+        "Unidentified"
+      ],
+      "runes": [
+        "Rune of Testing"
+      ]
+    },
+    {
+      "slot": "Ring 1",
+      "rarity": "unique",
+      "name": "Winter's Bite",
+      "base": "Glass Shank",
+      "level_req": 65,
+      "mods": [
+        "Physical Damage: 10-20",
+        "Adds 10 to 20 Physical Damage",
+        "+20% Critical Damage Bonus",
+        "Notable Note: ignored? no",
+        "+5 to Strength",
+        "Unidentified"
+      ],
+      "runes": [
+        "Rune of Testing"
+      ]
+    },
+    {
+      "slot": "Ring 2",
+      "rarity": "rare",
+      "name": "Bastion Guard",
+      "base": "Shield Base",
+      "level_req": 40,
+      "mods": [
+        "+20 to maximum Life",
+        "+10% to all Resistances"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Belt",
+      "rarity": "rare",
+      "name": "Bastion Guard",
+      "base": "Shield Base",
+      "level_req": 40,
+      "mods": [
+        "+20 to maximum Life",
+        "+10% to all Resistances"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Flask 1",
+      "rarity": "normal",
+      "name": "Life Flask",
+      "base": "Life Flask",
+      "level_req": 1,
+      "mods": [
+        "Recovers 100 Life"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Flask 2",
+      "rarity": "magic",
+      "name": "Quicksilver Flask",
+      "base": "Quicksilver Flask",
+      "level_req": 5,
+      "mods": [
+        "+20% Movement Speed"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Charm 1",
+      "rarity": "unique",
+      "name": "Winter's Bite",
+      "base": "Glass Shank",
+      "level_req": 65,
+      "mods": [
+        "Physical Damage: 10-20",
+        "Adds 10 to 20 Physical Damage",
+        "+20% Critical Damage Bonus",
+        "Notable Note: ignored? no",
+        "+5 to Strength",
+        "Unidentified"
+      ],
+      "runes": [
+        "Rune of Testing"
+      ]
+    },
+    {
+      "slot": "Charm 2",
+      "rarity": "rare",
+      "name": "Bastion Guard",
+      "base": "Shield Base",
+      "level_req": 40,
+      "mods": [
+        "+20 to maximum Life",
+        "+10% to all Resistances"
+      ],
+      "runes": []
+    },
+    {
+      "slot": "Charm 3",
+      "rarity": "unique",
+      "name": "Winter's Bite",
+      "base": "Glass Shank",
+      "level_req": 65,
+      "mods": [
+        "Physical Damage: 10-20",
+        "Adds 10 to 20 Physical Damage",
+        "+20% Critical Damage Bonus",
+        "Notable Note: ignored? no",
+        "+5 to Strength",
+        "Unidentified"
+      ],
+      "runes": [
+        "Rune of Testing"
+      ]
+    },
+    {
+      "slot": "Unknown Slot",
+      "rarity": "unique",
+      "name": "Winter's Bite",
+      "base": "Glass Shank",
+      "level_req": 65,
+      "mods": [
+        "Physical Damage: 10-20",
+        "Adds 10 to 20 Physical Damage",
+        "+20% Critical Damage Bonus",
+        "Notable Note: ignored? no",
+        "+5 to Strength",
+        "Unidentified"
+      ],
+      "runes": [
+        "Rune of Testing"
+      ]
+    }
+  ],
+  "inventory_slots": [
+    {
+      "inventory_id": "Weapon1",
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    },
+    {
+      "inventory_id": "Offhand1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Weapon2",
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    },
+    {
+      "inventory_id": "Helm1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "BodyArmour1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Gloves1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Boots1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Amulet1",
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    },
+    {
+      "inventory_id": "Ring1",
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    },
+    {
+      "inventory_id": "Ring2",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Belt1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "NORMAL - Life Flask\nRecovers 100 Life"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 1,
+      "level_interval": [
+        5,
+        100
+      ],
+      "additional_text": "MAGIC - Quicksilver Flask\n+20% Movement Speed"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 2,
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 3,
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 4,
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    }
+  ],
+  "pob_item_warnings": [
+    "unmapped PoB item slot Unknown Slot"
+  ]
+}

@@ -1,0 +1,7 @@
+WARNING: profile 'Leveling': stale node name(s) in planner widget notes: 'Veil of Night and Elusive Shade', 'Prospero's Coins' (closest 1.0 nodes: Prospero's Due, Prospero's Pact, Prospero's Blade)
+    {'errors': [], 'warnings': ['support gem id not in bundled gem database: Metadata/Items/Gems/SupportGemBreakPosture', 'support gem id not in bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo', 'support gem id not in bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo']}
+    {'errors': [], 'warnings': ['support gem id not in bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo']}
+WARNING: profile 'Endgame': stale node name(s) in planner widget notes: 'Reaper's Contract' (closest 1.0 nodes: Reaper's Touch, Heavy Contact, Clever Construction), 'Elusive Shade and Dark Fortune', 'Prospero's Blade and Reaper's Touch' (closest 1.0 nodes: Prospero's Blade)
+    {'errors': [], 'warnings': ['support gem id not in bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo', 'support gem id not in bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo']}
+WARNING: profile 'Maps Lv 20-40': missing ascendancy (0 nodes vs 6 in 'Leveling')
+WARNING: profile 'Leveling': ascendancy front-loading (6 ascendancy entries in a non-final leveling stage)

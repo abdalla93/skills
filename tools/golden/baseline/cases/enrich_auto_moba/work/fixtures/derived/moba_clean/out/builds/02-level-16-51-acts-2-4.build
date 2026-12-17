@@ -1,0 +1,141 @@
+{
+  "name": "Shadow Daggers Leveling 02 Level 16-51 Acts 2-4",
+  "author": "M1PY",
+  "link": "https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6",
+  "description": "Shadow Daggers Leveling Build by M1PY - Level 16-51 Acts 2-4. 14 passives (14 main incl. 6 ascendancy entries, 0 WS1, 0 WS2); 3 skill groups; 5 gear hints.\nActs 2-4 leveling variant.\n\nHOW IT SCALES:\nScales with critical damage and attack speed.\n\nSINGLE TARGET PRIORITY:\nShroud > Sandblast\nKeep charges up.\n\nFAQ:\nIs it cheap?\nYes, start with rares.\n\nASCENDANCY:\nTake First Blood first, then Reaper's Touch.\n\nQUEST REWARDS - ACTS 2-4 (3 listed by the guide):\nAct 2:\n- Vastiri Plains - Trail of Corruption: Passive Skill Point\nAct 4:\n- King's March - Heart of the Tribe: +2 Weapon Set Passive Skill Points; Skill Gem (Lv 13); Delirium Drop\n- Ardura Caravan - Hidden Reward:\nSome quests offer alternate rewards in game; these are the guide's listed picks. Other campaign rewards are listed in their own act stages.\n\nSource: https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6 (guide by M1PY; snapshot checked 2026-12-17).",
+  "ascendancy": "Shadow1",
+  "passives": [
+    {
+      "id": "ailments38"
+    },
+    {
+      "id": "mana_regeneration49"
+    },
+    {
+      "id": "energy_shield34_"
+    },
+    {
+      "id": "cold_penetration22"
+    },
+    {
+      "id": "strength18"
+    },
+    {
+      "id": "dexterity46"
+    },
+    {
+      "id": "intelligence49"
+    },
+    {
+      "id": "attributes70"
+    },
+    {
+      "id": "AscendancyDruid1Start"
+    },
+    {
+      "id": "AscendancyDruid1Notable1"
+    },
+    {
+      "id": "AscendancyDruid1Notable2"
+    },
+    {
+      "id": "AscendancyDruid1Small1"
+    },
+    {
+      "id": "AscendancyDruid1Notable3"
+    },
+    {
+      "id": "AscendancyDruid1Small3"
+    }
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemShroud",
+      "level_interval": [
+        0,
+        15
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemAbidingHex"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemBreakPosture"
+        }
+      ],
+      "additional_text": "Use Shroud before packs and bosses."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemSandblast",
+      "level_interval": [
+        16,
+        32
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemAbidingHex"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemMartialTempo"
+        }
+      ],
+      "additional_text": "Main clear skill."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemSpark",
+      "level_interval": [
+        33,
+        44
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemAddedFireDamageSupport"
+        }
+      ],
+      "additional_text": "Single target option."
+    }
+  ],
+  "inventory_slots": [
+    {
+      "inventory_id": "Weapon1",
+      "unique_name": "Winter's Bite",
+      "level_interval": [
+        0,
+        9
+      ],
+      "additional_text": "UNIQUE - Winter's Bite\nAdds 10 to 20 Physical Damage\n{crafted} +20% Critical Damage Bonus\nStat Priority\n1. Critical Damage Bonus"
+    },
+    {
+      "inventory_id": "Offhand1",
+      "level_interval": [
+        0,
+        9
+      ],
+      "additional_text": "RARE - Rare Shield \"Bastion\"\n+20 to maximum Life\n- 5% to all Resistances"
+    },
+    {
+      "inventory_id": "Helm1",
+      "level_interval": [
+        10,
+        49
+      ],
+      "additional_text": "MAGIC - Face Mask\n+10 to Dexterity"
+    },
+    {
+      "inventory_id": "BodyArmour1",
+      "level_interval": [
+        10,
+        49
+      ],
+      "additional_text": "NORMAL - Waxed Jacket\n+5 to Evasion Rating"
+    },
+    {
+      "inventory_id": "Gloves1",
+      "level_interval": [
+        50,
+        64
+      ],
+      "additional_text": "RARE - Sleek Gloves\n+5% Attack Speed\nBonded: ignored\n----"
+    }
+  ]
+}

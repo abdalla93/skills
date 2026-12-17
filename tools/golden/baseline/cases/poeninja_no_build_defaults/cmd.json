@@ -1,0 +1,13 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/make_poeninja.py",
+    "--pob",
+    "fixtures/pob/code.txt",
+    "--url",
+    "https://poe.ninja/poe2/builds/standard/character/TestAcct/ShredShaman",
+    "--out",
+    "out/builds"
+  ]
+}

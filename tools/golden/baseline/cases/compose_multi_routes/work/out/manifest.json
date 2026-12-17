@@ -1,0 +1,98 @@
+{
+  "title": "Route A Guide",
+  "mode": "multi-source",
+  "routes": [
+    {
+      "name": "Shared Route",
+      "role": "primary",
+      "stages": [
+        "01",
+        "02"
+      ]
+    },
+    {
+      "name": "Alternative Route",
+      "role": "alternative",
+      "stages": [
+        "01a",
+        "01b"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "tag": "S1",
+      "source": "maxroll",
+      "url": "https://maxroll.gg/poe2/planner/route-a",
+      "title": "Route A Guide",
+      "author": "Author A",
+      "stages": [
+        "01",
+        "02"
+      ]
+    },
+    {
+      "tag": "S2",
+      "source": "mobalytics",
+      "url": "https://mobalytics.gg/poe2/builds/alt-route",
+      "title": "Alternative Guide",
+      "author": "Alt Author",
+      "stages": [
+        "01a",
+        "01b"
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "number": 1,
+      "code": "01",
+      "title": "Route A Start",
+      "variant_type": "leveling",
+      "parallel_group": null,
+      "route": "Shared Route",
+      "source": "https://maxroll.gg/poe2/planner/route-a",
+      "files": {
+        "build": "01-route-a-start.build"
+      }
+    },
+    {
+      "number": 2,
+      "code": "02",
+      "title": "Route A Empty Gear",
+      "variant_type": "leveling",
+      "parallel_group": null,
+      "route": "Shared Route",
+      "source": "https://maxroll.gg/poe2/planner/route-a",
+      "files": {
+        "build": "02-route-a-empty-gear.build"
+      }
+    },
+    {
+      "number": 1,
+      "code": "01a",
+      "title": "Alt Option A",
+      "variant_type": "alternative",
+      "parallel_group": "altpair",
+      "route": "Alternative Route",
+      "source": "https://mobalytics.gg/poe2/builds/alt-route",
+      "files": {
+        "build": "01a-alt-option-a.build"
+      }
+    },
+    {
+      "number": 1,
+      "code": "01b",
+      "title": "Alt Option B",
+      "variant_type": "alternative",
+      "parallel_group": "altpair",
+      "route": "Alternative Route",
+      "source": "https://mobalytics.gg/poe2/builds/alt-route",
+      "files": {
+        "build": "01b-alt-option-b.build"
+      }
+    }
+  ],
+  "plan": "step-by-step-plan.md",
+  "solvedexile_link": null
+}

@@ -1,0 +1,31 @@
+{
+  "name": "Folder Build 1",
+  "author": "Fixture Author",
+  "link": "https://example.test/build",
+  "description": "Original description.",
+  "ascendancy": "Shadow1",
+  "passives": [
+    {
+      "id": "ailments38"
+    },
+    {
+      "id": "mana_regeneration49"
+    }
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemIceNova",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemAbidingHex"
+        }
+      ]
+    }
+  ],
+  "inventory_slots": [
+    {
+      "inventory_id": "Weapon1",
+      "additional_text": "UNIQUE - Winter's Bite\nAdds 10 to 20 Physical Damage"
+    }
+  ]
+}

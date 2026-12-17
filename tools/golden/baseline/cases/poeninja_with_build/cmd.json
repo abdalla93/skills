@@ -1,0 +1,21 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/make_poeninja.py",
+    "--pob",
+    "fixtures/pob/code.txt",
+    "--build",
+    "fixtures/pob/poeninja.build",
+    "--url",
+    "https://poe.ninja/poe2/builds/standard/character/TestAcct/ShredShaman",
+    "--out",
+    "out/builds",
+    "--slug",
+    "05-endgame-shaman",
+    "--name",
+    "Shred Shaman Endgame",
+    "--author",
+    "Tester via poe.ninja"
+  ]
+}

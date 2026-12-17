@@ -1,0 +1,2 @@
+PASS folder_0.build: passives=2 skills=1 inventory=1 | errors=0 warnings=0
+PASS folder_1.build: passives=2 skills=1 inventory=1 | errors=0 warnings=0

@@ -1,0 +1,17 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/make_maxroll.py",
+    "--url",
+    "https://maxroll.gg/poe2/planner/5b9x6007",
+    "--out",
+    "out/builds",
+    "--planner-html",
+    "fixtures/maxroll/planner.html",
+    "--builds-dir",
+    "fixtures/maxroll/builds",
+    "--config",
+    "fixtures/maxroll/maxroll-config-dict.json"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "stages": {
+    "Early Maps": {
+      "label": "Maps",
+      "code": "M04",
+      "level_range": "65-78",
+      "level_source": "derived",
+      "level": 78
+    },
+    "BiS": {
+      "label": "Best",
+      "code": "M06",
+      "level_range": "100",
+      "level_source": "explicit",
+      "is_default": true
+    },
+    "Level 1-15 Act 1": {
+      "label": "Start",
+      "code": "M01",
+      "level_range": "1-15",
+      "level_source": "explicit"
+    },
+    "Level 16-51 Acts 2-4": {
+      "label": "Acts",
+      "code": "M02"
+    },
+    "Level 52+ Act 5-6": {
+      "label": "Acts Late",
+      "code": "M03",
+      "level_range": "52+",
+      "level_source": "derived"
+    },
+    "Endgame Crit": {
+      "label": "Crit",
+      "code": "M05",
+      "level_range": "78-100",
+      "level_source": "explicit",
+      "variant_type": "endgame",
+      "parallel_group": "endgame"
+    },
+    "Unused Config Stage": "Unused label"
+  },
+  "order": [
+    "Best",
+    "Start",
+    "Level 16-51 Acts 2-4",
+    "Level 52+ Act 5-6",
+    "Maps",
+    "Crit"
+  ]
+}

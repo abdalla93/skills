@@ -1,0 +1,941 @@
+{
+  "source": "mobalytics",
+  "url": "https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6",
+  "meta": {
+    "source": "mobalytics",
+    "name": "Shadow Daggers Leveling Build",
+    "raw_name": "Shadow Daggers Leveling Build",
+    "author": "M1PY",
+    "updated_at": "2026-12-17T10:00:00.000Z",
+    "published_at": "2026-12-10T09:00:00.000Z",
+    "slug": "m1py-shadow-daggers-levelling",
+    "version": "1.0",
+    "pob_code": null,
+    "pob_code_available": false,
+    "pob_widget_present": true,
+    "pob_note": "Mobalytics data.pobCode is empty and the Path of Building Code widget contains no code; no PoB2 code was published or fabricated.",
+    "url": "https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6"
+  },
+  "route": null,
+  "strengths": "- Fast mapping\n- Cheap to start",
+  "weaknesses": "- Squishy early",
+  "guide_sections": [
+    {
+      "title": "Build Overview",
+      "text": "Overview paragraph one.\nOverview paragraph two."
+    },
+    {
+      "title": "How it Plays",
+      "text": "Clear packs with Shroud then Sandblast."
+    },
+    {
+      "title": "How it Scales",
+      "text": "Scales with critical damage and attack speed."
+    },
+    {
+      "title": "FAQ",
+      "text": "Is it cheap?\nYes, start with rares."
+    },
+    {
+      "title": "Ascendancy",
+      "text": "Take First Blood first, then Reaper's Touch."
+    }
+  ],
+  "quest_rewards": [
+    {
+      "act": "Act 1",
+      "area": "Clearfell",
+      "quest": "The Wounded Beast",
+      "reward_name": "Skill Point",
+      "reward": "Passive Skill Point",
+      "raw_reward": "Passive Skill Point",
+      "modifiers": [
+        "Passive Skill Point"
+      ]
+    },
+    {
+      "act": "Act 2",
+      "area": "Vastiri Plains",
+      "quest": "Trail of Corruption",
+      "reward_name": "Skill Point",
+      "reward": "Passive Skill Point",
+      "raw_reward": "Passive Skill Point",
+      "modifiers": [
+        "Passive Skill Point"
+      ]
+    },
+    {
+      "act": "Act 4",
+      "area": "King's March",
+      "quest": "Heart of the Tribe",
+      "reward_name": "Captain Hartlin's Reward",
+      "reward": "+2 Weapon Set Passive Skill Points; Skill Gem (Lv 13); Delirium Drop",
+      "raw_reward": "Two Weapon Set Passive Skill Points, Skill Gem(Lv 13), Delirium Drop",
+      "modifiers": [
+        "Two Weapon Set Passive Skill Points",
+        "Skill Gem(Lv 13)",
+        "Delirium Drop"
+      ]
+    },
+    {
+      "act": "Act 4",
+      "area": "Ardura Caravan",
+      "quest": "Hidden Reward",
+      "reward_name": "Empty",
+      "reward": "",
+      "raw_reward": "",
+      "modifiers": []
+    },
+    {
+      "act": "Act 5",
+      "area": "Jungle Ruins",
+      "quest": "The Old Ways",
+      "reward_name": "Baked Reward",
+      "reward": "Skill Gem (Lv 14), Rare Item",
+      "raw_reward": "Skill Gem(Lv 14), Rare Item",
+      "modifiers": []
+    },
+    {
+      "act": "Act 6",
+      "area": "Temple of Kopec",
+      "quest": "Final Trial",
+      "reward_name": "Single Modifier",
+      "reward": "raw",
+      "raw_reward": "raw",
+      "modifiers": [
+        "Two Weapon Set Passive Skill Points"
+      ]
+    }
+  ],
+  "quest_rewards_by_act": {
+    "Act 1": 1,
+    "Act 2": 1,
+    "Act 4": 2,
+    "Act 5": 1,
+    "Act 6": 1
+  },
+  "active_variant": {
+    "id": "6",
+    "title": "BiS",
+    "source": "url_query",
+    "matched": true,
+    "preview_variant_id": "uuid-crit",
+    "preview_variant_title": "Endgame Crit"
+  },
+  "variant_order": [
+    {
+      "id": "1",
+      "title": "Level 1-15 Act 1"
+    },
+    {
+      "id": "2",
+      "title": "Level 16-51 Acts 2-4"
+    },
+    {
+      "id": "4",
+      "title": "Level 52+ Act 5-6"
+    },
+    {
+      "id": "5",
+      "title": "Early Maps"
+    },
+    {
+      "id": "uuid-crit",
+      "title": "Endgame Crit"
+    },
+    {
+      "id": "6",
+      "title": "BiS"
+    }
+  ],
+  "stages": [
+    {
+      "number": 1,
+      "code": null,
+      "id": "1",
+      "title": "Level 1-15 Act 1",
+      "raw_title": "Level 1-15 Act 1",
+      "label": "Level 1-15 Act 1",
+      "slug": "01-level-1-15-act-1",
+      "level": 15,
+      "level_range": "1-15",
+      "level_range_source": "explicit",
+      "level_note": null,
+      "min_level": 1,
+      "max_level": 15,
+      "variant_type": null,
+      "parallel_group": null,
+      "files": {
+        "build": "01-level-1-15-act-1.build"
+      },
+      "ascendancy": "Shadow1",
+      "ascendancy_name": "Assassin (Shadow)",
+      "description": "Act 1 leveling variant.",
+      "widget_notes": {
+        "descriptionPoeEquipment": "Equip resistance rares while leveling.",
+        "descriptionPoeSkillGems": "Clear Rotation:\n1. Shroud -> 2. Sandblast -> 3. Dagger Stab\nUse Shroud to enter stealth.",
+        "descriptionPoe2PassiveTree": "Prioritise attack speed nodes.",
+        "descriptionPoe2AtlasTree": "Take farming atlas nodes.",
+        "descriptionPoeSquire": "Squire note text."
+      },
+      "jewels": [
+        {
+          "slug": "jewel-unique-1",
+          "name": "Against the Darkness",
+          "unique": true,
+          "node": "node-55"
+        },
+        {
+          "slug": "rare-jewel-two",
+          "name": "Rare Jewel Two",
+          "unique": false,
+          "node": "node-94"
+        }
+      ],
+      "coins": [
+        {
+          "id": "coin-a"
+        },
+        {
+          "id": "coin-b"
+        }
+      ],
+      "counts": {
+        "total": 8,
+        "main": 8,
+        "weapon_set_1": 0,
+        "weapon_set_2": 0,
+        "weapon_set_3": 0,
+        "ascendancy_nodes": 0,
+        "ascendancy_notables": [],
+        "notables": 4,
+        "keystones": [],
+        "regular_points": 8
+      },
+      "tree_matches_guide_state": {
+        "main": true,
+        "set1": true,
+        "set2": true,
+        "set3": true
+      },
+      "dropped_passives": 0,
+      "validation": {
+        "errors": [],
+        "warnings": [
+          "support gem id not in bundled gem database: Metadata/Items/Gems/SupportGemBreakPosture",
+          "support gem id not in bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo"
+        ]
+      },
+      "passives": {
+        "main": [
+          {
+            "id": "ailments38",
+            "num": 55,
+            "name": "Fast Acting Toxins",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "Damaging Ailments deal damage 12% faster"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "mana_regeneration49",
+            "num": 94,
+            "name": "Efficient Killing",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased Mana Regeneration Rate",
+              "Recover 2% of maximum Mana on Kill"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "energy_shield34_",
+            "num": 116,
+            "name": "Insightfulness",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "18% increased maximum Energy Shield",
+              "12% increased Mana Regeneration Rate",
+              "6% increased Intelligence"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "cold_penetration22",
+            "num": 336,
+            "name": "Storm Swell",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "Damage Penetrates 15% Cold Resistance",
+              "Damage Penetrates 8% Lightning Resistance"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "strength18",
+            "num": 1207,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "dexterity46",
+            "num": 722,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "intelligence49",
+            "num": 1433,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "attributes70",
+            "num": 1200,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          }
+        ],
+        "weapon_set_1": [],
+        "weapon_set_2": [],
+        "weapon_set_3": []
+      },
+      "priorities": {
+        "main": [
+          {
+            "slug": "node-55",
+            "num": "55",
+            "name": "Fast Acting Toxins",
+            "guide_name": "Fast Acting Toxins",
+            "type": "notable"
+          },
+          {
+            "slug": "node-94",
+            "num": "94",
+            "name": "Efficient Killing",
+            "guide_name": "Efficient Killing",
+            "type": "notable"
+          },
+          {
+            "slug": "node-99999",
+            "num": "99999",
+            "name": "Missing Node",
+            "guide_name": "Missing Node",
+            "type": "notable"
+          }
+        ],
+        "ascendancy": []
+      },
+      "priority_list_check": {
+        "priority_count": 3,
+        "missing_ids_from_export": [
+          "Missing Node"
+        ],
+        "stale_names": []
+      },
+      "skills": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemShroud",
+          "name": "Shroud",
+          "level_interval": [
+            0,
+            15
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemAbidingHex",
+              "name": "Abiding Hex"
+            },
+            {
+              "id": "Metadata/Items/Gems/SupportGemBreakPosture",
+              "name": "SupportGemBreakPosture"
+            }
+          ],
+          "additional_text": "Use Shroud before packs and bosses."
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemSandblast",
+          "name": "Sandblast",
+          "level_interval": [
+            16,
+            32
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemAbidingHex",
+              "name": "Abiding Hex"
+            },
+            {
+              "id": "Metadata/Items/Gem/SupportGemMartialTempo",
+              "name": "SupportGemMartialTempo"
+            }
+          ],
+          "additional_text": "Main clear skill."
+        }
+      ],
+      "skill_priority": [
+        {
+          "name": "Shroud",
+          "parent": "shroud",
+          "type": "Attack"
+        }
+      ],
+      "equipment_priority": [
+        {
+          "slot": "Weapon",
+          "name": "Rare Dagger"
+        },
+        {
+          "slot": null,
+          "name": "no type"
+        }
+      ],
+      "inventory_slots": [
+        {
+          "inventory_id": "Weapon1",
+          "unique_name": "Winter's Bite",
+          "level_interval": [
+            0,
+            9
+          ],
+          "additional_text": "UNIQUE - Winter's Bite\nAdds 10 to 20 Physical Damage\n{crafted} +20% Critical Damage Bonus\nStat Priority\n1. Critical Damage Bonus"
+        },
+        {
+          "inventory_id": "Offhand1",
+          "level_interval": [
+            0,
+            9
+          ],
+          "additional_text": "RARE - Rare Shield \"Bastion\"\n+20 to maximum Life\n- 5% to all Resistances"
+        },
+        {
+          "inventory_id": "Helm1",
+          "level_interval": [
+            10,
+            49
+          ],
+          "additional_text": "MAGIC - Face Mask\n+10 to Dexterity"
+        },
+        {
+          "inventory_id": "BodyArmour1",
+          "level_interval": [
+            10,
+            49
+          ],
+          "additional_text": "NORMAL - Waxed Jacket\n+5 to Evasion Rating"
+        }
+      ],
+      "anomalies": [
+        {
+          "type": "priority_list_mismatch",
+          "message": "Guide-state priorityList names node(s) not present in the downloaded .build: Missing Node. The .build export is authoritative for selected passives; do not build the plan from the priorityList."
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "code": null,
+      "id": "2",
+      "title": "Level 16-51 Acts 2-4",
+      "raw_title": "Level 16-51 Acts 2-4",
+      "label": "Level 16-51 Acts 2-4",
+      "slug": "02-level-16-51-acts-2-4",
+      "level": 51,
+      "level_range": "16-51",
+      "level_range_source": "explicit",
+      "level_note": null,
+      "min_level": 16,
+      "max_level": 51,
+      "variant_type": null,
+      "parallel_group": null,
+      "files": {
+        "build": "missing-file.build"
+      },
+      "ascendancy": "Shadow1",
+      "ascendancy_name": "Assassin (Shadow)",
+      "description": "Acts 2-4 leveling variant.",
+      "widget_notes": {
+        "descriptionPoeEquipment": "{'root': {'type': 'root', 'children': [{'type': 'paragraph', 'children': [{'type': 'text', 'text': 'Cap resistances before maps.'}]}]}}",
+        "descriptionPoeSkillGems": "Single Target Priority:\nShroud > Sandblast\nKeep charges up."
+      },
+      "jewels": [
+        {
+          "slug": "jewel-unique-1",
+          "name": "Against the Darkness",
+          "unique": true,
+          "node": "node-55"
+        },
+        {
+          "slug": "rare-jewel-two",
+          "name": "Rare Jewel Two",
+          "unique": false,
+          "node": "node-94"
+        }
+      ],
+      "coins": [
+        {
+          "id": "coin-a"
+        },
+        {
+          "id": "coin-b"
+        }
+      ],
+      "counts": {
+        "total": 14,
+        "main": 14,
+        "weapon_set_1": 0,
+        "weapon_set_2": 0,
+        "weapon_set_3": 0,
+        "ascendancy_nodes": 6,
+        "ascendancy_notables": [
+          "Entwined Realities",
+          "The Unseen Path",
+          "Harmony Within"
+        ],
+        "notables": 4,
+        "keystones": [],
+        "regular_points": 8
+      },
+      "tree_matches_guide_state": {
+        "main": false,
+        "set1": true,
+        "set2": true,
+        "set3": true
+      },
+      "dropped_passives": 0,
+      "validation": {
+        "errors": [],
+        "warnings": [
+          "support gem id not in bundled gem database: Metadata/Items/Gems/SupportGemBreakPosture",
+          "support gem id not in bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo"
+        ]
+      },
+      "passives": {
+        "main": [
+          {
+            "id": "ailments38",
+            "num": 55,
+            "name": "Fast Acting Toxins",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "Damaging Ailments deal damage 12% faster"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "mana_regeneration49",
+            "num": 94,
+            "name": "Efficient Killing",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased Mana Regeneration Rate",
+              "Recover 2% of maximum Mana on Kill"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "energy_shield34_",
+            "num": 116,
+            "name": "Insightfulness",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "18% increased maximum Energy Shield",
+              "12% increased Mana Regeneration Rate",
+              "6% increased Intelligence"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "cold_penetration22",
+            "num": 336,
+            "name": "Storm Swell",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "Damage Penetrates 15% Cold Resistance",
+              "Damage Penetrates 8% Lightning Resistance"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "strength18",
+            "num": 1207,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "dexterity46",
+            "num": 722,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "intelligence49",
+            "num": 1433,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "attributes70",
+            "num": 1200,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid1Start",
+            "num": 42761,
+            "name": "Oracle",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": "Druid1",
+            "stats": [],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid1Notable1",
+            "num": 32905,
+            "name": "Entwined Realities",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Druid1",
+            "stats": [
+              "Non-Keystone Passive Skills in Medium Radius of allocated Keystone Passive Skills can be allocated without being connected to your tree"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid1Notable2",
+            "num": 5571,
+            "name": "The Unseen Path",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Druid1",
+            "stats": [
+              "Walk the Paths Not Taken"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid1Small1",
+            "num": 11335,
+            "name": "Passive Point",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": "Druid1",
+            "stats": [
+              "Grants 1 Passive Skill Point"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid1Notable3",
+            "num": 30904,
+            "name": "Harmony Within",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Druid1",
+            "stats": [
+              "Hit damage is taken from Mana before Life if your current Mana is higher than your current Life",
+              "15% less maximum Life",
+              "15% less maximum Mana"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid1Small3",
+            "num": 21284,
+            "name": "Life and Mana Regeneration Rate",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": "Druid1",
+            "stats": [
+              "8% increased Life Regeneration rate",
+              "8% increased Mana Regeneration Rate"
+            ],
+            "weapon_set": null
+          }
+        ],
+        "weapon_set_1": [],
+        "weapon_set_2": [],
+        "weapon_set_3": []
+      },
+      "priorities": {
+        "main": [
+          {
+            "slug": "node-55",
+            "num": "55",
+            "name": "Fast Acting Toxins",
+            "guide_name": "Old Fast Toxins",
+            "type": "notable"
+          },
+          {
+            "slug": "node-94",
+            "num": "94",
+            "name": "Efficient Killing",
+            "guide_name": "Efficient Killing",
+            "type": "notable"
+          },
+          {
+            "slug": "node-99999",
+            "num": "99999",
+            "name": "Missing Node",
+            "guide_name": "Missing Node",
+            "type": "notable"
+          }
+        ],
+        "ascendancy": [
+          {
+            "slug": "node-32905",
+            "num": "32905",
+            "name": "Entwined Realities",
+            "guide_name": "Entwined Realities",
+            "type": "notable"
+          },
+          {
+            "slug": "node-5571",
+            "num": "5571",
+            "name": "The Unseen Path",
+            "guide_name": "The Unseen Path",
+            "type": "notable"
+          },
+          {
+            "slug": "node-30904",
+            "num": "30904",
+            "name": "Harmony Within",
+            "guide_name": "Harmony Within",
+            "type": "notable"
+          }
+        ]
+      },
+      "priority_list_check": {
+        "priority_count": 3,
+        "missing_ids_from_export": [
+          "Missing Node"
+        ],
+        "stale_names": [
+          {
+            "num": "55",
+            "guide_name": "Old Fast Toxins",
+            "name": "Fast Acting Toxins"
+          }
+        ]
+      },
+      "skills": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemShroud",
+          "name": "Shroud",
+          "level_interval": [
+            0,
+            15
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemAbidingHex",
+              "name": "Abiding Hex"
+            },
+            {
+              "id": "Metadata/Items/Gems/SupportGemBreakPosture",
+              "name": "SupportGemBreakPosture"
+            }
+          ],
+          "additional_text": "Use Shroud before packs and bosses."
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemSandblast",
+          "name": "Sandblast",
+          "level_interval": [
+            16,
+            32
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemAbidingHex",
+              "name": "Abiding Hex"
+            },
+            {
+              "id": "Metadata/Items/Gem/SupportGemMartialTempo",
+              "name": "SupportGemMartialTempo"
+            }
+          ],
+          "additional_text": "Main clear skill."
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemSpark",
+          "name": "Spark",
+          "level_interval": [
+            33,
+            44
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gems/SkillGemAddedFireDamageSupport",
+              "name": "Fire Attunement"
+            }
+          ],
+          "additional_text": "Single target option."
+        }
+      ],
+      "skill_priority": [
+        {
+          "name": "Shroud",
+          "parent": "shroud",
+          "type": "Attack"
+        }
+      ],
+      "equipment_priority": [
+        {
+          "slot": "Weapon",
+          "name": "Rare Dagger"
+        },
+        {
+          "slot": null,
+          "name": "no type"
+        }
+      ],
+      "inventory_slots": [
+        {
+          "inventory_id": "Weapon1",
+          "unique_name": "Winter's Bite",
+          "level_interval": [
+            0,
+            9
+          ],
+          "additional_text": "UNIQUE - Winter's Bite\nAdds 10 to 20 Physical Damage\n{crafted} +20% Critical Damage Bonus\nStat Priority\n1. Critical Damage Bonus"
+        },
+        {
+          "inventory_id": "Offhand1",
+          "level_interval": [
+            0,
+            9
+          ],
+          "additional_text": "RARE - Rare Shield \"Bastion\"\n+20 to maximum Life\n- 5% to all Resistances"
+        },
+        {
+          "inventory_id": "Helm1",
+          "level_interval": [
+            10,
+            49
+          ],
+          "additional_text": "MAGIC - Face Mask\n+10 to Dexterity"
+        },
+        {
+          "inventory_id": "BodyArmour1",
+          "level_interval": [
+            10,
+            49
+          ],
+          "additional_text": "NORMAL - Waxed Jacket\n+5 to Evasion Rating"
+        },
+        {
+          "inventory_id": "Gloves1",
+          "level_interval": [
+            50,
+            64
+          ],
+          "additional_text": "RARE - Sleek Gloves\n+5% Attack Speed\nBonded: ignored\n----"
+        }
+      ],
+      "anomalies": [
+        {
+          "type": "ascendancy_frontloaded",
+          "message": "The export front-loads 6 ascendancy nodes, but only 4 ascendancy points are obtainable during the campaign (the first two trials). Follow the guide's Ascendancy section for the early picks and finish 8/8 in the endgame trials."
+        },
+        {
+          "type": "priority_list_mismatch",
+          "message": "Guide-state priorityList names node(s) not present in the downloaded .build: Missing Node. The .build export is authoritative for selected passives; do not build the plan from the priorityList."
+        },
+        {
+          "type": "priority_list_stale_names",
+          "message": "Guide-state priorityList uses old/alternate names for 1 node(s) (e.g. 'Old Fast Toxins' -> 1.0 node 'Fast Acting Toxins'). The downloaded .build / GGG 1.0 names are authoritative."
+        },
+        {
+          "type": "tree_mismatch",
+          "message": "Downloaded .build passives differ from the guide state's selected nodes; the .build export is treated as authoritative."
+        }
+      ]
+    },
+    {
+      "number": 99,
+      "code": "MISSING",
+      "title": "No File Stage",
+      "files": {}
+    }
+  ],
+  "warnings": [
+    "Stage 1 (Level 1-15 Act 1): Guide-state priorityList names node(s) not present in the downloaded .build: Missing Node. The .build export is authoritative for selected passives; do not build the plan from the priorityList.",
+    "Stage 2 (Level 16-51 Acts 2-4): The export front-loads 6 ascendancy nodes, but only 4 ascendancy points are obtainable during the campaign (the first two trials). Follow the guide's Ascendancy section for the early picks and finish 8/8 in the endgame trials.",
+    "Stage 2 (Level 16-51 Acts 2-4): Guide-state priorityList names node(s) not present in the downloaded .build: Missing Node. The .build export is authoritative for selected passives; do not build the plan from the priorityList.",
+    "Stage 2 (Level 16-51 Acts 2-4): Guide-state priorityList uses old/alternate names for 1 node(s) (e.g. 'Old Fast Toxins' -> 1.0 node 'Fast Acting Toxins'). The downloaded .build / GGG 1.0 names are authoritative.",
+    "Stage 2 (Level 16-51 Acts 2-4): Downloaded .build passives differ from the guide state's selected nodes; the .build export is treated as authoritative.",
+    "Stage 3 (Level 52+ Act 5-6): This export lists 0 ascendancy nodes while Stage 2 (Level 16-51 Acts 2-4) lists 6. Keep the ascendancy points from that stage; the omission is an export gap, not a respec.",
+    "Stage 3 (Level 52+ Act 5-6): Guide-state priorityList names node(s) not present in the downloaded .build: Missing Node. The .build export is authoritative for selected passives; do not build the plan from the priorityList.",
+    "Stage 4 (Early Maps): The export front-loads 8 ascendancy nodes, but only 4 ascendancy points are obtainable during the campaign (the first two trials). Follow the guide's Ascendancy section for the early picks and finish 8/8 in the endgame trials.",
+    "Stage 4 (Early Maps): Guide-state priorityList names node(s) not present in the downloaded .build: Missing Node. The .build export is authoritative for selected passives; do not build the plan from the priorityList.",
+    "Stage 5 (Endgame Crit): Guide-state priorityList names node(s) not present in the downloaded .build: Missing Node. The .build export is authoritative for selected passives; do not build the plan from the priorityList.",
+    "Stage 6 (BiS): Guide-state priorityList names node(s) not present in the downloaded .build: Missing Node. The .build export is authoritative for selected passives; do not build the plan from the priorityList."
+  ]
+}

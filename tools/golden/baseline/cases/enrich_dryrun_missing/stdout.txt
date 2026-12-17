@@ -1,0 +1,2 @@
+stage 1 (Level 1-15 Act 1): description=36 chars, skill notes applied=0/2, ascii_only=True | validation 0 err / 2 warn
+done: 1 stage(s) dry-run

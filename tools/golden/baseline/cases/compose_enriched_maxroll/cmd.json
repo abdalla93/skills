@@ -1,0 +1,11 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/compose_plan.py",
+    "--guide",
+    "fixtures/derived/maxroll_enriched/out/builds/maxroll_summary.json",
+    "--out",
+    "out"
+  ]
+}

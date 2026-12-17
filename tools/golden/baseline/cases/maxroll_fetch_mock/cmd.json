@@ -1,0 +1,21 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "mock_fetch_runner.py",
+    "fixtures/mock-fetch.json",
+    "scripts/make_maxroll.py",
+    "--url",
+    "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+    "--out",
+    "out/builds",
+    "--builds-dir",
+    "fixtures/maxroll/builds",
+    "--config",
+    "fixtures/maxroll/maxroll-config.json",
+    "--gear-json",
+    "fixtures/maxroll/gear-list.json",
+    "--gear-json",
+    "fixtures/maxroll/gear-map.json"
+  ]
+}

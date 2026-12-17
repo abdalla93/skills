@@ -1,0 +1,1 @@
+prefixed: passives=26 skills=2 inventory=16 | validation 0 err / 2 warn

@@ -1,0 +1,11 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/compose_plan.py",
+    "--guide",
+    "fixtures/derived/moba_enriched/out/builds/mobalytics_summary.json",
+    "--out",
+    "out"
+  ]
+}

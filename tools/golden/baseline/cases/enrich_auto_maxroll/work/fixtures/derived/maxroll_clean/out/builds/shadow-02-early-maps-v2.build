@@ -1,0 +1,94 @@
+{
+  "name": "Plan Name 02 Early Maps",
+  "author": "Override Author",
+  "link": "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+  "description": "Plan Name by Override Author - 02 Early Maps. 9 passives (9 main incl. 0 ascendancy entries, 0 WS1, 0 WS2); 2 skill groups; 3 gear hints.\n\nFAQ:\nIs this league starter viable?\nYes, it starts cheap.\n\nHow do I gear?\nCap resistances first.\n\nASCENDANCY:\nTake Reaper's Touch first, then Dark Fortune.\n\nSource: https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide (guide by Override Author; snapshot checked 2026-12-17).",
+  "ascendancy": "Shadow1",
+  "passives": [
+    {
+      "id": "ailments38"
+    },
+    {
+      "id": "mana_regeneration49"
+    },
+    {
+      "id": "energy_shield34_"
+    },
+    {
+      "id": "cold_penetration22"
+    },
+    {
+      "id": "strength18"
+    },
+    {
+      "id": "dexterity46"
+    },
+    {
+      "id": "lightning14"
+    },
+    {
+      "id": "blind2"
+    },
+    {
+      "id": "chill_and_freeze19_"
+    }
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemSandblast",
+      "level_interval": [
+        20,
+        40
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemAbidingHex"
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemAddedFireDamageSupport"
+        }
+      ],
+      "additional_text": "Maps main skill."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemShroud",
+      "level_interval": [
+        20,
+        40
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemMartialTempo"
+        }
+      ]
+    }
+  ],
+  "inventory_slots": [
+    {
+      "inventory_id": "Weapon1",
+      "level_interval": [
+        20,
+        40
+      ],
+      "additional_text": "RARE - Maps Dagger\n+15 to Strength"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 0,
+      "level_interval": [
+        20,
+        40
+      ],
+      "additional_text": "NORMAL - Life Flask\nRecovers 120 Life"
+    },
+    {
+      "inventory_id": "Trinket1",
+      "slot_x": 2,
+      "level_interval": [
+        20,
+        40
+      ],
+      "additional_text": "NORMAL - Stone Charm\n+5% Stun Threshold"
+    }
+  ]
+}

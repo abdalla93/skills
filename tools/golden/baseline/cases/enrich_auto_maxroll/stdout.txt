@@ -1,0 +1,5 @@
+stage 01 (Leveling): description=431 chars, skill notes applied=0/4, ascii_only=True | validation 0 err / 3 warn
+stage 02 (Early Maps): description=430 chars, skill notes applied=0/2, ascii_only=True | validation 0 err / 1 warn
+stage 03a (Endgame): description=416 chars, skill notes applied=0/3, ascii_only=True | validation 0 err / 2 warn
+updated fixtures\derived\maxroll_clean\out\builds\maxroll_summary.json (notes_embedded flags)
+done: 3 stage(s) written

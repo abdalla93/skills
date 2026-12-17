@@ -1,0 +1,13 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/compose_plan.py",
+    "--guide",
+    "fixtures/compose/summary_single.json",
+    "--endgame",
+    "fixtures/derived/endgame_newclass.json",
+    "--out",
+    "out"
+  ]
+}

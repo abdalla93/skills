@@ -1,0 +1,13 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/compose_plan.py",
+    "--guide",
+    "fixtures/compose/summary_route_a.json",
+    "--guide",
+    "fixtures/compose/summary_alt_route.json",
+    "--out",
+    "out"
+  ]
+}
