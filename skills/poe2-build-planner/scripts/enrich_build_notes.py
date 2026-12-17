@@ -31,37 +31,52 @@ Fields present in the config replace the auto-generated block; missing fields fa
 Notes are written as plain ASCII with no brace markup.
 """
 from __future__ import annotations
-import argparse, copy, json, re, shutil, sys
+
+import argparse
+import json
+import re
+import shutil
+import sys
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import poe2lib as L
 
+MAX_ROTATION_INTRO_CHARS = 450
+DEFAULT_SNAPSHOT = "date unknown"
 
-def _norm_key(k):
+
+def _norm_key(k: Any) -> str:
+    """Normalise a lookup key: collapse whitespace, strip and lowercase."""
     return re.sub(r"\s+", " ", str(k or "")).strip().lower()
 
 
-def _stage_keys(stage, filename):
-    keys = []
-    for k in (stage.get("code"), stage.get("slug"), filename, Path(filename).name,
-              re.sub(r"\.build$", "", filename, flags=re.I), stage.get("title"), stage.get("label"),
-              stage.get("raw_title"), stage.get("id"), stage.get("number"), f"{stage.get('number'):02d}" if isinstance(stage.get("number"), int) else None):
+def _stage_keys(stage: dict[str, Any], filename: str) -> list[str]:
+    """Collect the stage/filename identifiers used for loose notes-config key matching."""
+    keys: list[str] = []
+    for k in (
+        stage.get("code"), stage.get("slug"), filename, Path(filename).name,
+        re.sub(r"\.build$", "", filename, flags=re.I), stage.get("title"), stage.get("label"),
+        stage.get("raw_title"), stage.get("id"), stage.get("number"),
+        f"{stage.get('number'):02d}" if isinstance(stage.get("number"), int) else None,
+    ):
         if k is not None and str(k).strip():
             keys.append(str(k).strip())
     return keys
 
 
-def _alnum_key(k):
+def _alnum_key(k: Any) -> str:
     """Loose key: lowercase alphanumerics only (m01-level-1-15-act-1 == m-01-level-1-15-act-1)."""
     return re.sub(r"[^a-z0-9]+", "", str(k or "").lower())
 
 
-def lookup_stage(mapping, stage, filename):
+def lookup_stage(mapping: dict[str, Any], stage: dict[str, Any], filename: str) -> Any:
+    """Look up a stage in a config mapping: exact key, normalised key, then loose alnum suffix matching."""
     if not isinstance(mapping, dict):
         return None
-    exact = {}
-    loose = {}
+    exact: dict[str, Any] = {}
+    loose: dict[str, Any] = {}
     for k, v in mapping.items():
         exact.setdefault(str(k), v)
         exact.setdefault(_norm_key(k), v)
@@ -89,10 +104,11 @@ def lookup_stage(mapping, stage, filename):
     return None
 
 
-def stage_cfg_for(cfg, stage, filename):
-    out = {}
+def stage_cfg_for(cfg: dict[str, Any], stage: dict[str, Any], filename: str) -> dict[str, Any]:
+    """Resolve the per-stage config block from cfg['stages'] (dict or list, with match/index rules)."""
+    out: dict[str, Any] = {}
     stages = cfg.get("stages")
-    hit = None
+    hit: dict[str, Any] | None = None
     if isinstance(stages, dict):
         hit = lookup_stage(stages, stage, filename)
     elif isinstance(stages, list):
@@ -118,14 +134,16 @@ def stage_cfg_for(cfg, stage, filename):
     return out
 
 
-def get_section(summary, pattern):
+def get_section(summary: dict[str, Any], pattern: str) -> str:
+    """Join texts of guide_sections whose title matches the regex pattern, in source order."""
     secs = [s for s in (summary.get("guide_sections") or []) if re.search(pattern, s.get("title") or "", re.I)]
     if not secs:
         return ""
     return "\n\n".join((s.get("text") or "").strip() for s in secs if (s.get("text") or "").strip())
 
 
-def _is_heading(line):
+def _is_heading(line: str) -> bool:
+    """Heuristic: short non-bullet line ending in ':' with at most two colons is a block heading."""
     s = line.strip()
     if not s or s.startswith("-") or s.startswith("*"):
         return False
@@ -137,14 +155,15 @@ def _is_heading(line):
     return s.count(":") <= 2
 
 
-def extract_rotation_block(widget_text):
+def extract_rotation_block(widget_text: str) -> str:
     """Pull rotation / priority sections out of a Mobalytics skill-gem widget note."""
     if not widget_text:
         return ""
     lines = [ln.rstrip() for ln in widget_text.replace("\r", "").splitlines()]
-    blocks = []
-    intro = []
-    cur_title, cur_lines = None, []
+    blocks: list[tuple[str, list[str]]] = []
+    intro: list[str] = []
+    cur_title: str | None = None
+    cur_lines: list[str] = []
     for ln in lines:
         if _is_heading(ln):
             if cur_title is not None:
@@ -160,13 +179,13 @@ def extract_rotation_block(widget_text):
                 cur_lines.append(ln.rstrip())
     if cur_title is not None:
         blocks.append((cur_title, cur_lines))
-    selected = []
+    selected: list[str] = []
     for title, body in blocks:
         low = title.lower()
-        if re.search(r"rotation", low) or re.search(r"priority", low) and "progression" not in low:
+        if re.search(r"rotation", low) or (re.search(r"priority", low) and "progression" not in low):
             if "progression" in low or "support gems" in low:
                 continue
-            body_clean = []
+            body_clean: list[str] = []
             for b in body:
                 if not b.strip():
                     if body_clean and body_clean[-1] != "":
@@ -178,15 +197,16 @@ def extract_rotation_block(widget_text):
             if body_clean:
                 head = title.rstrip(":").strip().upper() + ":"
                 selected.append("\n".join([head] + body_clean).strip())
-    parts = []
+    parts: list[str] = []
     intro_txt = "\n".join(intro).strip()
-    if intro_txt and len(intro_txt) <= 450:
+    if intro_txt and len(intro_txt) <= MAX_ROTATION_INTRO_CHARS:
         parts.append(intro_txt)
     parts.extend(selected)
     return "\n".join(parts).strip()
 
 
-def _stage_acts(stage):
+def _stage_acts(stage: dict[str, Any]) -> list[int]:
+    """Return the act numbers named in a stage title/label (empty when none are stated)."""
     # Only the stage title/label names the acts; variant descriptions often mention other acts.
     text = " ".join(str(stage.get(k) or "") for k in ("title", "label", "raw_title"))
     m = re.search(r"\bActs?\s*(\d+)\s*(?:[-–—]\s*(\d+)|to\s*(\d+))?", text, re.I)
@@ -199,26 +219,33 @@ def _stage_acts(stage):
     return list(range(a, b + 1))
 
 
-def build_quest_block(summary, stage, idx, stages, mode=None):
+def build_quest_block(
+    summary: dict[str, Any],
+    stage: dict[str, Any],
+    idx: int,
+    stages: list[dict[str, Any]],
+    mode: str | None = None,
+) -> str:
+    """Distribute quest rewards to a stage by act title (or full checklist for post-campaign stages)."""
     quests = summary.get("quest_rewards") or []
     if not quests:
         return ""
     if mode == "none":
         return ""
-    acts_present = []
+    acts_present: list[str] = []
     for q in quests:
         if q.get("act") and q["act"] not in acts_present:
             acts_present.append(q["act"])
     by_act = {a: [q for q in quests if q.get("act") == a] for a in acts_present}
 
-    def full_line(q):
+    def full_line(q: dict[str, Any]) -> str:
         return f"- {q.get('area')} - {q.get('quest')}: {q.get('reward')}"
 
-    def compact_act(a):
+    def compact_act(a: Any) -> str:
         items = [f"{q.get('area')} - {q.get('quest')}: {q.get('reward')}" for q in by_act.get(a, [])]
         return f"{a} ({len(items)}): " + "; ".join(items)
 
-    def full_checklist():
+    def full_checklist() -> str:
         lines = [f"QUEST REWARDS - FULL {len(quests)}-ENTRY CAMPAIGN CHECKLIST (guide's listed picks; some quests offer alternatives in game):"]
         lines += [compact_act(a) for a in acts_present]
         return "\n".join(lines)
@@ -229,7 +256,7 @@ def build_quest_block(summary, stage, idx, stages, mode=None):
     # Which non-act stages exist and where is this one?
     non_act = [i for i, s in enumerate(stages) if not _stage_acts(s)]
     if acts:
-        sel = []
+        sel: list[dict[str, Any]] = []
         for a in acts:
             act_name = f"Act {a}"
             sel.extend(q for q in quests if q.get("act") == act_name)
@@ -256,12 +283,21 @@ def build_quest_block(summary, stage, idx, stages, mode=None):
     # no act in this stage's title
     pos = non_act.index(idx) if idx in non_act else 0
     if len(non_act) >= 2 and pos == 0:
-        return (f"QUEST REWARDS: no new reward entries in {stage.get('title') or 'this stage'}. Confirm you collected all "
-                f"{len(quests)} campaign rewards from Acts 1-{len(acts_present)} (listed in the earlier act stages).")
+        return (
+            f"QUEST REWARDS: no new reward entries in {stage.get('title') or 'this stage'}. Confirm you collected all "
+            f"{len(quests)} campaign rewards from Acts 1-{len(acts_present)} (listed in the earlier act stages)."
+        )
     return full_checklist()
 
 
-def auto_brief(summary, stage, idx, cfg, stage_cfg):
+def auto_brief(
+    summary: dict[str, Any],
+    stage: dict[str, Any],
+    idx: int,
+    cfg: dict[str, Any],
+    stage_cfg: dict[str, Any],
+) -> str:
+    """Compose the compact stage brief line plus exported variant description."""
     meta = summary.get("meta") or {}
     name = meta.get("name") or meta.get("raw_name") or "Build"
     author = meta.get("author") or "Unknown"
@@ -281,12 +317,20 @@ def auto_brief(summary, stage, idx, cfg, stage_cfg):
     return prefix
 
 
-def auto_description(summary, stage, idx, stages, cfg, stage_cfg):
+def auto_description(
+    summary: dict[str, Any],
+    stage: dict[str, Any],
+    idx: int,
+    stages: list[dict[str, Any]],
+    cfg: dict[str, Any],
+    stage_cfg: dict[str, Any],
+) -> str:
+    """Compose the auto stage description: brief + scales + rotations + FAQ + ascendancy + quests + source."""
     meta = summary.get("meta") or {}
     url = cfg.get("guide_url") or summary.get("url") or ""
     author = meta.get("author") or "Unknown"
-    snapshot = str(cfg.get("snapshot") or meta.get("updated_at") or "")[:10] or "date unknown"
-    parts = []
+    snapshot = str(cfg.get("snapshot") or meta.get("updated_at") or "")[:10] or DEFAULT_SNAPSHOT
+    parts: list[str] = []
     parts.append(stage_cfg.get("brief") or auto_brief(summary, stage, idx, cfg, stage_cfg))
     # How it scales
     scales = stage_cfg.get("scales")
@@ -340,12 +384,17 @@ def auto_description(summary, stage, idx, stages, cfg, stage_cfg):
     return "\n\n".join(p for p in parts if str(p).strip())
 
 
-def apply_skill_notes(build, gd, notes_map, stage_cfg):
+def apply_skill_notes(
+    build: dict[str, Any],
+    gd: L.GameData,
+    notes_map: dict[str, Any] | None,
+    stage_cfg: dict[str, Any],
+) -> int:
     """Set skills[].additional_text from a notes map keyed by gem id (#occurrence) or gem name."""
     notes_map = notes_map or {}
     # stage-level skill_notes keys override / merge top-level notes map for this stage
     cfg_notes = stage_cfg.get("skill_notes") if isinstance(stage_cfg, dict) else None
-    merged = {}
+    merged: dict[str, Any] = {}
     if isinstance(notes_map, dict):
         merged.update(notes_map)
     if isinstance(cfg_notes, dict):
@@ -353,9 +402,10 @@ def apply_skill_notes(build, gd, notes_map, stage_cfg):
     applied = 0
     if not merged:
         return 0
-    id_occ, name_occ = {}, {}
+    id_occ: dict[str, int] = {}
+    name_occ: dict[str, int] = {}
     # Build case-insensitive lookup
-    lut = {}
+    lut: dict[str, Any] = {}
     for k, v in merged.items():
         lut.setdefault(str(k), v)
         lut.setdefault(_norm_key(k), v)
@@ -367,7 +417,7 @@ def apply_skill_notes(build, gd, notes_map, stage_cfg):
         gname = gm.get("name") or sid
         id_occ[sid] = id_occ.get(sid, 0) + 1
         name_occ[gname] = name_occ.get(gname, 0) + 1
-        note = None
+        note: Any = None
         cand_keys = [f"{sid}#{id_occ[sid]}", sid, gname, f"{gname}#{name_occ[gname]}"]
         for k in cand_keys:
             if k in lut:
@@ -393,14 +443,15 @@ def apply_skill_notes(build, gd, notes_map, stage_cfg):
     return applied
 
 
-def main():
+def main() -> None:
+    """Apply notes config/auto blocks to stage .build files and update the summary in place."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--summary", required=True, help="mobalytics_summary.json or maxroll_summary.json")
     ap.add_argument("--builds-dir", default=None, help="folder containing the stage .build files (default: summary folder)")
     ap.add_argument("--notes-config", default=None, help="optional JSON with custom descriptions / skill notes")
     ap.add_argument("--backup-dir", default=None, help="save clean copies of the original .build files here before writing")
     ap.add_argument("--out-dir", default=None, help="write enriched .build files here instead of modifying in place")
-    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--dry-run", action="store_true", help="compute and print results without writing files or updating the summary")
     ap.add_argument("--no-update-summary", action="store_true", help="do not record notes_embedded fields in the summary JSON")
     args = ap.parse_args()
 
@@ -411,7 +462,7 @@ def main():
     builds_dir = Path(args.builds_dir) if args.builds_dir else summary_dir
     cfg = json.loads(Path(args.notes_config).read_text(encoding="utf-8-sig")) if args.notes_config else {}
     stages = summary.get("stages") or []
-    results = []
+    results: list[tuple[dict[str, Any], int, int, dict[str, Any]]] = []
     had_errors = False
     for idx, stage in enumerate(stages):
         rel = (stage.get("files") or {}).get("build")
@@ -464,7 +515,11 @@ def main():
         }
         results.append((stage, len(description), applied, val))
         non_ascii = [c for c in description if ord(c) >= 128]
-        print(f"stage {stage.get('code') or stage.get('number')} ({stage.get('title')}): description={len(description)} chars, skill notes applied={applied}/{len(build.get('skills') or [])}, ascii_only={not non_ascii} | validation {len(val['errors'])} err / {len(val['warnings'])} warn")
+        print(
+            f"stage {stage.get('code') or stage.get('number')} ({stage.get('title')}): "
+            f"description={len(description)} chars, skill notes applied={applied}/{len(build.get('skills') or [])}, "
+            f"ascii_only={not non_ascii} | validation {len(val['errors'])} err / {len(val['warnings'])} warn"
+        )
         if val.get("errors") or val.get("warnings"):
             print("   ", val, file=sys.stderr)
     if not args.dry_run and not args.out_dir and not args.no_update_summary:
