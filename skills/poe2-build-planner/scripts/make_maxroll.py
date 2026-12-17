@@ -26,16 +26,28 @@ Notes on data quirks handled here:
   outer.author.contentCreator, then fallback "Maxroll".
 - The planner profile date is stored in UTC; Maxroll displays dates in the viewer's local
   timezone (which can be the previous day). Both values are recorded.
-- Profile names without an explicit "Lvl A-B" range get NO invented level band and no
-  heuristic target level in their .build description. Use --config for derived bands.
-- Maxroll planner profiles with 0 ascendancy nodes (when sibling profiles have nodes) are
-  flagged; stale node names in planner widget notes are cross-checked against GGG 1.0 data.
+- Level bands: an explicit "Lv A-B"/"Lv A+" profile title, Maxroll profile metadata
+  buildMetadata.minLevel (export panel shows "<profile> (Lv.N+)"), or --config level_range
+  marked explicit are explicit bands; other profiles get NO invented band. Use --config
+  for derived bands.
+- One profile export can bundle several gear sets / gem steps with distinct level_interval
+  bands (all equipment variants and skill steps are flattened into the profile .build).
+- Guide article extraction skips the embedded interactive rotation-canvas DOM; guide_sections
+  cover cleaned rotations, Ascendancy Overview, FAQ (planner noteLists.faqs), extra narrative
+  sections (End of Act 4, Extra Tips, What to Cut, Notes on Gem Changes, endgame skill overview,
+  Passive Skill Tree notes) and the recent changelog.
+- Profile widget notes/ascendancy can carry stale node names (cross-checked heuristically
+  against GGG 1.0 data — curate the results and follow the allocated nodes); a non-final
+  leveling profile listing >4 ascendancy entries is flagged (ascendancy_frontloaded);
+  unknown support gem ids from newer 1.0 gems are flagged (support_gem_not_in_bundled_db);
+  missing ascendancy vs sibling profiles is flagged.
 - Maxroll high-level planner .build exports can contain 0 inventory_slots even though the
   planner state has gear (equipment.variants[active].items + outer.items). The gear is
   extracted as a separate gear reference for the plan (or injected only with --inject-gear).
 """
 from __future__ import annotations
 import argparse, copy, difflib, glob, json, os, re, sys, urllib.request
+from html.parser import HTMLParser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -100,16 +112,111 @@ def load_planner(html):
     return prof, outer, profiles
 
 
-def _strip_tags(fragment):
-    s = re.sub(r"<br\s*/?>", "\n", fragment)
-    s = re.sub(r"</(p|h[1-6]|li|div|tr)>", "\n", s)
-    s = re.sub(r"<li[^>]*>", "- ", s)
-    s = re.sub(r"<h([1-6])[^>]*>", lambda m: "\n" + "#" * int(m.group(1)) + " ", s)
-    s = re.sub(r"<[^>]+>", "", s)
-    return s
+_VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+
+class _ArticleTextParser(HTMLParser):
+    """Turn Maxroll's main-article HTML into sections of text.
+
+    Maxroll articles embed interactive rotation canvases (React classes like `_Rotation_`,
+    `_Segments_`, `_Canvas_`, `_Label_`, `_Hint_`) that duplicate the step-by-step rotation text
+    as bare node labels ("1Shroud Use to Enter Stealth 2Shrapnel Trap ..."). Those containers are
+    skipped so the extracted prose stays readable. Headings rendered inside accordions/buttons keep
+    their title text (svg icons inside headings are skipped).
+    """
+
+    SKIP_CLASS = ("_Segments_", "_Canvas_", "_Header__actions_", "_LoopNote_")
+    MEDIA_TAGS = ("script", "style", "noscript", "svg", "button")
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.skip_tag = None      # currently skipping this tag's subtree (match by tag name)
+        self.skip_depth = 0
+        self.sections = []
+        self.cur = {"title": None, "parts": []}
+        self.heading_tag = None
+        self.heading_parts = []
+
+    def _emit(self, s):
+        if self.heading_tag is not None:
+            self.heading_parts.append(s)
+        else:
+            self.cur["parts"].append(s)
+
+    def _start_skip(self, tag):
+        if tag not in _VOID_TAGS:
+            self.skip_tag = tag
+            self.skip_depth = 1
+
+    def handle_starttag(self, tag, attrs):
+        if self.skip_tag is not None:
+            if tag == self.skip_tag:
+                self.skip_depth += 1
+            return
+        cls = dict(attrs).get("class", "")
+        if self.heading_tag is not None:
+            # Inside a heading: keep text (button/span wrappers live here on accordion headings).
+            if tag in ("svg", "script", "style"):
+                self._start_skip(tag)
+            return
+        if tag in self.MEDIA_TAGS or any(k in cls for k in self.SKIP_CLASS):
+            self._start_skip(tag)
+            return
+        if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self.heading_tag = tag
+            self.heading_parts = []
+            return
+        if tag == "li":
+            self._emit("\n- ")
+        elif tag in ("p", "tr", "br"):
+            self._emit("\n")
+
+    def handle_startendtag(self, tag, attrs):
+        if self.skip_tag is None and self.heading_tag is None and tag == "br":
+            self._emit("\n")
+
+    def handle_endtag(self, tag):
+        if self.skip_tag is not None:
+            if tag == self.skip_tag:
+                self.skip_depth -= 1
+                if self.skip_depth <= 0:
+                    self.skip_tag = None
+                    self.skip_depth = 0
+            return
+        if self.heading_tag is not None:
+            if tag == self.heading_tag:
+                title = re.sub(r"\s+", " ", "".join(self.heading_parts)).strip()
+                if self.cur.get("title") is not None or any(x.strip() for x in self.cur["parts"]):
+                    self.sections.append(self.cur)
+                self.cur = {"title": title, "parts": []}
+                self.heading_tag = None
+                self.heading_parts = []
+            return
+        if tag in ("p", "div", "section", "ul", "ol", "table"):
+            self._emit("\n")
+
+    def handle_data(self, data):
+        if self.skip_tag is not None:
+            return
+        t = re.sub(r"\s+", " ", data)
+        if t.strip():
+            self._emit(t)
+
+
+def _tidy_section_text(raw):
+    lines = []
+    for ln in (raw or "").splitlines():
+        s = re.sub(r"[ \t]+", " ", ln).strip()
+        if not s:
+            if lines and lines[-1] != "":
+                lines.append("")
+            continue
+        lines.append(s)
+    return "\n".join(lines).strip()
 
 
 def article_sections(html):
+    """Extract `{title, text}` sections from Maxroll's main-article HTML."""
     if not html:
         return [], ""
     a = html.find('id="main-article"')
@@ -121,36 +228,158 @@ def article_sections(html):
         j = html.find(stop, start)
         if 0 < j < end:
             end = j
-    frag = html[start:end]
-    raw = _strip_tags(frag)
-    raw = raw.replace("&nbsp;", " ").replace("&amp;", "&").replace("&#x27;", "'").replace("&quot;", '"').replace("&lt;", "<").replace("&gt;", ">")
-    lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in raw.splitlines()]
-    lines = [ln for ln in lines if ln and ln not in ("---", "***")]
-    merged = []
-    for ln in lines:
-        if re.fullmatch(r"#{1,6}", ln):
-            merged.append(ln + " ")
-            continue
-        if merged and re.fullmatch(r"#{1,6} ", merged[-1]):
-            merged[-1] = merged[-1] + ln
-        else:
-            merged.append(ln)
-    lines = [ln.strip() for ln in merged if ln.strip() != "#" * len(ln.strip())]
+    parser = _ArticleTextParser()
+    parser.feed(html[start:end])
+    raw_sections = list(parser.sections)
+    if parser.cur.get("title") is not None or any(x.strip() for x in parser.cur["parts"]):
+        raw_sections.append(parser.cur)
     sections = []
-    cur_title, cur_body = None, []
-    for ln in lines:
-        m = re.match(r"^(#{1,6})\s+(.*)$", ln)
-        if m:
-            if cur_title is not None:
-                sections.append({"title": cur_title, "text": "\n".join(cur_body).strip()})
-            cur_title = m.group(2).strip()
-            cur_body = []
-        else:
-            cur_body.append(ln)
-    if cur_title is not None:
-        sections.append({"title": cur_title, "text": "\n".join(cur_body).strip()})
+    for sec in raw_sections:
+        title = re.sub(r"\s+", " ", sec.get("title") or "").strip()
+        text = _tidy_section_text("".join(sec.get("parts") or []))
+        if title and text:
+            sections.append({"title": title, "text": text})
     markdown = "\n".join(("#" + " " + s["title"] + "\n\n" + s["text"]).strip() for s in sections)
     return sections, markdown
+
+
+def _lexical_text(node):
+    """Render a planner Lexical rich-text object (FAQ/changelog widget) to plain text."""
+    out_lines, rots = [], []
+    _notes_walk(node, out_lines, rots, {})
+    text = ""
+    for piece in out_lines:
+        if piece == "\n":
+            text += "\n"
+        elif piece == "\n- ":
+            if text and not text.endswith("\n"):
+                text += "\n"
+            text += "- "
+        else:
+            text += piece
+    return _clean_note_text(text)
+
+
+def build_guide_sections(sections, outer=None):
+    """Choose the guide reference/extra sections for the plan summary.
+
+    - Build Overview: Introduction
+    - How it Plays: cleaned rotation sections (titles like "Act 1 and 2 Skill Rotations")
+    - Ascendancy Overview: the ascendancy overview section (NOT generic "overview" sections)
+    - FAQ: planner `noteLists.faqs` (clean rich text); falls back to article FAQ Q&As
+    - Extra narrative sections not shown by stage widget notes: End of Act 4, Experiment and Use
+      Skills Situationally, If Things Go Wrong, What to Cut if you Want to Simplify, Notes on Gem
+      Changes, endgame skill overview (IMPALE / SANDBLAST...), Passive Skill Tree notes
+    - Guide changelog (recent updates): first entries of planner `noteLists.changelog`
+    """
+    secs = list(sections or [])
+    lower = [(s.get("title") or "").strip().lower() for s in secs]
+    outer = outer or {}
+
+    def find_exact(name):
+        nl = name.strip().lower()
+        for s, tl in zip(secs, lower):
+            if tl == nl:
+                return s.get("text") or ""
+        return ""
+
+    def find_contains(*needles, exclude=()):
+        for s, tl in zip(secs, lower):
+            if all(n in tl for n in needles) and not any(x in tl for x in exclude):
+                return s.get("text") or ""
+        return ""
+
+    out = []
+
+    def add(title, text):
+        text = (text or "").strip()
+        if text and not any(x["title"] == title for x in out):
+            out.append({"title": title, "text": text})
+
+    # Build Overview (Introduction); legacy fallback: an overview section that is not ascendancy.
+    intro = find_exact("Introduction") or find_contains("overview", exclude=("ascend",))
+    if intro:
+        add("Build Overview", intro)
+
+    # Skill rotation sections (cleaned article text; titles may vary by guide).
+    rot_secs = [(s.get("title") or "").strip() for s, tl in zip(secs, lower)
+                if "rotation" in tl and ("skill" in tl or "act" in tl)]
+    for title in rot_secs:
+        add("How it Plays — " + title, find_exact(title))
+    if not any(x["title"].startswith("How it Plays") for x in out):
+        for s, tl in zip(secs, lower):
+            if "how it plays" in tl or "playstyle" in tl or "how to play" in tl:
+                add("How it Plays", s.get("text") or "")
+
+    # Ascendancy overview (must be matched before any generic 'overview' logic).
+    asc = find_exact("Assassin Ascendancy Points Overview") or find_contains("ascendanc", "overview") or find_contains("ascendanc")
+    if asc:
+        add("Ascendancy Overview", asc)
+
+    # FAQ from the planner widget (cleanest); fallback: article FAQ Q&A sections.
+    faqs = (outer.get("noteLists") or {}).get("faqs") or []
+    faq_parts = []
+    for item in faqs:
+        q = (item.get("title") or "").strip()
+        a = _lexical_text(item.get("text"))
+        if q and a:
+            faq_parts.append(q + "\n" + a)
+    if faq_parts:
+        add("FAQ", "\n\n".join(faq_parts))
+    else:
+        faq_q = []
+        seen = False
+        for s in secs:
+            t = (s.get("title") or "").strip()
+            if t.lower() == "faq":
+                seen = True
+                continue
+            if seen:
+                if t.lower() == "video showcase" or t.lower() == "summary":
+                    break
+                faq_q.append(t + "\n" + (s.get("text") or ""))
+        if faq_q:
+            add("FAQ", "\n\n".join(faq_q))
+
+    # Extra narrative sections not already shown by the stage widget notes.
+    for t in ("End of Act 4: Dropping Traps and Getting Eclipse",
+              "Experiment and Use Skills Situationally",
+              "If Things Go Wrong",
+              "What to Cut if you Want to Simplify"):
+        add(t, find_exact(t))
+    for s, tl in zip(secs, lower):
+        if tl.startswith("notes on gem changes"):
+            txt = (s.get("text") or "").split("The Dagger Shadow Leveling Guide Skill Progression")[0].strip()
+            add((s.get("title") or "Notes on Gem Changes").strip(), txt)
+            break
+    for s, tl in zip(secs, lower):
+        if tl.startswith("impale and dps") or ("sandblast" in tl and "impale" in tl):
+            add((s.get("title") or "Endgame skill overview").strip(), s.get("text") or "")
+            break
+    pt = find_exact("Passive Skill Tree") or find_contains("passive skill tree")
+    if pt:
+        pt = pt.split("Build Variants")[0].strip()
+        add("Passive Skill Tree notes", pt)
+
+    # Guide changelog (latest entries).
+    ch_parts = []
+    for item in ((outer.get("noteLists") or {}).get("changelog") or [])[:4]:
+        title = (item.get("title") or "").strip()
+        txt = _lexical_text(item.get("text"))
+        if title and txt:
+            ch_parts.append(f"{title}: {txt}")
+    if ch_parts:
+        add("Guide changelog (recent updates)", "\n\n".join(ch_parts))
+
+    # Fallbacks when the guide page had no usable article sections (e.g. planner URL supplied).
+    if not out and secs:
+        add("Build Overview", secs[0].get("text") or "")
+    if not any(x["title"] == "Build Overview" for x in out):
+        intro_obj = (outer.get("globalNotes") or {}).get("intro")
+        intro_txt = L.rich_text(intro_obj).strip() if intro_obj else ""
+        if intro_txt:
+            add("Build Overview", intro_txt)
+    return out
 
 
 def parse_author_from_html(html):
@@ -350,19 +579,33 @@ def progression_key(name, idx):
 
 
 def build_stage_meta(profile, cfg, idx):
-    """Resolve label, code, level band/source and variant metadata for a profile."""
+    """Resolve label, code, level band/source and variant metadata for a profile.
+
+    Explicit level bands come from (in order): `--config` level_range marked level_source explicit,
+    an explicit `Lv A-B` / `Lv A+` in the profile title, or Maxroll's own profile metadata
+    `buildMetadata.minLevel` (Maxroll's export panel displays the profile as `<name> (Lv.N+)`).
+    Profiles without any of these stay `unknown` unless `--config` supplies a derived band.
+    """
     pname = (profile.get("name") or "").strip() or f"Stage {idx + 1}"
     cfg = cfg or {}
     label = (cfg.get("label") or cfg.get("title") or pname).strip()
     code = cfg.get("code") or cfg.get("stage_code")
     code = str(code).strip() if code is not None else None
     title_range = parse_explicit_title_range(pname)
+    pmeta = profile.get("buildMetadata") if isinstance(profile.get("buildMetadata"), dict) else {}
+    prof_min = pmeta.get("minLevel")
+    try:
+        prof_min = int(prof_min) if prof_min is not None and int(prof_min) > 1 else None
+    except Exception:
+        prof_min = None
     cfg_range_raw = cfg.get("level_range") or cfg.get("range")
     source = None
     rng = None
     min_level = max_level = None
     open_ended = False
     from_title = False
+    from_profile_metadata = False
+    origin = None
     if cfg_range_raw:
         rng = str(cfg_range_raw).strip()
         min_level, max_level, open_ended = _parse_range_str(rng)
@@ -373,11 +616,19 @@ def build_stage_meta(profile, cfg, idx):
             source = "unknown"
         else:
             source = "derived"
+        origin = "config"
     elif title_range:
         rng = title_range["range"]
         min_level, max_level, open_ended = title_range["min_level"], title_range["max_level"], title_range["open_ended"]
         source = "explicit"
         from_title = True
+        origin = "title"
+    elif prof_min is not None:
+        rng = f"{prof_min}+"
+        min_level, max_level, open_ended = prof_min, None, True
+        source = "explicit"
+        from_profile_metadata = True
+        origin = "planner profile metadata"
     else:
         source = "unknown"
     level = cfg.get("level")
@@ -395,13 +646,19 @@ def build_stage_meta(profile, cfg, idx):
             level = None
     variant_type = cfg.get("variant_type") or cfg.get("type")
     parallel_group = cfg.get("parallel_group") or cfg.get("group")
+    level_note = cfg.get("level_note") or cfg.get("note")
+    if not level_note and from_profile_metadata:
+        level_note = (f"Maxroll planner profile metadata buildMetadata.minLevel = {prof_min}; "
+                      f"the planner's export panel labels this profile 'Lv.{prof_min}+'.")
     return {
         "profile": pname,
         "label": label,
         "code": code,
         "range": rng, "min_level": min_level, "max_level": max_level, "open_ended": open_ended,
         "level": level, "source": source, "from_title": from_title,
-        "level_note": cfg.get("level_note") or cfg.get("note"),
+        "from_profile_metadata": from_profile_metadata, "range_origin": origin,
+        "profile_build_metadata": pmeta or None,
+        "level_note": level_note,
         "variant_type": variant_type,
         "parallel_group": str(parallel_group) if parallel_group else None,
         "is_default": bool(cfg.get("is_default")),
@@ -567,40 +824,87 @@ _STOP_PHRASE_WORDS = {
 }
 
 
+_PHRASE_TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z'’\-]*|[.,;:!?()\[\]|/]")
+_CONTRACTIONS = {"here's", "what's", "it's", "that's", "let's", "you're", "don't", "there's", "who's",
+                 "he's", "she's", "we're", "they're", "isn't", "aren't", "won't", "can't"}
+_NAME_CONNECTORS = {"of", "the", "and", "in", "to", "a", "an", "for", "on", "from", "by"}
+_QUESTION_WORDS = {"what", "how", "why", "when", "where", "who", "which", "is", "are", "do", "does",
+                   "can", "could", "should", "will", "would"}
+
+
 def _capitalized_candidates(line):
-    """Find title-case phrases in a note line that look like passive/ascendancy node names."""
-    # tokens keep word punctuation/apostrophes, track whether capitalised
-    tokens = re.findall(r"[A-Za-z][A-Za-z'’\-]*", line)
-    is_cap = [bool(re.match(r"^[A-Z]", t)) for t in tokens]
-    candidates = []
-    i = 0
-    n = len(tokens)
-    while i < n:
-        if not is_cap[i]:
-            i += 1
+    """Find title-case phrases in a note line that look like passive/ascendancy node names.
+
+    Heuristics to cut prose noise (the cross-check is still a heuristic — curate the results):
+    - punctuation breaks phrases ("Take Veil of Night..." yields "Veil of Night");
+    - lowercase connectors inside title-case names are kept ("Oath of the Brotherhood");
+    - short label clauses before a colon are skipped ("The Simple Damage Option:");
+    - question lines and heading-like lines (not bullets, no sentence punctuation) are skipped;
+    - phrases starting with question words and leading articles/verbs/trailing fillers are trimmed/skipped.
+    """
+    s = (line or "").strip()
+    if not s or s.endswith("?"):
+        return []
+    is_bullet = s.startswith(("- ", "* ", "• "))
+    if not is_bullet and not s.endswith((".", "!", ":", ";")) and not re.search(r"[.!]\s", s):
+        return []
+    cands = []
+    parts = s.split(":")
+    for pi, part in enumerate(parts):
+        part = part.strip()
+        if not part:
             continue
-        j = i
-        while j + 1 < n and is_cap[j + 1]:
-            j += 1
-        words = [w.replace("’", "'") for w in tokens[i:j + 1]]
-        # trim leading/trailing verbs/connectors
-        while words and words[0].lower() in _LEADING_VERBS:
-            words = words[1:]
-        while words and words[-1].lower() in (_LEADING_VERBS | {"away", "again"}):
-            words = words[:-1]
-        if len(words) >= 2 or (len(words) == 1 and "'" in words[0]):
-            phrase = " ".join(words)
-            low = phrase.lower()
-            if low not in _STOP_PHRASE_WORDS and not all(w.lower().strip(".,") in _STOP_PHRASE_WORDS for w in words):
-                candidates.append(phrase)
-        i = j + 1
-    return candidates
+        # skip short label clauses that precede a colon
+        if pi < len(parts) - 1 and len(part.split()) <= 7:
+            continue
+        tokens = _PHRASE_TOKEN_RE.findall(part)
+        alpha = [bool(re.match(r"^[A-Za-z]", t)) for t in tokens]
+        is_cap = [bool(re.match(r"^[A-Z]", t)) for t in tokens]
+        i, n = 0, len(tokens)
+        while i < n:
+            if not alpha[i] or not is_cap[i]:
+                i += 1
+                continue
+            j = i
+            while j + 1 < n:
+                if alpha[j + 1] and is_cap[j + 1]:
+                    j += 1
+                elif (tokens[j + 1].lower() in _NAME_CONNECTORS and j + 2 < n
+                      and alpha[j + 2] and is_cap[j + 2]):
+                    j += 2
+                else:
+                    break
+            words = [w.replace("’", "'") for w in tokens[i:j + 1]]
+            while words and words[0].lower() in (_LEADING_VERBS | {"the", "a", "an", "this", "that", "these", "those"}):
+                words = words[1:]
+            while words and (words[-1].lower() in (_LEADING_VERBS | {"away", "again", "first", "option", "mode"})
+                             or words[-1].lower() in _NAME_CONNECTORS):
+                words = words[:-1]
+            if words and (words[0].lower() in _QUESTION_WORDS or words[0].lower() in _STOP_PHRASE_WORDS):
+                i = j + 1
+                continue
+            if len(words) >= 2 and not (len(words) == 2 and words[1].lower() in ("option", "mode")):
+                phrase = " ".join(words)
+                low = phrase.lower()
+                if low not in _STOP_PHRASE_WORDS and not all(w.lower() in _STOP_PHRASE_WORDS for w in words):
+                    cands.append(phrase)
+            elif len(words) == 1 and "'" in words[0] and words[0].lower() not in _CONTRACTIONS:
+                if words[0].lower() not in _STOP_PHRASE_WORDS:
+                    cands.append(words[0])
+            i = j + 1
+    return cands
 
 
 def cross_check_note_nodes(notes, gd):
-    """Flag capitalized node-like names in ascendancy/passive widget notes that do not exist in GGG 1.0 data."""
+    """Heuristically flag capitalized node-like names in ascendancy/passive widget notes that do
+    not exist in the GGG 1.0 tree. The heuristic still produces some prose false positives — keep
+    the genuine stale names (passive/ascendancy notables or granted skills) when curating a plan."""
     known_lower = _known_node_names(gd)
-    known_names = list(known_lower.values())
+    known_keys = list(known_lower.keys())
+    known_gems = set()
+    for g in (getattr(gd, "gems", {}) or {}).values():
+        if isinstance(g, dict) and g.get("name"):
+            known_gems.add(str(g["name"]).strip().lower())
     issues = []
     seen = set()
     for key, text in (notes or {}).items():
@@ -609,10 +913,14 @@ def cross_check_note_nodes(notes, gd):
         for line in (text or "").splitlines():
             for cand in _capitalized_candidates(line):
                 low = cand.lower()
-                if low in known_lower or cand in seen:
+                # Exact node name, a known gem/skill name, or a candidate that is only a prefix/suffix of
+                # a known node name (e.g. "Maligaro's Workshop" for "Target: Maligaro's Workshop") is not stale.
+                if low in known_lower or low in known_gems or cand in seen:
+                    continue
+                if any(k.endswith(" " + low) or k.startswith(low + " ") for k in known_keys):
                     continue
                 seen.add(cand)
-                suggestions = difflib.get_close_matches(cand, known_names, n=3, cutoff=0.6)
+                suggestions = difflib.get_close_matches(cand, list(known_lower.values()), n=3, cutoff=0.6)
                 issues.append({"widget": str(key), "phrase": cand, "suggestions": suggestions, "context": line.strip()})
     return issues
 
@@ -995,22 +1303,8 @@ def main():
     planner_meta = parse_guide_meta(planner_html)
     sections, article_md = article_sections(guide_html) if guide_html else ([], "")
 
-    # choose text sections for the "How the build plays" part of the plan
-    guide_sections = []
-    for sec in sections:
-        t = sec["title"].lower()
-        if any(k in t for k in ("introduction", "overview")):
-            guide_sections.append({"title": "Build Overview", "text": sec["text"]})
-        elif any(k in t for k in ("how it plays", "rotation", "playstyle", "how to play")):
-            guide_sections.append({"title": "How it Plays", "text": sec["text"]})
-        elif any(k in t for k in ("how it works", "mechanics")):
-            guide_sections.append({"title": "How it Works", "text": sec["text"]})
-    if not guide_sections and sections:
-        guide_sections.append({"title": "Build Overview", "text": sections[0]["text"]})
-    if not guide_sections:
-        intro = L.rich_text((outer.get("globalNotes") or {}).get("intro")).strip()
-        if intro:
-            guide_sections.append({"title": "Build Overview", "text": intro})
+    # Guide reference + extra narrative sections for the plan (cleaned article + planner FAQ/changelog).
+    guide_sections = build_guide_sections(sections, outer)
 
     build_paths = list(args.build or [])
     if args.builds_dir:
@@ -1095,7 +1389,12 @@ def main():
         bd["link"] = args.url
         # Description: never bake a heuristic/derived level band into the .build file unless it came from an explicit range.
         if sm["source"] == "explicit" and sm["range"]:
-            range_origin = "from title" if sm["from_title"] else "from config"
+            if sm.get("range_origin") == "planner profile metadata":
+                range_origin = "from planner profile metadata (buildMetadata.minLevel)"
+            elif sm.get("range_origin") == "config":
+                range_origin = "from config"
+            else:
+                range_origin = "from title"
             prefix = f"Stage {num}/{total} - {label} (level range {sm['range']} {range_origin}). {short} by {author}. Source: {args.url}"
         else:
             prefix = f"Stage {num}/{total} - {label}. {short} by {author}. Source: {args.url}"
@@ -1148,7 +1447,9 @@ def main():
             "number": num, "code": code, "profile": pname, "title": label, "label": label, "slug": slug,
             "id": profile.get("id"),
             "level": sm["level"], "level_range": sm["range"], "level_range_source": sm["source"],
+            "level_range_origin": sm.get("range_origin"),
             "level_note": sm.get("level_note"), "min_level": sm["min_level"], "max_level": sm["max_level"],
+            "profile_build_metadata": sm.get("profile_build_metadata"),
             "variant_type": sm.get("variant_type"), "parallel_group": sm.get("parallel_group"),
             "is_default": sm.get("is_default"),
             "files": {"build": f"{slug}.build"},
@@ -1202,6 +1503,16 @@ def main():
                         f"Planner widget note(s) mention node names that do not exist in the GGG 1.0 passive tree: {phrases}. "
                         f"The allocated ascendancy notables in this .build are: {alloc}. Treat the widget note text as stale and follow the allocated nodes/cross-check in game.")
             print(f"WARNING: profile '{pname}': stale node name(s) in planner widget notes: {phrases}", file=sys.stderr)
+        unknown_supports = []
+        for w in val.get("warnings") or []:
+            m = re.match(r"support gem id not in bundled gem database:\s*(\S+)", w)
+            if m and m.group(1) not in unknown_supports:
+                unknown_supports.append(m.group(1))
+        if unknown_supports:
+            add_anomaly(stage, "support_gem_not_in_bundled_db",
+                        "Support gem id(s) not in the bundled gem database: " + ", ".join(unknown_supports) +
+                        ". These ids come straight from Maxroll's export/build data (newer 1.0 gems than the bundled PoB2 gem DB); "
+                        "the validator keeps them and warns. Verify their names/stats in the live client.")
         if not had_inventory and not args.inject_gear and not gear_ref:
             print(f"WARNING: profile '{pname}': .build export has 0 inventory_slots and no planner gear items were found.", file=sys.stderr)
 
@@ -1224,6 +1535,23 @@ def main():
                         f"This export lists 0 ascendancy nodes while {other.get('code') or ('Stage ' + str(other['number']))} ({other['title']}) lists {other['counts']['ascendancy_nodes']} ({other_names}). "
                         "The profile uses the same ascendancy; keep the ascendancy points from that stage and finish the remaining points in the endgame trials. Do not read the omission as a respec.")
             print(f"WARNING: profile '{s['profile']}': missing ascendancy (0 nodes vs {other['counts']['ascendancy_nodes']} in '{other['profile']}')", file=sys.stderr)
+    # Cross-stage anomaly: a non-final leveling/campaign profile listing more ascendancy entries than the
+    # 4 points obtainable during the campaign (first two trials: 2 + 2).
+    for s in stages:
+        if (s["counts"].get("ascendancy_nodes") or 0) <= 4:
+            continue
+        if not any((o.get("number") or 0) > (s.get("number") or 0) for o in stages):
+            continue  # final/endgame stage may legitimately list all 8
+        name = " ".join(str(s.get(k) or "") for k in ("profile", "title", "label", "variant_type")).lower()
+        if not (s.get("variant_type") == "leveling" or re.search(r"\blevel|leveling|campaign|\bact\b", name)):
+            continue
+        asc_notables = s["counts"].get("ascendancy_notables") or []
+        add_anomaly(s, "ascendancy_frontloaded",
+                    f"This non-final {s.get('code') or ('stage ' + str(s.get('number')))} export lists {s['counts']['ascendancy_nodes']} ascendancy entries "
+                    f"({', '.join(asc_notables) if asc_notables else '4 notables'} plus smalls), but only 4 ascendancy points are obtainable during the "
+                    "campaign (first two trials: 2 + 2). Follow the guide's early picks first and add the remaining ascendancy nodes as you complete the "
+                    "later trials; the final endgame stage export carries the full 8/8 set.")
+        print(f"WARNING: profile '{s['profile']}': ascendancy front-loading ({s['counts']['ascendancy_nodes']} ascendancy entries in a non-final leveling stage)", file=sys.stderr)
     for s in stages:
         for a in s.get("anomalies") or []:
             msg = a.get("message") if isinstance(a, dict) else str(a)

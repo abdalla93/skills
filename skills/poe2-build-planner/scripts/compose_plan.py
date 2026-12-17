@@ -47,6 +47,7 @@ ANOMALY_LABELS = {
     "priority_list_mismatch": "Guide-state priorityList disagrees with the `.build`",
     "priority_list_stale_names": "Guide-state priorityList uses old names",
     "tree_mismatch": "Downloaded `.build` differs from guide state",
+    "support_gem_not_in_bundled_db": "Support gem missing from bundled gem database",
 }
 WIDGET_LABELS = {
     "descriptionPoeEquipment": "Gear rules",
@@ -92,6 +93,17 @@ def strip_num(s):
     return re.sub(r"^\d+\.\s*", "", (s or "").strip())
 
 
+def _band_text(li):
+    """Render a level_interval ([lo, hi] or int) as 'Lv lo-hi' (or '' when absent)."""
+    if isinstance(li, (list, tuple)) and len(li) == 2:
+        lo, hi = li
+        if isinstance(lo, (int, float)) and isinstance(hi, (int, float)):
+            return f"Lv {int(lo)}-{int(hi)}"
+    if isinstance(li, (int, float)):
+        return f"Lv {int(li)}"
+    return ""
+
+
 def gear_rows(inv, max_mods=4):
     rows = []
     for e in inv:
@@ -108,7 +120,8 @@ def gear_rows(inv, max_mods=4):
             if not m or m.startswith("Bonded:"):
                 continue
             mods.append(m)
-        rows.append((slot_label(e), title, "; ".join(mods[:max_mods]) + ("; ..." if len(mods) > max_mods else "")))
+        band = _band_text(e.get("level_interval"))
+        rows.append((slot_label(e), title, "; ".join(mods[:max_mods]) + ("; ..." if len(mods) > max_mods else ""), band))
     return rows
 
 
@@ -203,8 +216,14 @@ def level_paragraph(s):
     kind = level_source_kind(s)
     note = s.get("level_note")
     bits = []
+    origin = (s.get("level_range_origin") or "").strip().lower()
     if kind == "explicit" and rng:
-        bits.append(f"Level range taken from the guide/variant title: ~{rng}.")
+        if origin == "planner profile metadata":
+            bits.append(f"Level range taken from planner profile metadata (buildMetadata.minLevel; Maxroll's export panel labels the profile 'Lv.{rng}'): ~{rng}.")
+        elif origin == "config":
+            bits.append(f"Level range marked explicit in the stage config (level_source explicit): ~{rng}.")
+        else:
+            bits.append(f"Level range taken from the guide/variant title: ~{rng}.")
     elif kind == "derived" and rng:
         bits.append(f"Target band ~{rng} is **derived/user-configured**, not stated in the variant title" + (f" — {note}" if note else "."))
     else:
@@ -596,7 +615,7 @@ def main():
     w("- **Tree names / gem IDs:** GGG's 1.0 passive-tree export (`grindinggear/poe2-skilltree-export`) and Path of Building 2's 1.0 gem data.")
     w("")
     if any(level_source_kind(s) != "explicit" for s in all_stages):
-        w("> **Level-band note:** Only level ranges written in a variant title (or marked `explicit` in config) are stated by the source. Bands labelled **derived** are estimates from the stage config or passive-point arithmetic; **not stated** means the source export has no character-level label (Maxroll `.build` files typically tag every entry `level_interval: [0, 100]`). **Point math:** 99 points from levels 2–100 + 24 standard campaign quest points (26 with the two extra single-point rewards) = up to **123 / 125 regular points**; the **8 ascendancy points are separate** (4 in the campaign + 4 from endgame trials).")
+        w("> **Level-band note:** Only level ranges written in a variant title, in the planner profile metadata (`buildMetadata.minLevel`: Maxroll's export panel shows the profile as `<name> (Lv.N+)`), or marked `explicit` in config are stated by the source. Bands labelled **derived** are estimates from the stage config or passive-point arithmetic; **not stated** means the source export has no character-level label (Maxroll `.build` files typically tag every entry `level_interval: [0, 100]`, though one export can bundle several gear/skill level bands). **Point math:** 99 points from levels 2–100 + 24 standard campaign quest points (26 with the two extra single-point rewards) = up to **123 / 125 regular points**; the **8 ascendancy points are separate** (4 in the campaign + 4 from endgame trials).")
         w("")
 
     # ------------------------------------------------------------------ format reality
@@ -814,7 +833,14 @@ def main():
         src_note = f" — {src['source_label']} `{src['tag']}` [{src['raw_title']}]({src['url']})"
         rep = ""
         if s.get("level") is not None and kind in ("explicit", "derived"):
-            rep = f" Representative level for calculations: {s['level']}" + (" (from title)." if kind == "explicit" else " (derived/config).")
+            origin = (s.get("level_range_origin") or "").strip().lower()
+            if origin == "planner profile metadata":
+                rep_origin = "from planner profile metadata"
+            elif origin == "config" or kind == "derived":
+                rep_origin = "from config"
+            else:
+                rep_origin = "from title"
+            rep = f" Representative level for calculations: {s['level']} ({rep_origin})."
         w(f"**File for the game:** [`{pref}{s['files']['build']}`]({pref}{s['files']['build']}) · **Source variant:** `{s.get('raw_title') or s.get('title')}`{src_note}.{rep}")
         w("")
         w(f"**Goal & level band:** follow this stage's tree, gem links and gear checklist; use it until the next stage's requirements are met. {level_paragraph(s)}")
@@ -995,12 +1021,24 @@ def main():
             else:
                 w("**Gear checklist for this stage:**")
                 w("")
-                w("| Slot | Base / unique | Key mods / stat priorities (first few) |")
-                w("|---|---|---|")
-                for slot, gtitle, mods in gear_rows(inv):
-                    w(f"| {cell(slot)} | {cell(gtitle)} | {cell(mods) or '—'} |")
+                grows = gear_rows(inv)
+                band_set = {r[3] for r in grows if r[3]}
+                show_band = len(band_set) > 1
+                if show_band:
+                    w("| Slot | Level band | Base / unique | Key mods / stat priorities (first few) |")
+                    w("|---|---|---|---|")
+                    for slot, gtitle, mods, band in grows:
+                        w(f"| {cell(slot)} | {cell(band) or '—'} | {cell(gtitle)} | {cell(mods) or '—'} |")
+                else:
+                    w("| Slot | Base / unique | Key mods / stat priorities (first few) |")
+                    w("|---|---|---|")
+                    for slot, gtitle, mods, band in grows:
+                        w(f"| {cell(slot)} | {cell(gtitle)} | {cell(mods) or '—'} |")
                 w("")
                 w("Gear entries are hints from the export (base/unique plus affix or stat-priority notes), not rolled items with full item data. Prioritise the listed mods and update slots as you go.")
+                if show_band:
+                    w("")
+                    w("Several gear sets are bundled in this `.build`; the Level band column is each entry's `level_interval` from the export (Maxroll exports all gear variants/skill steps with their level bands).")
                 w("")
         else:
             if s.get("gear_reference"):
@@ -1231,8 +1269,8 @@ def main():
     if "maxroll" in present:
         w("- **Maxroll stages** are its own `Export a build file` downloads, one per planner profile; allocation-step notes and weapon-set tags are preserved. Maxroll `.build` files keep Maxroll's slot ids (`Trinket1` x=2–4 for charms, `Flask1` x=0–1 for flasks); other exporters disagree (Mobalytics `Charm1`, PoB2 `Flask1` x=2–4), so verify charm hints in the 1.0 client.")
         w("- **Maxroll gear hints are inconsistent across planners:** low-level profiles can export base types + stat-priority text only, while high-level endgame profiles can export **0 `inventory_slots`** even though the planner state has items. When that happens the gear reference above comes from planner state/hover tooltips and stays out of the `.build` unless `--inject-gear` was passed; capture missing swap slots (e.g. `Weapon2`) via the paperdoll swap button.")
-        w("- **Maxroll exports are item-less for gear calculations even with hints:** Maxroll `.build` files normally set `level_interval` to `[0, 100]` (or `[1, 100]`) on every entry and carry no character-level labels; bands are explicit only when written in a profile title, otherwise unknown or derived (point math). The planner profile timestamp is UTC while the page displays local time and can show the previous day.")
-        w("- **Maxroll profiles can omit ascendancy and carry stale widget notes:** a profile export with 0 ascendancy nodes while sibling profiles have them is flagged above — keep the ascendancy from the other stage. Widget note names that do not exist in the GGG 1.0 passive tree are flagged; follow the allocated `.build` nodes instead.")
+        w("- **Maxroll exports are item-less for gear calculations even with hints:** Maxroll `.build` files normally set `level_interval` to `[0, 100]` (or `[1, 100]`) on every entry and carry no character-level labels. One export can bundle **all planner equipment variants and skill steps** with distinct level_interval bands (e.g. gear `[0-9]`, `[10-49]`, `[50-64]`, `[65-100]` and gem steps at 16/33/45/54); those level bands are shown in the gear checklist. A profile's `buildMetadata.minLevel` is stated as `<name> (Lv.N+)` in Maxroll's export panel; other bands are unknown or derived (point math). The planner profile timestamp is UTC while the page displays local time and can show the previous day.")
+        w("- **Maxroll profiles can omit ascendancy and carry stale widget notes:** a profile export with 0 ascendancy nodes while sibling profiles have them is flagged above — keep the ascendancy from the other stage. Widget note names that do not exist in the GGG 1.0 passive tree are flagged (the cross-check is a heuristic and can list prose false positives — keep real stale ascendancy/passive/skill names); follow the allocated `.build` nodes instead. A non-final leveling export that lists all 8 ascendancy entries is flagged as campaign front-loading (only 4 ascendancy points are obtainable in the campaign).")
     if not E:
         if not any_pob:
             w("- **No PoB2 code / full calculation:** neither Maxroll planners nor Mobalytics guides in this bundle published a PoB2 code (Maxroll exports `.build` only; Mobalytics `pobCode` is empty and its Path of Building Code widget has no code). No synthetic PoB2 code was generated. Every `.build` imports into SolvedExile as a guide build at Lv 100 with **0 DPS**; gear hints appear only as Suggested items. Full DPS requires a real PoB2 code or manual gear/gem/config setup in SolvedExile or PoB2.")

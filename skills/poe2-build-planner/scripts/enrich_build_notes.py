@@ -13,7 +13,10 @@ Usage:
 Auto mode builds each stage description from the summary's guide sections and variant data:
   brief (guide/variant description) + HOW IT SCALES + extracted ROTATIONS / priorities
   + FAQ + ASCENDANCY + distributed QUEST REWARDS + Source line.
-Per-skill notes need a notes config (free-text guidance cannot be generated reliably). Config shape:
+Per-skill notes need a notes config (free-text guidance cannot be generated reliably). For Maxroll
+guides, `maxroll_full_notes.py` generates a complete-guide config automatically (rotations, gearing,
+campaign progression, extra tips/What to Cut/gem changes, ascendancy, FAQ, endgame notes) from the
+summary + guide/planner HTML; merge curated skill_notes/overrides through its `--config`. Config shape:
   {
     "guide_url": "https://...", "snapshot": "YYYY-MM-DD",
     "stages": {
