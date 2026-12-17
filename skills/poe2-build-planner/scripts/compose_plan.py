@@ -72,6 +72,10 @@ MAX_ENDGAME_MODS: int = 5
 STAGE_STEP_CHUNK_SIZE: int = 10
 
 
+# ---------------------------------------------------------------------------
+# Slot / formatting helpers
+# ---------------------------------------------------------------------------
+
 def slot_label(entry: dict[str, Any]) -> str:
     """Human-readable inventory slot label for a .build inventory slot entry."""
     iid = entry.get("inventory_id", "")
@@ -489,6 +493,10 @@ def fmt_jewels_coins(s: dict[str, Any]) -> list[str]:
     return out
 
 
+# ---------------------------------------------------------------------------
+# Source, route and section rendering helpers
+# ---------------------------------------------------------------------------
+
 def _prepare_sources(guides: list[dict[str, Any]], guide_paths: list[str]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Copy stages and build per-source records (tag, labels, route) in guide order."""
     sources = []
@@ -874,6 +882,10 @@ def _render_guide_sections(w: Any, sources: list[dict[str, Any]], multi_sources:
             w(txt)
             w("")
 
+
+# ---------------------------------------------------------------------------
+# Stage rendering
+# ---------------------------------------------------------------------------
 
 def _render_stage(
     w: Any,
@@ -1390,6 +1402,10 @@ def _render_limits(
     w("- PoE 2 1.0 is new (December 2026); balance patches can change gems, passives and costs.")
     w("")
 
+
+# ---------------------------------------------------------------------------
+# Entry point
+# ---------------------------------------------------------------------------
 
 def main() -> None:
     """Compose guide summary JSON(s) + optional endgame summary into the Markdown plan + manifest."""

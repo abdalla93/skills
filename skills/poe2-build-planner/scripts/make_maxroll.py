@@ -142,6 +142,10 @@ def load_planner(html: str) -> tuple[dict[str, Any], dict[str, Any], list[dict[s
 _VOID_TAGS: set[str] = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 
 
+# ---------------------------------------------------------------------------
+# Guide article HTML parsing
+# ---------------------------------------------------------------------------
+
 class _ArticleTextParser(HTMLParser):
     """Turn Maxroll's main-article HTML into sections of text.
 
@@ -1282,6 +1286,10 @@ def parse_steps(passives: list[Any], gd: L.GameData) -> list[dict[str, Any]]:
 
 
 
+# ---------------------------------------------------------------------------
+# Main workflow helpers
+# ---------------------------------------------------------------------------
+
 def _decode_skills_list(bd: dict[str, Any], gd: L.GameData) -> list[dict[str, Any]]:
     """Decode .build skills into summary entries with names, supports and level intervals."""
     skills_dec = []
@@ -1647,6 +1655,10 @@ def _collect_summary_warnings(stages: list[dict[str, Any]]) -> list[str]:
             summary_warnings.append(f"{s.get('code') or ('Stage ' + str(s['number']))} ({s['title']}): {msg}")
     return summary_warnings
 
+
+# ---------------------------------------------------------------------------
+# Entry point
+# ---------------------------------------------------------------------------
 
 def main() -> None:
     """Build Maxroll stage .build files + summary from a guide/planner URL and exported builds."""
