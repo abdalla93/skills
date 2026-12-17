@@ -37,14 +37,15 @@ WIDGET_NOTE_KEYS: tuple[str, ...] = (
     "descriptionPoeEquipment", "descriptionPoeSkillGems", "descriptionPoe2PassiveTree",
     "descriptionPoe2AtlasTree", "descriptionPoeSquire",
 )
-PLACEHOLDER_TITLES = ("my character", "new character", "template")
-DEFAULT_BUILD_NAME = "PoE2 Build"
-DEFAULT_MOBALYTICS_BUILD_NAME = "Mobalytics build"
-MAX_BUILD_NAME_CHARS = 60
-MAX_DESCRIPTION_CHARS = 1200
-MAX_LABEL_TITLE_CHARS = 28
-EARLY_STAGE_MAX_LEVEL = 25
-ASCENDANCY_CAMPAIGN_MAX = 4
+PLACEHOLDER_TITLES: tuple[str, ...] = ("my character", "new character", "template")
+DEFAULT_BUILD_NAME: str = "PoE2 Build"
+DEFAULT_MOBALYTICS_BUILD_NAME: str = "Mobalytics build"
+MAX_BUILD_NAME_CHARS: int = 60
+MAX_DESCRIPTION_CHARS: int = 1200
+MAX_LABEL_TITLE_CHARS: int = 28
+EARLY_STAGE_MAX_LEVEL: int = 25
+CAMPAIGN_LIKE_MAX_LEVEL: int = 65
+ASCENDANCY_CAMPAIGN_MAX: int = 4
 
 
 def find_document(state: Any) -> dict[str, Any]:
@@ -672,7 +673,7 @@ def _add_anomaly_flags(stages: list[dict[str, Any]]) -> None:
         if asc_n > ASCENDANCY_CAMPAIGN_MAX:
             t = (s["title"] + " " + (s.get("description") or "")[:160]).lower()
             campaign_like = bool(re.search(r"\bact\b|\bacts\b|campaign|leveling|early|levelling", t))
-            if not campaign_like and s.get("max_level") is not None and s["max_level"] <= 65:
+            if not campaign_like and s.get("max_level") is not None and s["max_level"] <= CAMPAIGN_LIKE_MAX_LEVEL:
                 campaign_like = True
             if campaign_like:
                 L.add_anomaly(

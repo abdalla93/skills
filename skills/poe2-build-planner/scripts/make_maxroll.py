@@ -139,7 +139,7 @@ def load_planner(html: str) -> tuple[dict[str, Any], dict[str, Any], list[dict[s
     return prof, outer, profiles
 
 
-_VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+_VOID_TAGS: set[str] = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 
 
 class _ArticleTextParser(HTMLParser):
@@ -835,13 +835,13 @@ def _known_node_names(gd: L.GameData) -> dict[str, str]:
     return names
 
 
-_LEADING_VERBS = {
+_LEADING_VERBS: set[str] = {
     "respec", "get", "take", "pick", "choose", "use", "drop", "add", "remove", "allocate",
     "refund", "follow", "then", "first", "next", "also", "and", "but", "or", "if", "when",
     "while", "once", "with", "without", "after", "before", "until", "grab", "swap", "replace",
     "put", "spec", "invest", "prioritize", "prioritise", "select",
 }
-_STOP_PHRASE_WORDS = {
+_STOP_PHRASE_WORDS: set[str] = {
     "ascendancy", "ascendancies", "points", "point", "passive", "passives", "tree", "trees",
     "trial", "trials", "campaign", "endgame", "act", "acts", "weapon", "weapons", "set", "sets",
     "skill", "skills", "gem", "gems", "support", "supports", "level", "levels", "build", "guide",
@@ -852,12 +852,12 @@ _STOP_PHRASE_WORDS = {
 }
 
 
-_PHRASE_TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z'’\-]*|[.,;:!?()\[\]|/]")
-_CONTRACTIONS = {"here's", "what's", "it's", "that's", "let's", "you're", "don't", "there's", "who's",
-                 "he's", "she's", "we're", "they're", "isn't", "aren't", "won't", "can't"}
-_NAME_CONNECTORS = {"of", "the", "and", "in", "to", "a", "an", "for", "on", "from", "by"}
-_QUESTION_WORDS = {"what", "how", "why", "when", "where", "who", "which", "is", "are", "do", "does",
-                   "can", "could", "should", "will", "would"}
+_PHRASE_TOKEN_RE: re.Pattern[str] = re.compile(r"[A-Za-z][A-Za-z'’\-]*|[.,;:!?()\[\]|/]")
+_CONTRACTIONS: set[str] = {"here's", "what's", "it's", "that's", "let's", "you're", "don't", "there's", "who's",
+                           "he's", "she's", "we're", "they're", "isn't", "aren't", "won't", "can't"}
+_NAME_CONNECTORS: set[str] = {"of", "the", "and", "in", "to", "a", "an", "for", "on", "from", "by"}
+_QUESTION_WORDS: set[str] = {"what", "how", "why", "when", "where", "who", "which", "is", "are", "do", "does",
+                             "can", "could", "should", "will", "would"}
 
 
 def _capitalized_candidates(line: str) -> list[str]:
@@ -1282,6 +1282,76 @@ def parse_steps(passives: list[Any], gd: L.GameData) -> list[dict[str, Any]]:
 
 
 
+def _decode_skills_list(bd: dict[str, Any], gd: L.GameData) -> list[dict[str, Any]]:
+    """Decode .build skills into summary entries with names, supports and level intervals."""
+    skills_dec = []
+    for s in bd["skills"]:
+        if isinstance(s, str):
+            s = {"id": s}
+        if not isinstance(s, dict):
+            continue
+        gm = gd.gem(s.get("id", ""))
+        supports = []
+        for sp in s.get("support_skills") or []:
+            sid = sp if isinstance(sp, str) else sp.get("id")
+            if sid:
+                supports.append({"id": sid, "name": gd.gem(sid).get("name", sid)})
+        skills_dec.append({"id": s.get("id"), "name": gm.get("name", s.get("id")), "level_interval": s.get("level_interval"), "supports": supports, "additional_text": s.get("additional_text")})
+    return skills_dec
+
+
+def _add_stage_anomalies(
+    stage: dict[str, Any],
+    pname: str,
+    had_inventory: list[Any],
+    gear_ref: dict[str, Any] | None,
+    gear_injected: bool,
+    bd: dict[str, Any],
+    asc_notables: list[str],
+    stale_notes: list[dict[str, Any]],
+    val: dict[str, list[str]],
+    args: argparse.Namespace,
+) -> None:
+    """Attach gear/stale-note/support-gem anomalies and warnings to one built stage."""
+    # gear reference/injection notes
+    if not had_inventory:
+        planner_count = len((gear_ref or {}).get("items") or [])
+        if gear_injected:
+            L.add_anomaly(stage, "gear_injected",
+                          f"Maxroll's .build export has 0 inventory_slots; {len(bd['inventory_slots'])} gear hint(s) were explicitly injected from the gear reference (--inject-gear).")
+        elif planner_count:
+            L.add_anomaly(stage, "gear_hints_missing",
+                          f"Maxroll's .build export has 0 inventory_slots even though the planner state holds {planner_count} gear item(s). "
+                          f"Gear reference extracted ({gear_ref.get('source')}) and kept in the plan/summary — not injected into the .build. "
+                          "Pass --inject-gear only if you want gear hints in the file.")
+            print(f"WARNING: profile '{pname}': .build export has 0 inventory_slots; planner state has {planner_count} gear item(s). Gear reference extracted ({gear_ref.get('source')}); not injected (use --inject-gear to inject).", file=sys.stderr)
+        else:
+            L.add_anomaly(stage, "gear_hints_missing", "Maxroll's .build export has 0 inventory_slots and the planner state has no equipment items to extract.")
+    if gear_ref and gear_ref.get("missing_tooltip_slots"):
+        L.add_anomaly(stage, "gear_tooltip_missing",
+                      "No browser tooltip capture for slot(s): " + ", ".join(gear_ref["missing_tooltip_slots"]) +
+                      ". Only planner-state internal data is available for them (for Weapon2, click the paperdoll swap button before hovering; see references/browser-recipes.md §3).")
+    if stale_notes:
+        phrases = ", ".join(f"'{x['phrase']}'" + (f" (closest 1.0 nodes: {', '.join(x['suggestions'])})" if x.get("suggestions") else "") for x in stale_notes)
+        alloc = ", ".join(asc_notables) if asc_notables else "none listed"
+        L.add_anomaly(stage, "stale_widget_note_nodes",
+                      f"Planner widget note(s) mention node names that do not exist in the GGG 1.0 passive tree: {phrases}. "
+                      f"The allocated ascendancy notables in this .build are: {alloc}. Treat the widget note text as stale and follow the allocated nodes/cross-check in game.")
+        print(f"WARNING: profile '{pname}': stale node name(s) in planner widget notes: {phrases}", file=sys.stderr)
+    unknown_supports = []
+    for w in val.get("warnings") or []:
+        m = re.match(r"support gem id not in bundled gem database:\s*(\S+)", w)
+        if m and m.group(1) not in unknown_supports:
+            unknown_supports.append(m.group(1))
+    if unknown_supports:
+        L.add_anomaly(stage, "support_gem_not_in_bundled_db",
+                      "Support gem id(s) not in the bundled gem database: " + ", ".join(unknown_supports) +
+                      ". These ids come straight from Maxroll's export/build data (newer 1.0 gems than the bundled PoB2 gem DB); "
+                      "the validator keeps them and warns. Verify their names/stats in the live client.")
+    if not had_inventory and not args.inject_gear and not gear_ref:
+        print(f"WARNING: profile '{pname}': .build export has 0 inventory_slots and no planner gear items were found.", file=sys.stderr)
+
+
 def _load_pages(args: argparse.Namespace) -> dict[str, Any]:
     """Resolve URLs and load guide/planner HTML, metadata, profiles and cleaned guide sections."""
     is_guide = "/build-guides/" in args.url
@@ -1484,19 +1554,7 @@ def _build_stage(
         inf = info(p)
         grouped.setdefault(inf.get("weapon_set"), []).append(inf)
     steps = parse_steps(passives_clean, gd)
-    skills_dec = []
-    for s in bd["skills"]:
-        if isinstance(s, str):
-            s = {"id": s}
-        if not isinstance(s, dict):
-            continue
-        gm = gd.gem(s.get("id", ""))
-        supports = []
-        for sp in s.get("support_skills") or []:
-            sid = sp if isinstance(sp, str) else sp.get("id")
-            if sid:
-                supports.append({"id": sid, "name": gd.gem(sid).get("name", sid)})
-        skills_dec.append({"id": s.get("id"), "name": gm.get("name", s.get("id")), "level_interval": s.get("level_interval"), "supports": supports, "additional_text": s.get("additional_text")})
+    skills_dec = _decode_skills_list(bd, gd)
     asc_nodes = [x for x in grouped[None] if x.get("ascendancy")]
     asc_notables = [x["name"] for x in asc_nodes if x.get("notable")]
     notes, rotations = extract_maxroll_notes(profile)
@@ -1537,43 +1595,7 @@ def _build_stage(
         "anomalies": [],
         "warnings": [],
     }
-    # gear reference/injection notes
-    if not had_inventory:
-        planner_count = len((gear_ref or {}).get("items") or [])
-        if gear_injected:
-            L.add_anomaly(stage, "gear_injected",
-                          f"Maxroll's .build export has 0 inventory_slots; {len(bd['inventory_slots'])} gear hint(s) were explicitly injected from the gear reference (--inject-gear).")
-        elif planner_count:
-            L.add_anomaly(stage, "gear_hints_missing",
-                          f"Maxroll's .build export has 0 inventory_slots even though the planner state holds {planner_count} gear item(s). "
-                          f"Gear reference extracted ({gear_ref.get('source')}) and kept in the plan/summary — not injected into the .build. "
-                          "Pass --inject-gear only if you want gear hints in the file.")
-            print(f"WARNING: profile '{pname}': .build export has 0 inventory_slots; planner state has {planner_count} gear item(s). Gear reference extracted ({gear_ref.get('source')}); not injected (use --inject-gear to inject).", file=sys.stderr)
-        else:
-            L.add_anomaly(stage, "gear_hints_missing", "Maxroll's .build export has 0 inventory_slots and the planner state has no equipment items to extract.")
-    if gear_ref and gear_ref.get("missing_tooltip_slots"):
-        L.add_anomaly(stage, "gear_tooltip_missing",
-                      "No browser tooltip capture for slot(s): " + ", ".join(gear_ref["missing_tooltip_slots"]) +
-                      ". Only planner-state internal data is available for them (for Weapon2, click the paperdoll swap button before hovering; see references/browser-recipes.md §3).")
-    if stale_notes:
-        phrases = ", ".join(f"'{x['phrase']}'" + (f" (closest 1.0 nodes: {', '.join(x['suggestions'])})" if x.get("suggestions") else "") for x in stale_notes)
-        alloc = ", ".join(asc_notables) if asc_notables else "none listed"
-        L.add_anomaly(stage, "stale_widget_note_nodes",
-                      f"Planner widget note(s) mention node names that do not exist in the GGG 1.0 passive tree: {phrases}. "
-                      f"The allocated ascendancy notables in this .build are: {alloc}. Treat the widget note text as stale and follow the allocated nodes/cross-check in game.")
-        print(f"WARNING: profile '{pname}': stale node name(s) in planner widget notes: {phrases}", file=sys.stderr)
-    unknown_supports = []
-    for w in val.get("warnings") or []:
-        m = re.match(r"support gem id not in bundled gem database:\s*(\S+)", w)
-        if m and m.group(1) not in unknown_supports:
-            unknown_supports.append(m.group(1))
-    if unknown_supports:
-        L.add_anomaly(stage, "support_gem_not_in_bundled_db",
-                      "Support gem id(s) not in the bundled gem database: " + ", ".join(unknown_supports) +
-                      ". These ids come straight from Maxroll's export/build data (newer 1.0 gems than the bundled PoB2 gem DB); "
-                      "the validator keeps them and warns. Verify their names/stats in the live client.")
-    if not had_inventory and not args.inject_gear and not gear_ref:
-        print(f"WARNING: profile '{pname}': .build export has 0 inventory_slots and no planner gear items were found.", file=sys.stderr)
+    _add_stage_anomalies(stage, pname, had_inventory, gear_ref, gear_injected, bd, asc_notables, stale_notes, val, args)
 
     stages.append(stage)
     print(f"stage {num}: {stage['title']} -> {slug}.build ({len(passives_clean)} passives, {len(skills_dec)} skills, {len(bd['inventory_slots'])} gear hints, {len(steps)} allocation steps) | validation {len(val['errors'])} err / {len(val['warnings'])} warn")

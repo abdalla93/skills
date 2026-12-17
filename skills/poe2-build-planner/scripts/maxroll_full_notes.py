@@ -37,9 +37,9 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_maxroll as M  # noqa: E402
 
-DEFAULT_SNAPSHOT = "date unknown"
-SOURCE_SCRIPT = "maxroll_full_notes.py"
-CURATED_FIELD_KEYS = ("brief", "scales", "rotation", "faq", "ascendancy", "extra", "quest_block", "source")
+DEFAULT_SNAPSHOT: str = "date unknown"
+SOURCE_SCRIPT: str = "maxroll_full_notes.py"
+CURATED_FIELD_KEYS: tuple[str, ...] = ("brief", "scales", "rotation", "faq", "ascendancy", "extra", "quest_block", "source")
 
 
 def _fetch_text(url: str) -> str | None:

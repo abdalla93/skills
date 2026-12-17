@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import poe2lib as L
 
-MAX_WARNINGS_SHOWN = 20
+MAX_WARNINGS_SHOWN: int = 20
 
 
 def expand_inputs(items: list[str]) -> list[Path]:

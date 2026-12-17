@@ -20,9 +20,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import poe2lib as L
 
-DEFAULT_SLUG = "pob-build"
-DEFAULT_AUTHOR = "Unknown"
-DEFAULT_DESCRIPTION = (
+DEFAULT_SLUG: str = "pob-build"
+DEFAULT_AUTHOR: str = "Unknown"
+DEFAULT_DESCRIPTION: str = (
     "Generated from a Path of Building 2 export. Open the companion .pob.txt in "
     "SolvedExile/PoB2 for full stats and config."
 )

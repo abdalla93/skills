@@ -18,8 +18,8 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import poe2lib as L
 
-DEFAULT_SLUG = "05-endgame-shaman"
-DEFAULT_NAME = "Shred Shaman Endgame"
+DEFAULT_SLUG: str = "05-endgame-shaman"
+DEFAULT_NAME: str = "Shred Shaman Endgame"
 
 
 def _grouped_passives(passives: list[Any], gd: L.GameData) -> dict[str, list[dict[str, Any]]]:

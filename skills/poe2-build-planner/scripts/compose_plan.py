@@ -1250,7 +1250,7 @@ def _render_endgame(
         w("|---|---|---|---|")
         for g in E["gear"]:
             mods = [m for m in g["mods"] if not m.startswith("Bonded:")] or g["mods"]
-            mods_txt = "; ".join(mods[:5]) + ("; ..." if len(mods) > 5 else "")
+            mods_txt = "; ".join(mods[:MAX_ENDGAME_MODS]) + ("; ..." if len(mods) > MAX_ENDGAME_MODS else "")
             if g.get("runes"):
                 mods_txt += ("; " if mods_txt else "") + "Runes: " + ", ".join(g["runes"])
             w(f"| {g['slot']} | {g['rarity'].title()} — {g['name']} | {g['base']} | {mods_txt} |")

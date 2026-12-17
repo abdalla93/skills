@@ -43,8 +43,8 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import poe2lib as L
 
-MAX_ROTATION_INTRO_CHARS = 450
-DEFAULT_SNAPSHOT = "date unknown"
+MAX_ROTATION_INTRO_CHARS: int = 450
+DEFAULT_SNAPSHOT: str = "date unknown"
 
 
 def _norm_key(k: Any) -> str:
