@@ -46,17 +46,41 @@ Notes on data quirks handled here:
   extracted as a separate gear reference for the plan (or injected only with --inject-gear).
 """
 from __future__ import annotations
-import argparse, copy, difflib, glob, json, os, re, sys, urllib.request
+
+import argparse
+import copy
+import difflib
+import glob
+import json
+import os
+import re
+import sys
+import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import Any, Iterator
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import poe2lib as L
 
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+UA: str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+DEFAULT_AUTHOR: str = "Maxroll"
+DEFAULT_TITLE: str = "Maxroll Build"
+MAX_SHORT_TITLE_CHARS: int = 34
+MAX_STAGE_NAME_CHARS: int = 60
+MAX_ADDITIONAL_TEXT_CHARS: int = 1200
+MIN_PROFILE_LEVEL_EXCLUSIVE: int = 1
+FRONTLOAD_MAX_ASCENDANCY: int = 4
+DATE_PREFIX_CHARS: int = 10
+ORDER_FALLBACK_BASE: int = 10_000
+PROGRESSION_CAMPAIGN: int = 0
+PROGRESSION_MAPS: int = 65
+PROGRESSION_EARLY_ENDGAME: int = 75
+PROGRESSION_ENDGAME: int = 90
+PROGRESSION_OTHER_BASE: int = 100
 
 # Maxroll gear slot key -> (GGG .build inventory_id, slot_x)
-MAXROLL_SLOT_TO_INV = {
+MAXROLL_SLOT_TO_INV: dict[str, tuple[str, int | None]] = {
     "Weapon": ("Weapon1", None), "Offhand": ("Offhand1", None),
     "Weapon2": ("Weapon2", None), "Offhand2": ("Offhand2", None),
     "Weapon3": ("Weapon3", None), "Offhand3": ("Offhand3", None),
@@ -69,16 +93,18 @@ MAXROLL_SLOT_TO_INV = {
     "Charm1": ("Trinket1", 2), "Charm2": ("Trinket1", 3), "Charm3": ("Trinket1", 4),
     "Charm4": ("Trinket1", 5), "Charm5": ("Trinket1", 6), "Charm6": ("Trinket1", 7),
 }
-TOOLTIP_SLOT_ALIASES = {"Helmet": "Helm", "Body": "BodyArmour", "OffHand": "Offhand", "Weapon1": "Weapon"}
+TOOLTIP_SLOT_ALIASES: dict[str, str] = {"Helmet": "Helm", "Body": "BodyArmour", "OffHand": "Offhand", "Weapon1": "Weapon"}
 
 
-def fetch_html(url):
+def fetch_html(url: str) -> str:
+    """Fetch a Maxroll page with a browser-like User-Agent."""
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9"})
     with urllib.request.urlopen(req, timeout=35) as r:
         return r.read().decode("utf-8", errors="replace")
 
 
-def extract_remix(html):
+def extract_remix(html: str) -> dict[str, Any]:
+    """Extract the JSON object assigned to window.__remixContext in page HTML."""
     marker = "window.__remixContext = "
     i = html.find(marker)
     if i < 0:
@@ -88,7 +114,8 @@ def extract_remix(html):
     return ctx
 
 
-def load_planner(html):
+def load_planner(html: str) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+    """Load planner profile wrapper, decoded outer state and profile list from Remix context."""
     ctx = extract_remix(html)
     ld = ctx.get("state", {}).get("loaderData", {})
     entry = ld.get("poe2-planner-by-id")
@@ -128,27 +155,27 @@ class _ArticleTextParser(HTMLParser):
     SKIP_CLASS = ("_Segments_", "_Canvas_", "_Header__actions_", "_LoopNote_")
     MEDIA_TAGS = ("script", "style", "noscript", "svg", "button")
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.skip_tag = None      # currently skipping this tag's subtree (match by tag name)
+        self.skip_tag: str | None = None      # currently skipping this tag's subtree (match by tag name)
         self.skip_depth = 0
-        self.sections = []
-        self.cur = {"title": None, "parts": []}
-        self.heading_tag = None
-        self.heading_parts = []
+        self.sections: list[dict[str, Any]] = []
+        self.cur: dict[str, Any] = {"title": None, "parts": []}
+        self.heading_tag: str | None = None
+        self.heading_parts: list[str] = []
 
-    def _emit(self, s):
+    def _emit(self, s: str) -> None:
         if self.heading_tag is not None:
             self.heading_parts.append(s)
         else:
             self.cur["parts"].append(s)
 
-    def _start_skip(self, tag):
+    def _start_skip(self, tag: str) -> None:
         if tag not in _VOID_TAGS:
             self.skip_tag = tag
             self.skip_depth = 1
 
-    def handle_starttag(self, tag, attrs):
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if self.skip_tag is not None:
             if tag == self.skip_tag:
                 self.skip_depth += 1
@@ -171,11 +198,11 @@ class _ArticleTextParser(HTMLParser):
         elif tag in ("p", "tr", "br"):
             self._emit("\n")
 
-    def handle_startendtag(self, tag, attrs):
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if self.skip_tag is None and self.heading_tag is None and tag == "br":
             self._emit("\n")
 
-    def handle_endtag(self, tag):
+    def handle_endtag(self, tag: str) -> None:
         if self.skip_tag is not None:
             if tag == self.skip_tag:
                 self.skip_depth -= 1
@@ -195,7 +222,7 @@ class _ArticleTextParser(HTMLParser):
         if tag in ("p", "div", "section", "ul", "ol", "table"):
             self._emit("\n")
 
-    def handle_data(self, data):
+    def handle_data(self, data: str) -> None:
         if self.skip_tag is not None:
             return
         t = re.sub(r"\s+", " ", data)
@@ -203,8 +230,9 @@ class _ArticleTextParser(HTMLParser):
             self._emit(t)
 
 
-def _tidy_section_text(raw):
-    lines = []
+def _tidy_section_text(raw: str) -> str:
+    """Trim lines, collapse internal spaces/tabs and collapse blank-line runs."""
+    lines: list[str] = []
     for ln in (raw or "").splitlines():
         s = re.sub(r"[ \t]+", " ", ln).strip()
         if not s:
@@ -215,7 +243,7 @@ def _tidy_section_text(raw):
     return "\n".join(lines).strip()
 
 
-def article_sections(html):
+def article_sections(html: str) -> tuple[list[dict[str, str]], str]:
     """Extract `{title, text}` sections from Maxroll's main-article HTML."""
     if not html:
         return [], ""
@@ -243,9 +271,10 @@ def article_sections(html):
     return sections, markdown
 
 
-def _lexical_text(node):
+def _lexical_text(node: Any) -> str:
     """Render a planner Lexical rich-text object (FAQ/changelog widget) to plain text."""
-    out_lines, rots = [], []
+    out_lines: list[str] = []
+    rots: list[dict[str, Any]] = []
     _notes_walk(node, out_lines, rots, {})
     text = ""
     for piece in out_lines:
@@ -260,7 +289,7 @@ def _lexical_text(node):
     return _clean_note_text(text)
 
 
-def build_guide_sections(sections, outer=None):
+def build_guide_sections(sections: list[dict[str, str]], outer: dict[str, Any] | None = None) -> list[dict[str, str]]:
     """Choose the guide reference/extra sections for the plan summary.
 
     - Build Overview: Introduction
@@ -276,22 +305,22 @@ def build_guide_sections(sections, outer=None):
     lower = [(s.get("title") or "").strip().lower() for s in secs]
     outer = outer or {}
 
-    def find_exact(name):
+    def find_exact(name: str) -> str:
         nl = name.strip().lower()
         for s, tl in zip(secs, lower):
             if tl == nl:
                 return s.get("text") or ""
         return ""
 
-    def find_contains(*needles, exclude=()):
+    def find_contains(*needles: str, exclude: tuple[str, ...] = ()) -> str:
         for s, tl in zip(secs, lower):
             if all(n in tl for n in needles) and not any(x in tl for x in exclude):
                 return s.get("text") or ""
         return ""
 
-    out = []
+    out: list[dict[str, str]] = []
 
-    def add(title, text):
+    def add(title: str, text: str) -> None:
         text = (text or "").strip()
         if text and not any(x["title"] == title for x in out):
             out.append({"title": title, "text": text})
@@ -318,7 +347,7 @@ def build_guide_sections(sections, outer=None):
 
     # FAQ from the planner widget (cleanest); fallback: article FAQ Q&A sections.
     faqs = (outer.get("noteLists") or {}).get("faqs") or []
-    faq_parts = []
+    faq_parts: list[str] = []
     for item in faqs:
         q = (item.get("title") or "").strip()
         a = _lexical_text(item.get("text"))
@@ -327,7 +356,7 @@ def build_guide_sections(sections, outer=None):
     if faq_parts:
         add("FAQ", "\n\n".join(faq_parts))
     else:
-        faq_q = []
+        faq_q: list[str] = []
         seen = False
         for s in secs:
             t = (s.get("title") or "").strip()
@@ -382,7 +411,7 @@ def build_guide_sections(sections, outer=None):
     return out
 
 
-def parse_author_from_html(html):
+def parse_author_from_html(html: str) -> str | None:
     """Extract the page author from Maxroll page HTML (script config, meta description, author card)."""
     if not html:
         return None
@@ -402,8 +431,9 @@ def parse_author_from_html(html):
     return None
 
 
-def parse_guide_meta(html, planner_id=None):
-    meta = {"title": None, "author": None, "updated_at": None}
+def parse_guide_meta(html: str, planner_id: str | None = None) -> dict[str, Any]:
+    """Extract title, author, dateModified and optionally a planner id from page HTML."""
+    meta: dict[str, Any] = {"title": None, "author": None, "updated_at": None}
     if not html:
         return meta
     m = re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I)
@@ -425,7 +455,8 @@ def parse_guide_meta(html, planner_id=None):
     return meta
 
 
-def _first_str(v):
+def _first_str(v: Any) -> str:
+    """Recursively pick the first non-empty string from common author/user keys."""
     if isinstance(v, str):
         return v.strip()
     if isinstance(v, dict):
@@ -437,9 +468,9 @@ def _first_str(v):
     return ""
 
 
-def resolve_author(page_meta, planner_meta, prof, outer):
+def resolve_author(page_meta: dict[str, Any], planner_meta: dict[str, Any], prof: dict[str, Any], outer: dict[str, Any]) -> tuple[str, str]:
     """Resolve the author: page metadata -> profile user -> outer.author.user.nickname -> contentCreator -> Maxroll."""
-    candidates = []
+    candidates: list[tuple[str, str]] = []
     for src, meta in (("page_metadata", page_meta), ("planner_page_metadata", planner_meta)):
         if meta and meta.get("author"):
             candidates.append((meta["author"], src))
@@ -467,27 +498,26 @@ def resolve_author(page_meta, planner_meta, prof, outer):
         name = re.sub(r"\s+", " ", str(name)).strip()
         if name:
             return pretty_author(name), src
-    return "Maxroll", "fallback"
+    return DEFAULT_AUTHOR, "fallback"
 
 
-def pretty_author(a):
+def pretty_author(a: Any) -> str:
+    """Normalise an author display name (fallback 'Maxroll')."""
     if not a:
-        return "Maxroll"
+        return DEFAULT_AUTHOR
     return re.sub(r"\s+", " ", str(a)).strip()
 
 
-def short_title(title, max_len=34):
-    t = re.sub(r"\s+", " ", title or "Maxroll Build").strip()
+def short_title(title: str | None, max_len: int = MAX_SHORT_TITLE_CHARS) -> str:
+    """Collapse whitespace and truncate a title for .build names."""
+    t = re.sub(r"\s+", " ", title or DEFAULT_TITLE).strip()
     if len(t) > max_len:
         t = t[:max_len].rstrip()
     return t
 
 
-def slugify(t):
-    return re.sub(r"[^a-z0-9]+", "-", (t or "").lower()).strip("-") or "stage"
-
-
-def load_config(path):
+def load_config(path: str | None) -> dict[str, Any]:
+    """Load Maxroll stage config JSON, normalising a dict 'stages' map into a list of profile entries."""
     if not path:
         return {}
     cfg = json.loads(Path(path).read_text(encoding="utf-8-sig"))
@@ -510,7 +540,8 @@ def load_config(path):
     return cfg
 
 
-def config_entry_for(cfg, pname, idx):
+def config_entry_for(cfg: dict[str, Any], pname: str, idx: int) -> dict[str, Any] | None:
+    """Match a profile name/index to a config stage entry by profile/title/name/match/index or position."""
     entries = cfg.get("stages") or []
     # positional entry with no profile/match/title matches any profile at that index
     for pos, c in enumerate(entries):
@@ -528,24 +559,7 @@ def config_entry_for(cfg, pname, idx):
     return None
 
 
-def _parse_range_str(rng):
-    """Parse a range string like '1-51', '~65-78', '78+', '100' into (min, max, open_ended)."""
-    if rng is None:
-        return None, None, False
-    s = str(rng).strip().replace("–", "-").replace("—", "-")
-    m = re.search(r"(\d+)\s*-\s*(\d+)", s)
-    if m:
-        return int(m.group(1)), int(m.group(2)), False
-    m = re.search(r"(\d+)\s*\+", s)
-    if m:
-        return int(m.group(1)), None, True
-    m = re.search(r"(\d+)", s)
-    if m:
-        return int(m.group(1)), int(m.group(1)), False
-    return None, None, False
-
-
-def parse_explicit_title_range(name):
+def parse_explicit_title_range(name: str | None) -> dict[str, Any] | None:
     """Only parse ranges explicitly written in the profile title (e.g. 'Lv 1-30', 'Level 20+')."""
     if not name:
         return None
@@ -562,23 +576,24 @@ def parse_explicit_title_range(name):
     return {"range": str(a), "min_level": a, "max_level": a, "open_ended": False, "from_title": True}
 
 
-def progression_key(name, idx):
+def progression_key(name: str | None, idx: int) -> tuple[int, int]:
+    """Sort key ordering Maxroll profiles: level token, campaign, early endgame, maps, endgame, other."""
     low = (name or "").lower()
     m = re.search(r"(?:lvl|level)\.?\s*(\d+)", low)
     if m:
         return (int(m.group(1)), idx)
     if "campaign" in low or "leveling" in low or "act " in low:
-        return (0, idx)
+        return (PROGRESSION_CAMPAIGN, idx)
     if "early endgame" in low:
-        return (75, idx)
+        return (PROGRESSION_EARLY_ENDGAME, idx)
     if "maps" in low:
-        return (65, idx)
+        return (PROGRESSION_MAPS, idx)
     if "endgame" in low:
-        return (90, idx)
-    return (100 + idx, idx)
+        return (PROGRESSION_ENDGAME, idx)
+    return (PROGRESSION_OTHER_BASE + idx, idx)
 
 
-def build_stage_meta(profile, cfg, idx):
+def build_stage_meta(profile: dict[str, Any], cfg: dict[str, Any], idx: int) -> dict[str, Any]:
     """Resolve label, code, level band/source and variant metadata for a profile.
 
     Explicit level bands come from (in order): `--config` level_range marked level_source explicit,
@@ -595,7 +610,7 @@ def build_stage_meta(profile, cfg, idx):
     pmeta = profile.get("buildMetadata") if isinstance(profile.get("buildMetadata"), dict) else {}
     prof_min = pmeta.get("minLevel")
     try:
-        prof_min = int(prof_min) if prof_min is not None and int(prof_min) > 1 else None
+        prof_min = int(prof_min) if prof_min is not None and int(prof_min) > MIN_PROFILE_LEVEL_EXCLUSIVE else None
     except Exception:
         prof_min = None
     cfg_range_raw = cfg.get("level_range") or cfg.get("range")
@@ -608,7 +623,7 @@ def build_stage_meta(profile, cfg, idx):
     origin = None
     if cfg_range_raw:
         rng = str(cfg_range_raw).strip()
-        min_level, max_level, open_ended = _parse_range_str(rng)
+        min_level, max_level, open_ended = L.parse_range_str(rng)
         src_req = (cfg.get("level_source") or cfg.get("range_source") or "").lower()
         if src_req in ("explicit", "title", "guide"):
             source = "explicit"
@@ -648,8 +663,10 @@ def build_stage_meta(profile, cfg, idx):
     parallel_group = cfg.get("parallel_group") or cfg.get("group")
     level_note = cfg.get("level_note") or cfg.get("note")
     if not level_note and from_profile_metadata:
-        level_note = (f"Maxroll planner profile metadata buildMetadata.minLevel = {prof_min}; "
-                      f"the planner's export panel labels this profile 'Lv.{prof_min}+'.")
+        level_note = (
+            f"Maxroll planner profile metadata buildMetadata.minLevel = {prof_min}; "
+            f"the planner's export panel labels this profile 'Lv.{prof_min}+'."
+        )
     return {
         "profile": pname,
         "label": label,
@@ -673,14 +690,16 @@ def build_stage_meta(profile, cfg, idx):
 # Maxroll widget notes + rotations
 # ---------------------------------------------------------------------------
 
-def _clean_note_text(s):
+def _clean_note_text(s: str | None) -> str:
+    """Collapse spaces, drop blank lines and strip a planner widget note."""
     s = (s or "").replace("\r", "\n")
     lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in s.splitlines()]
     lines = [ln for ln in lines if ln]
     return "\n".join(lines).strip()
 
 
-def _rotation_from_node(node):
+def _rotation_from_node(node: dict[str, Any]) -> list[dict[str, Any]]:
+    """Flatten a structured rotation node's opener/loop entities into a sequence."""
     data = node.get("data") or {}
     seq = []
     for phase in ("opener", "loop"):
@@ -695,7 +714,13 @@ def _rotation_from_node(node):
     return seq
 
 
-def _notes_walk(node, out_lines, rotations, state):
+def _notes_walk(
+    node: Any,
+    out_lines: list[str],
+    rotations: list[dict[str, Any]],
+    state: dict[str, Any],
+) -> None:
+    """Walk Lexical rich-text/rotation nodes, appending text fragments and rotations."""
     if isinstance(node, list):
         for x in node:
             _notes_walk(x, out_lines, rotations, state)
@@ -713,7 +738,7 @@ def _notes_walk(node, out_lines, rotations, state):
     if t == "text":
         txt = node.get("text") or ""
         if txt:
-            out_lines.append(txt)  # piece; joined by caller below via join_lines helper?
+            out_lines.append(txt)
         return
     if t == "linebreak":
         out_lines.append("\n")
@@ -754,7 +779,8 @@ def _notes_walk(node, out_lines, rotations, state):
         out_lines.append(str(node.get("text")))
 
 
-def _iter_text_nodes(node):
+def _iter_text_nodes(node: Any) -> Iterator[dict[str, Any]]:
+    """Yield every nested {'type': 'text'} node in document order."""
     if isinstance(node, list):
         for x in node:
             yield from _iter_text_nodes(x)
@@ -766,17 +792,18 @@ def _iter_text_nodes(node):
                 yield from _iter_text_nodes(v)
 
 
-def extract_maxroll_notes(profile):
+def extract_maxroll_notes(profile: dict[str, Any]) -> tuple[dict[str, str], list[dict[str, Any]]]:
     """Render profile.widgetNotes (rich text + structured rotation containers) to text + rotations."""
     wn = profile.get("widgetNotes") or {}
-    notes = {}
-    rotations = []
+    notes: dict[str, str] = {}
+    rotations: list[dict[str, Any]] = []
     for key, val in wn.items():
         if not isinstance(val, (dict, list)):
             if isinstance(val, str) and val.strip():
                 notes[str(key)] = _clean_note_text(val)
             continue
-        out_lines, rots = [], []
+        out_lines: list[str] = []
+        rots: list[dict[str, Any]] = []
         _notes_walk(val, out_lines, rots, {})
         # join fragments: newline markers are explicit entries in out_lines
         text = ""
@@ -798,8 +825,9 @@ def extract_maxroll_notes(profile):
     return notes, rotations
 
 
-def _known_node_names(gd):
-    names = {}
+def _known_node_names(gd: L.GameData) -> dict[str, str]:
+    """Map lower-cased 1.0 node display names to their canonical casing."""
+    names: dict[str, str] = {}
     for n in gd.tree.get("nodes", {}).values():
         nm = (n.get("name") or "").strip()
         if nm:
@@ -832,7 +860,7 @@ _QUESTION_WORDS = {"what", "how", "why", "when", "where", "who", "which", "is", 
                    "can", "could", "should", "will", "would"}
 
 
-def _capitalized_candidates(line):
+def _capitalized_candidates(line: str) -> list[str]:
     """Find title-case phrases in a note line that look like passive/ascendancy node names.
 
     Heuristics to cut prose noise (the cross-check is still a heuristic — curate the results):
@@ -895,7 +923,7 @@ def _capitalized_candidates(line):
     return cands
 
 
-def cross_check_note_nodes(notes, gd):
+def cross_check_note_nodes(notes: dict[str, str], gd: L.GameData) -> list[dict[str, Any]]:
     """Heuristically flag capitalized node-like names in ascendancy/passive widget notes that do
     not exist in the GGG 1.0 tree. The heuristic still produces some prose false positives — keep
     the genuine stale names (passive/ascendancy notables or granted skills) when curating a plan."""
@@ -929,7 +957,8 @@ def cross_check_note_nodes(notes, gd):
 # Gear reference extraction (planner state + browser hover tooltips)
 # ---------------------------------------------------------------------------
 
-def _pretty_meta_base(base):
+def _pretty_meta_base(base: str | None) -> str:
+    """Turn a metadata base path tail into readable words (split camelCase/digit boundaries)."""
     if not base:
         return ""
     tail = str(base).rsplit("/", 1)[-1]
@@ -939,7 +968,8 @@ def _pretty_meta_base(base):
     return re.sub(r"\s+", " ", tail).strip()
 
 
-def _flatten_item_stats(item):
+def _flatten_item_stats(item: Any) -> list[dict[str, Any]]:
+    """Flatten planner item stats groups (implicit/explicit/rune/crafted/fractured/enchant)."""
     out = []
     stats = item.get("stats") if isinstance(item, dict) else None
     if not isinstance(stats, dict):
@@ -952,7 +982,7 @@ def _flatten_item_stats(item):
     return out
 
 
-def extract_planner_gear(profile, outer):
+def extract_planner_gear(profile: dict[str, Any], outer: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Gear stored in the planner state: equipment.variants[active].items (slot -> item id) + outer.items."""
     eq = profile.get("equipment") or {}
     variants = eq.get("variants") or []
@@ -992,7 +1022,7 @@ def extract_planner_gear(profile, outer):
     }
 
 
-def parse_gear_tooltip(tip):
+def parse_gear_tooltip(tip: Any) -> dict[str, Any] | None:
     """Parse a Maxroll paperdoll hover tooltip into name/base/item_level/requirements/mods/stat_priority."""
     if not tip or not str(tip).strip():
         return None
@@ -1016,9 +1046,11 @@ def parse_gear_tooltip(tip):
         if in_prio and s and not set(s) <= {"-", "=", " ", "_"}:
             m = re.match(r"^\d+\.\s*(.*)$", s)
             priority.append((m.group(1) if m else s).strip())
-    info = {"name": header_lines[0].strip() if header_lines else "", "base": "", "item_class": None,
-            "item_level": None, "quality": None, "requirements": None, "req_level": None,
-            "properties": [], "mods": [], "stat_priority": priority, "raw_lines": lines}
+    info: dict[str, Any] = {
+        "name": header_lines[0].strip() if header_lines else "", "base": "", "item_class": None,
+        "item_level": None, "quality": None, "requirements": None, "req_level": None,
+        "properties": [], "mods": [], "stat_priority": priority, "raw_lines": lines,
+    }
     body_start = 1
     # second line is the base type when present; a line containing 'Item Level' is the type line
     if len(header_lines) > 1 and "Item Level" not in header_lines[1]:
@@ -1062,9 +1094,9 @@ def parse_gear_tooltip(tip):
     return info
 
 
-def load_gear_tooltips(paths):
+def load_gear_tooltips(paths: list[str] | None) -> dict[str, list[dict[str, Any]]]:
     """Load browser-captured tooltip JSON files: {profile, items: [{slot, tip, ...}]} (or a list of these)."""
-    by_profile = {}
+    by_profile: dict[str, list[dict[str, Any]]] = {}
     for path in paths or []:
         try:
             data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
@@ -1084,16 +1116,21 @@ def load_gear_tooltips(paths):
     return by_profile
 
 
-def norm_profile_key(s):
+def norm_profile_key(s: Any) -> str:
+    """Normalise a profile name to lowercase alphanumerics for tooltip matching."""
     return re.sub(r"[^a-z0-9]+", "", (s or "").lower())
 
 
-def build_gear_reference(profile, outer, tip_items):
+def build_gear_reference(
+    profile: dict[str, Any],
+    outer: dict[str, Any],
+    tip_items: list[dict[str, Any]] | None,
+) -> dict[str, Any] | None:
     """Combine planner-state items with optional browser tooltip entries into a plan-ready gear reference."""
     pname = profile.get("name") or ""
     planner_items, eq_info = extract_planner_gear(profile, outer)
     by_slot = {it["slot"]: it for it in planner_items}
-    items = []
+    items: list[dict[str, Any]] = []
     covered = set()
     if tip_items:
         for idx, te in enumerate(tip_items):
@@ -1146,7 +1183,8 @@ def build_gear_reference(profile, outer, tip_items):
     }
 
 
-def _gear_ref_to_inventory(gear_ref):
+def _gear_ref_to_inventory(gear_ref: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Convert a gear reference into .build inventory_slots (used only with --inject-gear)."""
     inv = []
     for it in (gear_ref or {}).get("items") or []:
         slot = it.get("slot")
@@ -1154,7 +1192,7 @@ def _gear_ref_to_inventory(gear_ref):
         if not mapping:
             continue
         inv_id, x = mapping
-        entry = {"inventory_id": inv_id}
+        entry: dict[str, Any] = {"inventory_id": inv_id}
         if x is not None:
             entry["slot_x"] = x
         rarity = (it.get("rarity") or "").lower()
@@ -1176,7 +1214,7 @@ def _gear_ref_to_inventory(gear_ref):
             stats = it.get("stats") or []
             if stats:
                 lines.append("Planner state stats (internal ids): " + "; ".join(f"{s['stat']}={s['value']}" for s in stats[:8]))
-        entry["additional_text"] = L.plain_note_text("\n".join(lines))[:1200]
+        entry["additional_text"] = L.plain_note_text("\n".join(lines))[:MAX_ADDITIONAL_TEXT_CHARS]
         if it.get("req_level"):
             entry["level_interval"] = [int(it["req_level"]), 100]
         if rarity == "unique":
@@ -1189,7 +1227,11 @@ def _gear_ref_to_inventory(gear_ref):
 # Build matching / passive steps
 # ---------------------------------------------------------------------------
 
-def match_builds(build_paths, profiles):
+def match_builds(
+    build_paths: list[str],
+    profiles: list[dict[str, Any]],
+) -> tuple[list[tuple[dict[str, Any], dict[str, Any] | None]], list[dict[str, Any]]]:
+    """Pair downloaded .build files to planner profiles by build name/filename (or single fallback)."""
     entries = []
     for p in build_paths:
         try:
@@ -1222,7 +1264,7 @@ def match_builds(build_paths, profiles):
     return pairs, [e for i, e in enumerate(entries) if i not in used]
 
 
-def parse_steps(passives, gd):
+def parse_steps(passives: list[Any], gd: L.GameData) -> list[dict[str, Any]]:
     """Extract Maxroll's 'Allocation Step #N (Weapon Set X)' notes into an ordered list."""
     steps = []
     for idx, p in enumerate(passives):
@@ -1239,37 +1281,13 @@ def parse_steps(passives, gd):
     return steps
 
 
-def add_anomaly(stage, typ, message):
-    a = stage.setdefault("anomalies", [])
-    if not any(isinstance(x, dict) and x.get("type") == typ and x.get("message") == message for x in a):
-        a.append({"type": typ, "message": message})
 
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--url", required=True, help="Maxroll guide URL or planner URL")
-    ap.add_argument("--out", required=True)
-    ap.add_argument("--build", action="append", default=[], help="downloaded Maxroll .build file (repeat for each profile)")
-    ap.add_argument("--builds-dir", default=None, help="folder containing downloaded .build files")
-    ap.add_argument("--guide-html", default=None, help="optional saved guide HTML (if fetching is blocked)")
-    ap.add_argument("--planner-html", default=None, help="optional saved planner HTML (if fetching is blocked)")
-    ap.add_argument("--planner-url", default=None)
-    ap.add_argument("--name", default=None, help="override build name")
-    ap.add_argument("--author", default=None, help="override author (otherwise resolved from page/profile metadata)")
-    ap.add_argument("--page-updated", default=None, help="date shown on the page, e.g. 2026-12-14 (planner timestamp is UTC)")
-    ap.add_argument("--suffix", default="", help="optional filename suffix")
-    ap.add_argument("--prefix", default="", help="optional filename prefix, e.g. 'low-'")
-    ap.add_argument("--config", default=None, help="JSON config with stage labels/codes/order/level bands/variant types/route")
-    ap.add_argument("--gear-json", action="append", default=[], help="browser-captured gear tooltip JSON (repeatable)")
-    ap.add_argument("--inject-gear", action="store_true", help="inject extracted gear reference into .build files whose export has 0 inventory_slots")
-    args = ap.parse_args()
-
-    gd = L.game_data()
-    cfg = load_config(args.config)
+def _load_pages(args: argparse.Namespace) -> dict[str, Any]:
+    """Resolve URLs and load guide/planner HTML, metadata, profiles and cleaned guide sections."""
     is_guide = "/build-guides/" in args.url
     guide_html = None
     planner_url = args.planner_url
-    gmeta = {"title": None, "author": None, "updated_at": None}
+    gmeta: dict[str, Any] = {"title": None, "author": None, "updated_at": None}
     if is_guide:
         if args.guide_html:
             guide_html = L.read_text(args.guide_html)
@@ -1305,22 +1323,40 @@ def main():
 
     # Guide reference + extra narrative sections for the plan (cleaned article + planner FAQ/changelog).
     guide_sections = build_guide_sections(sections, outer)
+    return {
+        "guide_html": guide_html, "planner_html": planner_html, "planner_url": planner_url, "pid": pid,
+        "gmeta": gmeta, "planner_meta": planner_meta, "prof": prof, "outer": outer, "profiles": profiles,
+        "sections": sections, "article_md": article_md, "guide_sections": guide_sections,
+    }
 
+
+def _collect_build_paths(args: argparse.Namespace) -> list[str]:
+    """Collect --build file paths plus sorted *.build files from --builds-dir."""
     build_paths = list(args.build or [])
     if args.builds_dir:
         build_paths += sorted(glob.glob(os.path.join(args.builds_dir, "*.build")))
     if not build_paths:
         raise SystemExit("No downloaded Maxroll .build files supplied. Open the planner page in a browser, click 'In-game Build Planner' -> 'Export a build file', download each profile, and pass them with --build (or --builds-dir).")
-    pairs, leftovers = match_builds(build_paths, profiles)
-    for e in leftovers:
-        print(f"note: unused .build file (no matching profile): {e['name']}", file=sys.stderr)
+    return build_paths
 
+
+def _resolve_meta(
+    args: argparse.Namespace,
+    cfg: dict[str, Any],
+    gmeta: dict[str, Any],
+    planner_meta: dict[str, Any],
+    prof: dict[str, Any],
+    outer: dict[str, Any],
+    planner_url: str | None,
+    pid: str | None,
+) -> tuple[str, str, dict[str, Any]]:
+    """Resolve author/title/date/source metadata for the summary."""
     author, author_source = resolve_author(gmeta, planner_meta, prof, outer)
     if args.author:
         author, author_source = args.author, "cli"
     elif cfg.get("author"):
         author, author_source = pretty_author(cfg["author"]), "config"
-    title = args.name or cfg.get("name") or gmeta.get("title") or prof.get("name") or planner_meta.get("title") or "Maxroll Build"
+    title = args.name or cfg.get("name") or gmeta.get("title") or prof.get("name") or planner_meta.get("title") or DEFAULT_TITLE
     title = re.sub(r"\s+", " ", title).strip()
 
     # Dates: Maxroll stores the planner date in UTC; the page displays it in the viewer's local timezone.
@@ -1329,7 +1365,7 @@ def main():
                     if re.search(r"(\d{4}-\d{2}-\d{2})", str(planner_timestamp or "")) else None)
     page_updated = args.page_updated or gmeta.get("updated_at")
     if args.page_updated:
-        updated_at, updated_src = str(args.page_updated)[:10], "page_observed_cli"
+        updated_at, updated_src = str(args.page_updated)[:DATE_PREFIX_CHARS], "page_observed_cli"
     elif gmeta.get("updated_at"):
         updated_at, updated_src = str(gmeta["updated_at"]), "guide_page_metadata"
     elif planner_date:
@@ -1338,8 +1374,10 @@ def main():
         updated_at, updated_src = None, "unknown"
     date_note = None
     if planner_timestamp:
-        date_note = (f"Planner profile timestamp is {planner_timestamp} UTC; Maxroll displays dates in the viewer's local timezone, "
-                     f"so the page can show the previous day. Pass --page-updated YYYY-MM-DD to record the date shown on the page.")
+        date_note = (
+            f"Planner profile timestamp is {planner_timestamp} UTC; Maxroll displays dates in the viewer's local timezone, "
+            f"so the page can show the previous day. Pass --page-updated YYYY-MM-DD to record the date shown on the page."
+        )
     meta = {
         "source": "maxroll", "name": title, "raw_name": title, "author": author, "author_source": author_source,
         "updated_at": updated_at, "updated_at_source": updated_src, "page_updated_at": page_updated,
@@ -1348,7 +1386,15 @@ def main():
         "description": outer.get("description") if isinstance(outer.get("description"), str) else None,
         "pob_code": None, "pob_code_available": False,
     }
+    return author, title, meta
 
+
+def _prepare_matched(
+    pairs: list[tuple[dict[str, Any], dict[str, Any] | None]],
+    profiles: list[dict[str, Any]],
+    cfg: dict[str, Any],
+) -> list[tuple[dict[str, Any], dict[str, Any], dict[str, Any] | None, int]]:
+    """Attach profile config/index to matched pairs, error when none match, and sort by order/progression."""
     matched = []
     for p, e in pairs:
         if e is None:
@@ -1359,168 +1405,184 @@ def main():
     if not matched:
         raise SystemExit("None of the supplied .build files matched a planner profile name. Check the file names / profile list.")
     if any(c and c.get("order") is not None for _, _, c, _ in matched):
-        matched.sort(key=lambda t: (int(t[2].get("order")) if t[2] and t[2].get("order") is not None else 10_000 + t[3], t[3]))
+        matched.sort(key=lambda t: (int(t[2].get("order")) if t[2] and t[2].get("order") is not None else ORDER_FALLBACK_BASE + t[3], t[3]))
     else:
         matched.sort(key=lambda t: progression_key(t[0].get("name"), t[3]))
+    return matched
 
-    tooltip_data = load_gear_tooltips(args.gear_json)
-    outdir = Path(args.out); outdir.mkdir(parents=True, exist_ok=True)
-    total = len(matched)
-    stages = []
-    short = short_title(title)
-    summary_warnings = []
-    for idx, (profile, entry, pcfg, orig_idx) in enumerate(matched):
-        orig = entry["data"]
-        pname = profile.get("name") or f"Stage {idx + 1}"
-        sm = build_stage_meta(profile, pcfg, orig_idx)
-        num = idx + 1
-        code = sm["code"]
-        code_slug = slugify(code) if code else f"{num:02d}"
-        label = sm["label"]
-        slug = f"{code_slug}-{slugify(sm['slug_title'])}"
-        if args.prefix:
-            slug = args.prefix + slug
-        if args.suffix:
-            slug += "-" + args.suffix
-        bd = copy.deepcopy(orig)
-        passives_clean, dropped = L.clean_passives(bd.get("passives") or [], gd, drop_unknown=True)
-        bd["name"] = (f"{short} {code or f'{num:02d}'} {label}")[:60].strip()
-        bd["author"] = author
-        bd["link"] = args.url
-        # Description: never bake a heuristic/derived level band into the .build file unless it came from an explicit range.
-        if sm["source"] == "explicit" and sm["range"]:
-            if sm.get("range_origin") == "planner profile metadata":
-                range_origin = "from planner profile metadata (buildMetadata.minLevel)"
-            elif sm.get("range_origin") == "config":
-                range_origin = "from config"
-            else:
-                range_origin = "from title"
-            prefix = f"Stage {num}/{total} - {label} (level range {sm['range']} {range_origin}). {short} by {author}. Source: {args.url}"
+
+def _build_stage(
+    idx: int,
+    profile: dict[str, Any],
+    entry: dict[str, Any],
+    pcfg: dict[str, Any] | None,
+    orig_idx: int,
+    args: argparse.Namespace,
+    author: str,
+    short: str,
+    gd: L.GameData,
+    outdir: Path,
+    tooltip_data: dict[str, list[dict[str, Any]]],
+    outer: dict[str, Any],
+    total: int,
+    stages: list[dict[str, Any]],
+) -> None:
+    """Build, write and summarise one matched Maxroll stage .build file (appends to stages)."""
+    orig = entry["data"]
+    pname = profile.get("name") or f"Stage {idx + 1}"
+    sm = build_stage_meta(profile, pcfg, orig_idx)
+    num = idx + 1
+    code = sm["code"]
+    code_slug = L.slugify(code) if code else f"{num:02d}"
+    label = sm["label"]
+    slug = f"{code_slug}-{L.slugify(sm['slug_title'])}"
+    if args.prefix:
+        slug = args.prefix + slug
+    if args.suffix:
+        slug += "-" + args.suffix
+    bd = copy.deepcopy(orig)
+    passives_clean, dropped = L.clean_passives(bd.get("passives") or [], gd, drop_unknown=True)
+    bd["name"] = (f"{short} {code or f'{num:02d}'} {label}")[:MAX_STAGE_NAME_CHARS].strip()
+    bd["author"] = author
+    bd["link"] = args.url
+    # Description: never bake a heuristic/derived level band into the .build file unless it came from an explicit range.
+    if sm["source"] == "explicit" and sm["range"]:
+        if sm.get("range_origin") == "planner profile metadata":
+            range_origin = "from planner profile metadata (buildMetadata.minLevel)"
+        elif sm.get("range_origin") == "config":
+            range_origin = "from config"
         else:
-            prefix = f"Stage {num}/{total} - {label}. {short} by {author}. Source: {args.url}"
-        if sm.get("description"):
-            prefix += " " + str(sm["description"]).strip()
-        orig_desc = bd.get("description")
-        bd["description"] = L.plain_note_text(prefix) + (("\n\n" + orig_desc) if orig_desc else "")
-        bd["passives"] = passives_clean
+            range_origin = "from title"
+        prefix = f"Stage {num}/{total} - {label} (level range {sm['range']} {range_origin}). {short} by {author}. Source: {args.url}"
+    else:
+        prefix = f"Stage {num}/{total} - {label}. {short} by {author}. Source: {args.url}"
+    if sm.get("description"):
+        prefix += " " + str(sm["description"]).strip()
+    orig_desc = bd.get("description")
+    bd["description"] = L.plain_note_text(prefix) + (("\n\n" + orig_desc) if orig_desc else "")
+    bd["passives"] = passives_clean
 
-        # Gear reference (planner state + optional browser tooltip capture) only when the export itself has no gear hints;
-        # optionally injected into .build only with --inject-gear.
-        had_inventory = list(orig.get("inventory_slots") or [])
-        tip_items = tooltip_data.get(norm_profile_key(pname))
-        gear_ref = None if had_inventory else build_gear_reference(profile, outer, tip_items)
-        gear_injected = False
-        if args.inject_gear and not had_inventory and gear_ref:
-            injected = _gear_ref_to_inventory(gear_ref)
-            if injected:
-                bd["inventory_slots"] = injected
-                gear_injected = True
-        # Keep Maxroll's inventory_slots ids (charms as Trinket1 x=2..4 and flasks as Flask1 x=0..1).
-        bd["inventory_slots"] = bd.get("inventory_slots") or []
-        bd["skills"] = bd.get("skills") or []
-        val = L.validate_build(bd, gd)
-        (outdir / f"{slug}.build").write_text(json.dumps(bd, ensure_ascii=False, indent=2), encoding="utf-8")
-        info = gd.node_info
-        grouped = {None: [], 1: [], 2: [], 3: []}
-        for p in passives_clean:
-            inf = info(p)
-            grouped.setdefault(inf.get("weapon_set"), []).append(inf)
-        steps = parse_steps(passives_clean, gd)
-        skills_dec = []
-        for s in bd["skills"]:
-            if isinstance(s, str):
-                s = {"id": s}
-            if not isinstance(s, dict):
-                continue
-            gm = gd.gem(s.get("id", ""))
-            supports = []
-            for sp in s.get("support_skills") or []:
-                sid = sp if isinstance(sp, str) else sp.get("id")
-                if sid:
-                    supports.append({"id": sid, "name": gd.gem(sid).get("name", sid)})
-            skills_dec.append({"id": s.get("id"), "name": gm.get("name", s.get("id")), "level_interval": s.get("level_interval"), "supports": supports, "additional_text": s.get("additional_text")})
-        asc_nodes = [x for x in grouped[None] if x.get("ascendancy")]
-        asc_notables = [x["name"] for x in asc_nodes if x.get("notable")]
-        notes, rotations = extract_maxroll_notes(profile)
-        stale_notes = cross_check_note_nodes(notes, gd)
-        stage = {
-            "number": num, "code": code, "profile": pname, "title": label, "label": label, "slug": slug,
-            "id": profile.get("id"),
-            "level": sm["level"], "level_range": sm["range"], "level_range_source": sm["source"],
-            "level_range_origin": sm.get("range_origin"),
-            "level_note": sm.get("level_note"), "min_level": sm["min_level"], "max_level": sm["max_level"],
-            "profile_build_metadata": sm.get("profile_build_metadata"),
-            "variant_type": sm.get("variant_type"), "parallel_group": sm.get("parallel_group"),
-            "is_default": sm.get("is_default"),
-            "files": {"build": f"{slug}.build"},
-            "ascendancy": bd.get("ascendancy"), "ascendancy_name": gd.asc_name(bd.get("ascendancy")),
-            "description": sm.get("description"),
-            "widget_notes": notes, "rotations": rotations,
-            "stale_note_nodes": stale_notes,
-            "counts": {
-                "total": len(passives_clean), "main": len(grouped[None]), "weapon_set_1": len(grouped[1]), "weapon_set_2": len(grouped[2]), "weapon_set_3": len(grouped[3]),
-                "ascendancy_nodes": len(asc_nodes),
-                "ascendancy_notables": asc_notables,
-                "notables": sum(1 for x in grouped[None] if x.get("notable") and not x.get("ascendancy")),
-                "keystones": [x["name"] for x in grouped[None] if x.get("keystone")],
-                "regular_points": len(passives_clean) - len(asc_nodes),
-            },
-            "tree_matches_guide_state": {"main": True, "set1": True, "set2": True},
-            "dropped_passives": len(dropped), "validation": val,
-            "passives": {"main": grouped[None], "weapon_set_1": grouped[1], "weapon_set_2": grouped[2], "weapon_set_3": grouped[3]},
-            "priorities": {"main": [], "ascendancy": []},
-            "allocation_steps": steps,
-            "skills": skills_dec, "skill_priority": [], "equipment_priority": [],
-            "inventory_slots": bd["inventory_slots"],
-            "gear_reference": gear_ref,
-            "gear_hints_missing": (len(bd["inventory_slots"]) == 0),
-            "gear_injected": gear_injected,
-            "anomalies": [],
-            "warnings": [],
-        }
-        # gear reference/injection notes
-        if not had_inventory:
-            planner_count = len((gear_ref or {}).get("items") or [])
-            if gear_injected:
-                add_anomaly(stage, "gear_injected",
-                            f"Maxroll's .build export has 0 inventory_slots; {len(bd['inventory_slots'])} gear hint(s) were explicitly injected from the gear reference (--inject-gear).")
-            elif planner_count:
-                add_anomaly(stage, "gear_hints_missing",
-                            f"Maxroll's .build export has 0 inventory_slots even though the planner state holds {planner_count} gear item(s). "
-                            f"Gear reference extracted ({gear_ref.get('source')}) and kept in the plan/summary — not injected into the .build. "
-                            "Pass --inject-gear only if you want gear hints in the file.")
-                print(f"WARNING: profile '{pname}': .build export has 0 inventory_slots; planner state has {planner_count} gear item(s). Gear reference extracted ({gear_ref.get('source')}); not injected (use --inject-gear to inject).", file=sys.stderr)
-            else:
-                add_anomaly(stage, "gear_hints_missing", "Maxroll's .build export has 0 inventory_slots and the planner state has no equipment items to extract.")
-        if gear_ref and gear_ref.get("missing_tooltip_slots"):
-            add_anomaly(stage, "gear_tooltip_missing",
-                        "No browser tooltip capture for slot(s): " + ", ".join(gear_ref["missing_tooltip_slots"]) +
-                        ". Only planner-state internal data is available for them (for Weapon2, click the paperdoll swap button before hovering; see references/browser-recipes.md §3).")
-        if stale_notes:
-            phrases = ", ".join(f"'{x['phrase']}'" + (f" (closest 1.0 nodes: {', '.join(x['suggestions'])})" if x.get("suggestions") else "") for x in stale_notes)
-            alloc = ", ".join(asc_notables) if asc_notables else "none listed"
-            add_anomaly(stage, "stale_widget_note_nodes",
-                        f"Planner widget note(s) mention node names that do not exist in the GGG 1.0 passive tree: {phrases}. "
-                        f"The allocated ascendancy notables in this .build are: {alloc}. Treat the widget note text as stale and follow the allocated nodes/cross-check in game.")
-            print(f"WARNING: profile '{pname}': stale node name(s) in planner widget notes: {phrases}", file=sys.stderr)
-        unknown_supports = []
-        for w in val.get("warnings") or []:
-            m = re.match(r"support gem id not in bundled gem database:\s*(\S+)", w)
-            if m and m.group(1) not in unknown_supports:
-                unknown_supports.append(m.group(1))
-        if unknown_supports:
-            add_anomaly(stage, "support_gem_not_in_bundled_db",
-                        "Support gem id(s) not in the bundled gem database: " + ", ".join(unknown_supports) +
-                        ". These ids come straight from Maxroll's export/build data (newer 1.0 gems than the bundled PoB2 gem DB); "
-                        "the validator keeps them and warns. Verify their names/stats in the live client.")
-        if not had_inventory and not args.inject_gear and not gear_ref:
-            print(f"WARNING: profile '{pname}': .build export has 0 inventory_slots and no planner gear items were found.", file=sys.stderr)
+    # Gear reference (planner state + optional browser tooltip capture) only when the export itself has no gear hints;
+    # optionally injected into .build only with --inject-gear.
+    had_inventory = list(orig.get("inventory_slots") or [])
+    tip_items = tooltip_data.get(norm_profile_key(pname))
+    gear_ref = None if had_inventory else build_gear_reference(profile, outer, tip_items)
+    gear_injected = False
+    if args.inject_gear and not had_inventory and gear_ref:
+        injected = _gear_ref_to_inventory(gear_ref)
+        if injected:
+            bd["inventory_slots"] = injected
+            gear_injected = True
+    # Keep Maxroll's inventory_slots ids (charms as Trinket1 x=2..4 and flasks as Flask1 x=0..1).
+    bd["inventory_slots"] = bd.get("inventory_slots") or []
+    bd["skills"] = bd.get("skills") or []
+    val = L.validate_build(bd, gd)
+    (outdir / f"{slug}.build").write_text(json.dumps(bd, ensure_ascii=False, indent=2), encoding="utf-8")
+    info = gd.node_info
+    grouped: dict[int | None, list[dict[str, Any]]] = {None: [], 1: [], 2: [], 3: []}
+    for p in passives_clean:
+        inf = info(p)
+        grouped.setdefault(inf.get("weapon_set"), []).append(inf)
+    steps = parse_steps(passives_clean, gd)
+    skills_dec = []
+    for s in bd["skills"]:
+        if isinstance(s, str):
+            s = {"id": s}
+        if not isinstance(s, dict):
+            continue
+        gm = gd.gem(s.get("id", ""))
+        supports = []
+        for sp in s.get("support_skills") or []:
+            sid = sp if isinstance(sp, str) else sp.get("id")
+            if sid:
+                supports.append({"id": sid, "name": gd.gem(sid).get("name", sid)})
+        skills_dec.append({"id": s.get("id"), "name": gm.get("name", s.get("id")), "level_interval": s.get("level_interval"), "supports": supports, "additional_text": s.get("additional_text")})
+    asc_nodes = [x for x in grouped[None] if x.get("ascendancy")]
+    asc_notables = [x["name"] for x in asc_nodes if x.get("notable")]
+    notes, rotations = extract_maxroll_notes(profile)
+    stale_notes = cross_check_note_nodes(notes, gd)
+    stage = {
+        "number": num, "code": code, "profile": pname, "title": label, "label": label, "slug": slug,
+        "id": profile.get("id"),
+        "level": sm["level"], "level_range": sm["range"], "level_range_source": sm["source"],
+        "level_range_origin": sm.get("range_origin"),
+        "level_note": sm.get("level_note"), "min_level": sm["min_level"], "max_level": sm["max_level"],
+        "profile_build_metadata": sm.get("profile_build_metadata"),
+        "variant_type": sm.get("variant_type"), "parallel_group": sm.get("parallel_group"),
+        "is_default": sm.get("is_default"),
+        "files": {"build": f"{slug}.build"},
+        "ascendancy": bd.get("ascendancy"), "ascendancy_name": gd.asc_name(bd.get("ascendancy")),
+        "description": sm.get("description"),
+        "widget_notes": notes, "rotations": rotations,
+        "stale_note_nodes": stale_notes,
+        "counts": {
+            "total": len(passives_clean), "main": len(grouped[None]), "weapon_set_1": len(grouped[1]),
+            "weapon_set_2": len(grouped[2]), "weapon_set_3": len(grouped[3]),
+            "ascendancy_nodes": len(asc_nodes),
+            "ascendancy_notables": asc_notables,
+            "notables": sum(1 for x in grouped[None] if x.get("notable") and not x.get("ascendancy")),
+            "keystones": [x["name"] for x in grouped[None] if x.get("keystone")],
+            "regular_points": len(passives_clean) - len(asc_nodes),
+        },
+        "tree_matches_guide_state": {"main": True, "set1": True, "set2": True},
+        "dropped_passives": len(dropped), "validation": val,
+        "passives": {"main": grouped[None], "weapon_set_1": grouped[1], "weapon_set_2": grouped[2], "weapon_set_3": grouped[3]},
+        "priorities": {"main": [], "ascendancy": []},
+        "allocation_steps": steps,
+        "skills": skills_dec, "skill_priority": [], "equipment_priority": [],
+        "inventory_slots": bd["inventory_slots"],
+        "gear_reference": gear_ref,
+        "gear_hints_missing": (len(bd["inventory_slots"]) == 0),
+        "gear_injected": gear_injected,
+        "anomalies": [],
+        "warnings": [],
+    }
+    # gear reference/injection notes
+    if not had_inventory:
+        planner_count = len((gear_ref or {}).get("items") or [])
+        if gear_injected:
+            L.add_anomaly(stage, "gear_injected",
+                          f"Maxroll's .build export has 0 inventory_slots; {len(bd['inventory_slots'])} gear hint(s) were explicitly injected from the gear reference (--inject-gear).")
+        elif planner_count:
+            L.add_anomaly(stage, "gear_hints_missing",
+                          f"Maxroll's .build export has 0 inventory_slots even though the planner state holds {planner_count} gear item(s). "
+                          f"Gear reference extracted ({gear_ref.get('source')}) and kept in the plan/summary — not injected into the .build. "
+                          "Pass --inject-gear only if you want gear hints in the file.")
+            print(f"WARNING: profile '{pname}': .build export has 0 inventory_slots; planner state has {planner_count} gear item(s). Gear reference extracted ({gear_ref.get('source')}); not injected (use --inject-gear to inject).", file=sys.stderr)
+        else:
+            L.add_anomaly(stage, "gear_hints_missing", "Maxroll's .build export has 0 inventory_slots and the planner state has no equipment items to extract.")
+    if gear_ref and gear_ref.get("missing_tooltip_slots"):
+        L.add_anomaly(stage, "gear_tooltip_missing",
+                      "No browser tooltip capture for slot(s): " + ", ".join(gear_ref["missing_tooltip_slots"]) +
+                      ". Only planner-state internal data is available for them (for Weapon2, click the paperdoll swap button before hovering; see references/browser-recipes.md §3).")
+    if stale_notes:
+        phrases = ", ".join(f"'{x['phrase']}'" + (f" (closest 1.0 nodes: {', '.join(x['suggestions'])})" if x.get("suggestions") else "") for x in stale_notes)
+        alloc = ", ".join(asc_notables) if asc_notables else "none listed"
+        L.add_anomaly(stage, "stale_widget_note_nodes",
+                      f"Planner widget note(s) mention node names that do not exist in the GGG 1.0 passive tree: {phrases}. "
+                      f"The allocated ascendancy notables in this .build are: {alloc}. Treat the widget note text as stale and follow the allocated nodes/cross-check in game.")
+        print(f"WARNING: profile '{pname}': stale node name(s) in planner widget notes: {phrases}", file=sys.stderr)
+    unknown_supports = []
+    for w in val.get("warnings") or []:
+        m = re.match(r"support gem id not in bundled gem database:\s*(\S+)", w)
+        if m and m.group(1) not in unknown_supports:
+            unknown_supports.append(m.group(1))
+    if unknown_supports:
+        L.add_anomaly(stage, "support_gem_not_in_bundled_db",
+                      "Support gem id(s) not in the bundled gem database: " + ", ".join(unknown_supports) +
+                      ". These ids come straight from Maxroll's export/build data (newer 1.0 gems than the bundled PoB2 gem DB); "
+                      "the validator keeps them and warns. Verify their names/stats in the live client.")
+    if not had_inventory and not args.inject_gear and not gear_ref:
+        print(f"WARNING: profile '{pname}': .build export has 0 inventory_slots and no planner gear items were found.", file=sys.stderr)
 
-        stages.append(stage)
-        print(f"stage {num}: {stage['title']} -> {slug}.build ({len(passives_clean)} passives, {len(skills_dec)} skills, {len(bd['inventory_slots'])} gear hints, {len(steps)} allocation steps) | validation {len(val['errors'])} err / {len(val['warnings'])} warn")
-        if val["errors"] or val["warnings"]:
-            print("   ", val, file=sys.stderr)
+    stages.append(stage)
+    print(f"stage {num}: {stage['title']} -> {slug}.build ({len(passives_clean)} passives, {len(skills_dec)} skills, {len(bd['inventory_slots'])} gear hints, {len(steps)} allocation steps) | validation {len(val['errors'])} err / {len(val['warnings'])} warn")
+    if val["errors"] or val["warnings"]:
+        print("   ", val, file=sys.stderr)
 
+
+def _add_cross_stage_anomalies(stages: list[dict[str, Any]]) -> None:
+    """Flag missing ascendancy vs sibling stages and non-final campaign ascendancy front-loading."""
     # Cross-stage anomaly: a profile export that omits ascendancy entirely while sibling profiles list ascendancy nodes.
     for s in stages:
         if s["counts"]["ascendancy_nodes"] == 0:
@@ -1531,14 +1593,14 @@ def main():
             prev = [o for o in others if o["number"] < s["number"]]
             other = prev[-1] if prev else others[0]
             other_names = ", ".join(other["counts"].get("ascendancy_notables") or []) or "its ascendancy nodes"
-            add_anomaly(s, "missing_ascendancy",
-                        f"This export lists 0 ascendancy nodes while {other.get('code') or ('Stage ' + str(other['number']))} ({other['title']}) lists {other['counts']['ascendancy_nodes']} ({other_names}). "
-                        "The profile uses the same ascendancy; keep the ascendancy points from that stage and finish the remaining points in the endgame trials. Do not read the omission as a respec.")
+            L.add_anomaly(s, "missing_ascendancy",
+                          f"This export lists 0 ascendancy nodes while {other.get('code') or ('Stage ' + str(other['number']))} ({other['title']}) lists {other['counts']['ascendancy_nodes']} ({other_names}). "
+                          "The profile uses the same ascendancy; keep the ascendancy points from that stage and finish the remaining points in the endgame trials. Do not read the omission as a respec.")
             print(f"WARNING: profile '{s['profile']}': missing ascendancy (0 nodes vs {other['counts']['ascendancy_nodes']} in '{other['profile']}')", file=sys.stderr)
     # Cross-stage anomaly: a non-final leveling/campaign profile listing more ascendancy entries than the
     # 4 points obtainable during the campaign (first two trials: 2 + 2).
     for s in stages:
-        if (s["counts"].get("ascendancy_nodes") or 0) <= 4:
+        if (s["counts"].get("ascendancy_nodes") or 0) <= FRONTLOAD_MAX_ASCENDANCY:
             continue
         if not any((o.get("number") or 0) > (s.get("number") or 0) for o in stages):
             continue  # final/endgame stage may legitimately list all 8
@@ -1546,25 +1608,79 @@ def main():
         if not (s.get("variant_type") == "leveling" or re.search(r"\blevel|leveling|campaign|\bact\b", name)):
             continue
         asc_notables = s["counts"].get("ascendancy_notables") or []
-        add_anomaly(s, "ascendancy_frontloaded",
-                    f"This non-final {s.get('code') or ('stage ' + str(s.get('number')))} export lists {s['counts']['ascendancy_nodes']} ascendancy entries "
-                    f"({', '.join(asc_notables) if asc_notables else '4 notables'} plus smalls), but only 4 ascendancy points are obtainable during the "
-                    "campaign (first two trials: 2 + 2). Follow the guide's early picks first and add the remaining ascendancy nodes as you complete the "
-                    "later trials; the final endgame stage export carries the full 8/8 set.")
+        L.add_anomaly(s, "ascendancy_frontloaded",
+                      f"This non-final {s.get('code') or ('stage ' + str(s.get('number')))} export lists {s['counts']['ascendancy_nodes']} ascendancy entries "
+                      f"({', '.join(asc_notables) if asc_notables else '4 notables'} plus smalls), but only 4 ascendancy points are obtainable during the "
+                      "campaign (first two trials: 2 + 2). Follow the guide's early picks first and add the remaining ascendancy nodes as you complete the "
+                      "later trials; the final endgame stage export carries the full 8/8 set.")
         print(f"WARNING: profile '{s['profile']}': ascendancy front-loading ({s['counts']['ascendancy_nodes']} ascendancy entries in a non-final leveling stage)", file=sys.stderr)
+
+
+def _collect_summary_warnings(stages: list[dict[str, Any]]) -> list[str]:
+    """Flatten per-stage anomalies into summary warning lines."""
+    summary_warnings = []
     for s in stages:
         for a in s.get("anomalies") or []:
             msg = a.get("message") if isinstance(a, dict) else str(a)
             summary_warnings.append(f"{s.get('code') or ('Stage ' + str(s['number']))} ({s['title']}): {msg}")
+    return summary_warnings
 
-    route_cfg = cfg.get("route") if isinstance(cfg.get("route"), dict) else {}
-    route = {
-        "name": cfg.get("route_name") or route_cfg.get("name"),
-        "role": cfg.get("route_role") or route_cfg.get("role"),
-        "note": cfg.get("route_note") or route_cfg.get("note"),
-    }
-    if not any(v for v in route.values()):
-        route = None
+
+def main() -> None:
+    """Build Maxroll stage .build files + summary from a guide/planner URL and exported builds."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--url", required=True, help="Maxroll guide URL or planner URL")
+    ap.add_argument("--out", required=True, help="output directory for .build files and summary")
+    ap.add_argument("--build", action="append", default=[], help="downloaded Maxroll .build file (repeat for each profile)")
+    ap.add_argument("--builds-dir", default=None, help="folder containing downloaded .build files")
+    ap.add_argument("--guide-html", default=None, help="optional saved guide HTML (if fetching is blocked)")
+    ap.add_argument("--planner-html", default=None, help="optional saved planner HTML (if fetching is blocked)")
+    ap.add_argument("--planner-url", default=None, help="override planner URL for fetching planner HTML")
+    ap.add_argument("--name", default=None, help="override build name")
+    ap.add_argument("--author", default=None, help="override author (otherwise resolved from page/profile metadata)")
+    ap.add_argument("--page-updated", default=None, help="date shown on the page, e.g. 2026-12-14 (planner timestamp is UTC)")
+    ap.add_argument("--suffix", default="", help="optional filename suffix")
+    ap.add_argument("--prefix", default="", help="optional filename prefix, e.g. 'low-'")
+    ap.add_argument("--config", default=None, help="JSON config with stage labels/codes/order/level bands/variant types/route")
+    ap.add_argument("--gear-json", action="append", default=[], help="browser-captured gear tooltip JSON (repeatable)")
+    ap.add_argument("--inject-gear", action="store_true", help="inject extracted gear reference into .build files whose export has 0 inventory_slots")
+    args = ap.parse_args()
+
+    gd = L.game_data()
+    cfg = load_config(args.config)
+    pages = _load_pages(args)
+    guide_html = pages["guide_html"]
+    planner_url = pages["planner_url"]
+    pid = pages["pid"]
+    gmeta = pages["gmeta"]
+    planner_meta = pages["planner_meta"]
+    prof = pages["prof"]
+    outer = pages["outer"]
+    profiles = pages["profiles"]
+    article_md = pages["article_md"]
+    guide_sections = pages["guide_sections"]
+
+    build_paths = _collect_build_paths(args)
+    pairs, leftovers = match_builds(build_paths, profiles)
+    for e in leftovers:
+        print(f"note: unused .build file (no matching profile): {e['name']}", file=sys.stderr)
+
+    author, title, meta = _resolve_meta(args, cfg, gmeta, planner_meta, prof, outer, planner_url, pid)
+    matched = _prepare_matched(pairs, profiles, cfg)
+
+    tooltip_data = load_gear_tooltips(args.gear_json)
+    outdir = Path(args.out)
+    outdir.mkdir(parents=True, exist_ok=True)
+    total = len(matched)
+    stages: list[dict[str, Any]] = []
+    short = short_title(title)
+    for idx, (profile, entry, pcfg, orig_idx) in enumerate(matched):
+        _build_stage(idx, profile, entry, pcfg, orig_idx, args, author, short, gd, outdir,
+                     tooltip_data, outer, total, stages)
+
+    _add_cross_stage_anomalies(stages)
+    summary_warnings = _collect_summary_warnings(stages)
+    route = L.resolve_route(cfg)
     summary = {
         "source": "maxroll", "url": args.url, "planner_url": planner_url, "planner_id": pid,
         "meta": meta, "route": route, "strengths": "", "weaknesses": "", "guide_sections": guide_sections,
