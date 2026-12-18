@@ -1,0 +1,34 @@
+{
+  "author": "Config Author",
+  "name": "Config Build Name",
+  "route_name": "Maxroll Shadow route",
+  "route_role": "primary",
+  "route_note": "Maxroll route note",
+  "stages": [
+    {
+      "profile": "Leveling",
+      "label": "Leveling",
+      "code": "01",
+      "order": 1,
+      "variant_type": "leveling",
+      "is_default": true
+    },
+    {
+      "profile": "Maps Lv 20-40",
+      "label": "Early Maps",
+      "code": "02",
+      "order": 2,
+      "level_range": "20-40",
+      "level_source": "derived",
+      "level_note": "Derived maps band."
+    },
+    {
+      "profile": "Endgame",
+      "label": "Endgame",
+      "code": "03a",
+      "order": 3,
+      "variant_type": "endgame",
+      "parallel_group": "endgame"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "source": "mobalytics",
+  "url": "https://mobalytics.gg/poe2/builds/mini",
+  "meta": {
+    "name": "Mini Build",
+    "author": "Mini Author",
+    "updated_at": null,
+    "pob_code_available": false,
+    "pob_code": null
+  },
+  "route": null,
+  "active_variant": null,
+  "strengths": "",
+  "weaknesses": "",
+  "guide_sections": [],
+  "quest_rewards": [],
+  "quest_rewards_by_act": {},
+  "stages": [
+    {
+      "number": 1,
+      "code": "01",
+      "title": "Only Stage",
+      "label": "Only Stage",
+      "raw_title": "Only Stage",
+      "slug": "01-only-stage",
+      "level": null,
+      "level_range": null,
+      "level_range_source": "unknown",
+      "level_range_origin": null,
+      "level_note": null,
+      "min_level": null,
+      "max_level": null,
+      "variant_type": null,
+      "parallel_group": null,
+      "ascendancy": "",
+      "ascendancy_name": "?",
+      "description": "",
+      "widget_notes": {},
+      "rotations": [
+        {
+          "label": "Clear Rotation",
+          "sequence": [
+            {
+              "name": "Shroud",
+              "hint": "Enter Stealth"
+            },
+            {
+              "name": "Sandblast",
+              "hint": "Clear rotation"
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "total": 0,
+        "main": 0,
+        "weapon_set_1": 0,
+        "weapon_set_2": 0,
+        "weapon_set_3": 0,
+        "ascendancy_nodes": 0,
+        "ascendancy_notables": [],
+        "notables": 0,
+        "keystones": []
+      },
+      "files": {
+        "build": "01-only-stage.build"
+      },
+      "passives": {
+        "main": [],
+        "weapon_set_1": [],
+        "weapon_set_2": [],
+        "weapon_set_3": []
+      },
+      "priorities": {
+        "main": [],
+        "ascendancy": []
+      },
+      "allocation_steps": [],
+      "skills": [],
+      "inventory_slots": [],
+      "anomalies": [],
+      "notes_embedded": false,
+      "gear_reference": null
+    }
+  ]
+}

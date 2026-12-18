@@ -1,0 +1,2019 @@
+{
+  "source": "maxroll",
+  "url": "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+  "meta": {
+    "name": "Synthetic Dagger Build",
+    "author": "Fixture Author",
+    "updated_at": "2026-12-17T10:00:00Z",
+    "updated_at_source": "page_observed_cli",
+    "planner_timestamp": "2026-12-17 14:47:28 UTC",
+    "pob_code_available": true,
+    "pob_code": "SOME_REAL_CODE",
+    "description": "Page description text."
+  },
+  "route": null,
+  "active_variant": {
+    "id": "6",
+    "title": "BiS",
+    "source": "url_query",
+    "matched": true,
+    "preview_variant_id": "uuid-crit",
+    "preview_variant_title": "Endgame Crit"
+  },
+  "strengths": "- Fast clear\n- Cheap start",
+  "weaknesses": "- Squishy early",
+  "guide_sections": [
+    {
+      "title": "Build Overview",
+      "text": "Overview text. Come chill on my stream! Real content."
+    },
+    {
+      "title": "How it Plays",
+      "text": "Play style paragraph."
+    },
+    {
+      "title": "How it Scales",
+      "text": "Scaling paragraph from the guide."
+    },
+    {
+      "title": "Ascendancy",
+      "text": "Ascendancy paragraph from the guide."
+    },
+    {
+      "title": "Ascendancy Overview",
+      "text": "Ascendancy overview paragraph."
+    },
+    {
+      "title": "FAQ",
+      "text": "Q: Is it cheap?\nA: Yes."
+    },
+    {
+      "title": "Quest Rewards",
+      "text": "Quest rewards intro paragraph."
+    },
+    {
+      "title": "End of Act 4: Dropping Traps and Getting Eclipse",
+      "text": "Extra act 4 section."
+    },
+    {
+      "title": "Guide changelog (recent updates)",
+      "text": "Changelog text."
+    },
+    {
+      "title": "Unrelated Empty",
+      "text": ""
+    }
+  ],
+  "quest_rewards": [
+    {
+      "act": "Act 1",
+      "area": "Clearfell",
+      "quest": "Wounded Beast",
+      "reward": "+1 Passive Skill Point"
+    },
+    {
+      "act": "Act 2",
+      "area": "Vastiri",
+      "quest": "Trail",
+      "reward": "+1 Passive Skill Point"
+    },
+    {
+      "act": "Act 4",
+      "area": "King's March",
+      "quest": "Heart",
+      "reward": "+2 Weapon Set Points; Skill Gem (Lv 13)"
+    }
+  ],
+  "quest_rewards_by_act": {
+    "Act 1": 1,
+    "Act 2": 1,
+    "Act 4": 1
+  },
+  "stages": [
+    {
+      "number": 1,
+      "code": "01",
+      "title": "Act 1",
+      "label": "Act 1",
+      "raw_title": "Act 1",
+      "slug": "01-act-1",
+      "level": 15,
+      "level_range": "1-15",
+      "level_range_source": "explicit",
+      "level_range_origin": "title",
+      "level_note": "Title note for Act 1.",
+      "min_level": null,
+      "max_level": null,
+      "variant_type": "leveling",
+      "parallel_group": null,
+      "ascendancy": "Druid1",
+      "ascendancy_name": "Oracle (Druid)",
+      "description": "{Variant description for Act 1 with <b>markup</b> and &amp; entity. Come chill on my stream}",
+      "widget_notes": {
+        "descriptionPoeSkillGems": "Rotation note: 1. Shroud -> 2. Sandblast. {keep braces plain}",
+        "descriptionPoeEquipment": "Equipment notes for Act 1."
+      },
+      "rotations": [
+        {
+          "label": "Clear Rotation",
+          "sequence": [
+            {
+              "name": "Shroud",
+              "hint": "Enter Stealth"
+            },
+            {
+              "name": "Sandblast",
+              "hint": "Clear rotation"
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "total": 17,
+        "main": 14,
+        "weapon_set_1": 2,
+        "weapon_set_2": 1,
+        "weapon_set_3": 0,
+        "ascendancy_nodes": 4,
+        "ascendancy_notables": [
+          "Entwined Realities",
+          "The Unseen Path"
+        ],
+        "notables": 2,
+        "keystones": [
+          "Zealot's Oath"
+        ],
+        "regular_points": 13
+      },
+      "files": {
+        "build": "01-act-1.build"
+      },
+      "passives": {
+        "main": [
+          {
+            "id": "ailments38",
+            "num": 55,
+            "name": "Fast Acting Toxins",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "[DamagingAilments|Damaging Ailments] deal damage 12% faster"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "mana_regeneration49",
+            "num": 94,
+            "name": "Efficient Killing",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased Mana Regeneration Rate",
+              "Recover 2% of maximum Mana on Kill"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "strength18",
+            "num": 1207,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any [Attributes|Attribute]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "dexterity46",
+            "num": 722,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any [Attributes|Attribute]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "intelligence49",
+            "num": 1433,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any [Attributes|Attribute]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "attributes70",
+            "num": 1200,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any [Attributes|Attribute]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "passive_keystone_zealots_oath",
+            "num": 52,
+            "name": "Zealot's Oath",
+            "notable": false,
+            "keystone": true,
+            "ascendancy": null,
+            "stats": [
+              "Excess Life Recovery from Regeneration is applied to [EnergyShield|Energy Shield]\n[EnergyShield|Energy Shield] does not Recharge"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "lightning14",
+            "num": 4,
+            "name": "Shock Chance",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased chance to [Shock]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "blind2",
+            "num": 60,
+            "name": "Blind Effect",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "20% increased [Blind] Effect"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "chill_and_freeze19_",
+            "num": 65,
+            "name": "Freeze Buildup",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased [Freeze|Freeze] Buildup"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid1Start",
+            "num": 42761,
+            "name": "Oracle",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": "Druid1",
+            "stats": [],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid1Notable1",
+            "num": 32905,
+            "name": "Entwined Realities",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Druid1",
+            "stats": [
+              "Non-Keystone Passive Skills in Medium Radius of allocated Keystone Passive Skills can be allocated without being connected to your tree"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid1Notable2",
+            "num": 5571,
+            "name": "The Unseen Path",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Druid1",
+            "stats": [
+              "Walk the [OraclePaths|Paths Not Taken]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid1Small1",
+            "num": 11335,
+            "name": "Passive Point",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": "Druid1",
+            "stats": [
+              "Grants 1 Passive Skill Point"
+            ],
+            "weapon_set": null
+          }
+        ],
+        "weapon_set_1": [
+          {
+            "id": "minion_offence41",
+            "num": 95,
+            "name": "Minion Damage",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "[Minion|Minions] deal 10% increased Damage"
+            ],
+            "weapon_set": 1
+          },
+          {
+            "id": "attack_speed2_",
+            "num": 97,
+            "name": "Attack Speed",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "3% increased [Attack] Speed"
+            ],
+            "weapon_set": 1
+          }
+        ],
+        "weapon_set_2": [
+          {
+            "id": "accuracy6",
+            "num": 151,
+            "name": "Frenzy Charge Duration",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "20% increased [Charges|Frenzy Charge] Duration"
+            ],
+            "weapon_set": 2
+          }
+        ],
+        "weapon_set_3": []
+      },
+      "priorities": {
+        "main": [
+          {
+            "slug": "node-55",
+            "num": "55",
+            "name": "Fast Acting Toxins",
+            "guide_name": "Fast Acting Toxins",
+            "type": "notable"
+          },
+          {
+            "slug": "node-94",
+            "num": "94",
+            "name": "Efficient Killing",
+            "guide_name": "Efficient Killing",
+            "type": "keyStone"
+          }
+        ],
+        "ascendancy": [
+          {
+            "slug": "node-32905",
+            "num": "32905",
+            "name": "Entwined Realities",
+            "guide_name": "Entwined Realities",
+            "type": "notable"
+          }
+        ]
+      },
+      "allocation_steps": [
+        {
+          "order": 0,
+          "step": 1,
+          "weapon_set": null,
+          "id": "ailments38",
+          "name": "Fast Acting Toxins",
+          "next": "Fast Acting Toxins"
+        },
+        {
+          "order": 1,
+          "step": 2,
+          "weapon_set": null,
+          "id": "mana_regeneration49",
+          "name": "Efficient Killing",
+          "next": "Efficient Killing"
+        },
+        {
+          "order": 2,
+          "step": 3,
+          "weapon_set": null,
+          "id": "strength18",
+          "name": "Attribute",
+          "next": "Attribute"
+        },
+        {
+          "order": 3,
+          "step": 4,
+          "weapon_set": null,
+          "id": "dexterity46",
+          "name": "Attribute",
+          "next": "Attribute"
+        },
+        {
+          "order": 4,
+          "step": 5,
+          "weapon_set": null,
+          "id": "intelligence49",
+          "name": "Attribute",
+          "next": "Attribute"
+        },
+        {
+          "order": 5,
+          "step": 6,
+          "weapon_set": null,
+          "id": "attributes70",
+          "name": "Attribute",
+          "next": "Attribute"
+        },
+        {
+          "order": 6,
+          "step": 7,
+          "weapon_set": null,
+          "id": "passive_keystone_zealots_oath",
+          "name": "Zealot's Oath",
+          "next": "Zealot's Oath"
+        },
+        {
+          "order": 7,
+          "step": 8,
+          "weapon_set": null,
+          "id": "lightning14",
+          "name": "Shock Chance",
+          "next": "Shock Chance"
+        },
+        {
+          "order": 8,
+          "step": 9,
+          "weapon_set": null,
+          "id": "blind2",
+          "name": "Blind Effect",
+          "next": "Blind Effect"
+        },
+        {
+          "order": 9,
+          "step": 10,
+          "weapon_set": null,
+          "id": "chill_and_freeze19_",
+          "name": "Freeze Buildup",
+          "next": "Freeze Buildup"
+        },
+        {
+          "order": 10,
+          "step": 11,
+          "weapon_set": null,
+          "id": "AscendancyDruid1Start",
+          "name": "Oracle",
+          "next": "Oracle"
+        },
+        {
+          "order": 11,
+          "step": 12,
+          "weapon_set": null,
+          "id": "AscendancyDruid1Notable1",
+          "name": "Entwined Realities",
+          "next": "Entwined Realities"
+        },
+        {
+          "order": 12,
+          "step": 13,
+          "weapon_set": 1,
+          "id": "minion_offence41",
+          "name": "WS1 step",
+          "next": null
+        },
+        {
+          "order": 13,
+          "step": 14,
+          "weapon_set": 2,
+          "id": "accuracy6",
+          "name": "WS2 step",
+          "next": null
+        }
+      ],
+      "skills": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemSandblast",
+          "name": "Sandblast",
+          "level_interval": [
+            16,
+            100
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemAbidingHex",
+              "name": "Abiding Hex"
+            },
+            {
+              "id": "Metadata/Items/Gems/SkillGemAddedFireDamageSupport",
+              "name": "Fire Attunement"
+            }
+          ],
+          "additional_text": "Main skill note."
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemShroud",
+          "name": "Shroud",
+          "level_interval": [
+            0,
+            100
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemMartialTempo",
+              "name": "Rapid Attacks"
+            }
+          ],
+          "additional_text": "Utility note."
+        }
+      ],
+      "inventory_slots": [
+        {
+          "inventory_id": "Weapon1",
+          "unique_name": "Winter's Bite",
+          "level_interval": [
+            0,
+            9
+          ],
+          "additional_text": "UNIQUE - Winter's Bite\nAdds 10 to 20 Physical Damage\n{crafted} +20% Critical Damage Bonus\nStat Priority\n1. Critical Damage Bonus"
+        },
+        {
+          "inventory_id": "Offhand1",
+          "level_interval": [
+            0,
+            9
+          ],
+          "additional_text": "RARE - Rare Shield \"Bastion\"\n+20 to maximum Life\n- 5% to all Resistances"
+        },
+        {
+          "inventory_id": "Flask1",
+          "slot_x": 0,
+          "level_interval": [
+            0,
+            9
+          ],
+          "additional_text": "NORMAL - Life Flask\nRecovers 100 Life"
+        },
+        {
+          "inventory_id": "Weapon1",
+          "level_interval": [
+            10,
+            49
+          ],
+          "additional_text": "MAGIC - Simple Dagger\n+5 to Strength"
+        },
+        {
+          "inventory_id": "Trinket1",
+          "slot_x": 2,
+          "unique_name": "Charm of Fire",
+          "level_interval": [
+            10,
+            49
+          ],
+          "additional_text": "UNIQUE - Charm of Fire\n+10% Fire Resistance"
+        },
+        {
+          "inventory_id": "Trinket1",
+          "slot_x": 3,
+          "level_interval": [
+            50,
+            64
+          ],
+          "additional_text": "RARE - Rare Charm\n+5% Movement Speed"
+        },
+        {
+          "inventory_id": "Trinket1",
+          "slot_x": 4,
+          "level_interval": [
+            65,
+            100
+          ],
+          "additional_text": "NORMAL - Stone Charm\nStun threshold +20"
+        },
+        {
+          "inventory_id": "Charm1",
+          "slot_x": 0,
+          "level_interval": [
+            0,
+            100
+          ],
+          "additional_text": "NORMAL - Legacy Charm\nlegacy id"
+        },
+        {
+          "inventory_id": "Flask1",
+          "slot_x": 2,
+          "level_interval": [
+            0,
+            100
+          ],
+          "additional_text": "NORMAL - Charm as Flask1\nslot 2"
+        }
+      ],
+      "anomalies": [
+        {
+          "type": "missing_ascendancy",
+          "message": "Missing asc message."
+        },
+        {
+          "type": "ascendancy_frontloaded",
+          "message": "Front-loaded message."
+        },
+        {
+          "type": "stale_widget_note_nodes",
+          "message": "Stale note message."
+        },
+        {
+          "type": "gear_hints_missing",
+          "message": "Gear missing message."
+        },
+        {
+          "type": "gear_tooltip_missing",
+          "message": "Tooltip missing message."
+        },
+        {
+          "type": "priority_list_mismatch",
+          "message": "Priority mismatch message."
+        },
+        {
+          "type": "priority_list_stale_names",
+          "message": "Priority stale message."
+        },
+        {
+          "type": "tree_mismatch",
+          "message": "Tree mismatch message."
+        },
+        {
+          "type": "support_gem_not_in_bundled_db",
+          "message": "Support gem message."
+        },
+        {
+          "type": "unknown_custom_flag",
+          "message": "Custom anomaly message."
+        }
+      ],
+      "notes_embedded": false,
+      "jewels": [
+        {
+          "slug": "jewel-unique-1",
+          "name": "Against the Darkness",
+          "unique": true,
+          "node": "node-55"
+        },
+        {
+          "slug": "rare jewel",
+          "name": "Rare Jewel",
+          "unique": false,
+          "node": "node-94"
+        },
+        {
+          "slug": "no-name",
+          "name": null,
+          "unique": false,
+          "node": null
+        }
+      ],
+      "coins": [
+        {
+          "id": "coin-a"
+        },
+        {
+          "id": "coin-b"
+        }
+      ],
+      "gear_reference": null
+    },
+    {
+      "number": 2,
+      "code": "02",
+      "title": "Maps",
+      "label": "Maps",
+      "raw_title": "Maps",
+      "slug": "02-maps",
+      "level": 70,
+      "level_range": "52-70",
+      "level_range_source": "derived",
+      "level_range_origin": "config",
+      "level_note": "Derived from guide's Lv 70 pivot.",
+      "min_level": null,
+      "max_level": null,
+      "variant_type": "endgame",
+      "parallel_group": null,
+      "ascendancy": "Druid2",
+      "ascendancy_name": "Shaman (Druid)",
+      "description": "{Variant description for Maps with <b>markup</b> and &amp; entity. Come chill on my stream}",
+      "widget_notes": {
+        "descriptionPoeSkillGems": "Rotation note: 1. Shroud -> 2. Sandblast. {keep braces plain}",
+        "descriptionPoeEquipment": "New equipment notes for Maps."
+      },
+      "rotations": [
+        {
+          "label": "Clear Rotation",
+          "sequence": [
+            {
+              "name": "Shroud",
+              "hint": "Enter Stealth"
+            },
+            {
+              "name": "Sandblast",
+              "hint": "Clear rotation"
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "total": 21,
+        "main": 15,
+        "weapon_set_1": 3,
+        "weapon_set_2": 2,
+        "weapon_set_3": 1,
+        "ascendancy_nodes": 5,
+        "ascendancy_notables": [
+          "Turning of the Seasons",
+          "Bringer of the Apocalypse",
+          "Druidic Champion",
+          "Reactive Growth"
+        ],
+        "notables": 4,
+        "keystones": [
+          "Zealot's Oath",
+          "Ritual Cadence"
+        ],
+        "regular_points": 16
+      },
+      "files": {
+        "build": "02-maps.build"
+      },
+      "passives": {
+        "main": [
+          {
+            "id": "ailments38",
+            "num": 55,
+            "name": "Fast Acting Toxins",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "[DamagingAilments|Damaging Ailments] deal damage 12% faster"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "mana_regeneration49",
+            "num": 94,
+            "name": "Efficient Killing",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased Mana Regeneration Rate",
+              "Recover 2% of maximum Mana on Kill"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "energy_shield34_",
+            "num": 116,
+            "name": "Insightfulness",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "18% increased maximum [EnergyShield|Energy Shield]",
+              "12% increased Mana Regeneration Rate",
+              "6% increased [Intelligence]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "cold_penetration22",
+            "num": 336,
+            "name": "Storm Swell",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "Damage [Penetration|Penetrates] 15% [Resistances|Cold Resistance]",
+              "Damage [Penetration|Penetrates] 8% [Resistances|Lightning Resistance]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "passive_keystone_zealots_oath",
+            "num": 52,
+            "name": "Zealot's Oath",
+            "notable": false,
+            "keystone": true,
+            "ascendancy": null,
+            "stats": [
+              "Excess Life Recovery from Regeneration is applied to [EnergyShield|Energy Shield]\n[EnergyShield|Energy Shield] does not Recharge"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "passive_keystone_auto_invocation",
+            "num": 11230,
+            "name": "Ritual Cadence",
+            "notable": false,
+            "keystone": true,
+            "ascendancy": null,
+            "stats": [
+              "[Invoke|Invocation] Skills instead [Trigger] [Spell|Spells] every 2 seconds\n[Invoke|Invocation] Skills cannot gain [Energy] while [Trigger|Triggering] [Spell|Spells]\n[Invoke|Invoked] Spells consume 50% less [Energy]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "strength18",
+            "num": 1207,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any [Attributes|Attribute]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "dexterity46",
+            "num": 722,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any [Attributes|Attribute]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "lightning14",
+            "num": 4,
+            "name": "Shock Chance",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased chance to [Shock]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "blind2",
+            "num": 60,
+            "name": "Blind Effect",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "20% increased [Blind] Effect"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid2Start",
+            "num": 35535,
+            "name": "Shaman",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": "Druid2",
+            "stats": [],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid2Notable1",
+            "num": 62523,
+            "name": "Turning of the Seasons",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Druid2",
+            "stats": [
+              "[Gain] 10% of Damage as Extra Damage of a random [ElementalDamage|Element]",
+              "Enemies in your [Presence|Presence] have [Exposure]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid2Notable2",
+            "num": 28745,
+            "name": "Bringer of the Apocalypse",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Druid2",
+            "stats": [
+              "Grants Skill: <underline>{Apocalypse}"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid2Notable3",
+            "num": 56933,
+            "name": "Druidic Champion",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Druid2",
+            "stats": [
+              "Every 2 [Rage] also grants 1% more [Spell] damage"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid2Notable4",
+            "num": 58646,
+            "name": "Reactive Growth",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Druid2",
+            "stats": [
+              "[Adaptation|Adapt] to the highest [ElementalDamage|Elemental Damage Type] of each [Hit] you take",
+              "10% less [ElementalDamage|Elemental Damage] taken",
+              "10% less Damage taken of each [ElementalDamage|Elemental Damage Type] per matching [Adaptation]"
+            ],
+            "weapon_set": null
+          }
+        ],
+        "weapon_set_1": [
+          {
+            "id": "chill_and_freeze19_",
+            "num": 65,
+            "name": "Freeze Buildup",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased [Freeze|Freeze] Buildup"
+            ],
+            "weapon_set": 1
+          },
+          {
+            "id": "physical58",
+            "num": 71,
+            "name": "Physical Damage and Reduced Duration",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "4% reduced Skill Effect Duration",
+              "8% increased [Physical] Damage"
+            ],
+            "weapon_set": 1
+          },
+          {
+            "id": "minion_offence41",
+            "num": 95,
+            "name": "Minion Damage",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "[Minion|Minions] deal 10% increased Damage"
+            ],
+            "weapon_set": 1
+          }
+        ],
+        "weapon_set_2": [
+          {
+            "id": "attack_speed2_",
+            "num": 97,
+            "name": "Attack Speed",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "3% increased [Attack] Speed"
+            ],
+            "weapon_set": 2
+          },
+          {
+            "id": "elemental27",
+            "num": 144,
+            "name": "Elemental Damage and Freeze Buildup",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "10% increased [Freeze|Freeze] Buildup",
+              "8% increased [ElementalDamage|Elemental Damage]"
+            ],
+            "weapon_set": 2
+          }
+        ],
+        "weapon_set_3": [
+          {
+            "id": "shadow_stealth23_",
+            "num": 162,
+            "name": "Ambush Damage and Maximum Darkness",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "8% increased Damage with [Ambushing] Skills",
+              "+2 to Maximum [Darkness]"
+            ],
+            "weapon_set": 3
+          }
+        ]
+      },
+      "priorities": {
+        "main": [
+          {
+            "slug": "node",
+            "num": "261",
+            "name": "Toxic Sludge",
+            "guide_name": "Toxic Sludge",
+            "type": "notable"
+          }
+        ],
+        "ascendancy": []
+      },
+      "allocation_steps": [
+        {
+          "order": 0,
+          "step": 1,
+          "weapon_set": null,
+          "id": "ailments38",
+          "name": "Fast Acting Toxins",
+          "next": "Fast Acting Toxins"
+        },
+        {
+          "order": 1,
+          "step": 2,
+          "weapon_set": null,
+          "id": "mana_regeneration49",
+          "name": "Efficient Killing",
+          "next": "Efficient Killing"
+        },
+        {
+          "order": 2,
+          "step": 3,
+          "weapon_set": null,
+          "id": "energy_shield34_",
+          "name": "Insightfulness",
+          "next": "Insightfulness"
+        },
+        {
+          "order": 3,
+          "step": 4,
+          "weapon_set": null,
+          "id": "cold_penetration22",
+          "name": "Storm Swell",
+          "next": "Storm Swell"
+        },
+        {
+          "order": 4,
+          "step": 5,
+          "weapon_set": null,
+          "id": "passive_keystone_zealots_oath",
+          "name": "Zealot's Oath",
+          "next": "Zealot's Oath"
+        },
+        {
+          "order": 5,
+          "step": 6,
+          "weapon_set": null,
+          "id": "passive_keystone_auto_invocation",
+          "name": "Ritual Cadence",
+          "next": "Ritual Cadence"
+        },
+        {
+          "order": 6,
+          "step": 7,
+          "weapon_set": null,
+          "id": "strength18",
+          "name": "Attribute",
+          "next": "Attribute"
+        },
+        {
+          "order": 7,
+          "step": 8,
+          "weapon_set": null,
+          "id": "dexterity46",
+          "name": "Attribute",
+          "next": "Attribute"
+        },
+        {
+          "order": 8,
+          "step": 9,
+          "weapon_set": null,
+          "id": "lightning14",
+          "name": "Shock Chance",
+          "next": "Shock Chance"
+        },
+        {
+          "order": 9,
+          "step": 10,
+          "weapon_set": null,
+          "id": "blind2",
+          "name": "Blind Effect",
+          "next": "Blind Effect"
+        },
+        {
+          "order": 10,
+          "step": 11,
+          "weapon_set": null,
+          "id": "AscendancyDruid2Start",
+          "name": "Shaman",
+          "next": "Shaman"
+        },
+        {
+          "order": 11,
+          "step": 12,
+          "weapon_set": null,
+          "id": "AscendancyDruid2Notable1",
+          "name": "Turning of the Seasons",
+          "next": "Turning of the Seasons"
+        },
+        {
+          "order": 12,
+          "step": 13,
+          "weapon_set": 1,
+          "id": "chill_and_freeze19_",
+          "name": "WS1 step",
+          "next": null
+        },
+        {
+          "order": 13,
+          "step": 14,
+          "weapon_set": 2,
+          "id": "attack_speed2_",
+          "name": "WS2 step",
+          "next": null
+        },
+        {
+          "order": 14,
+          "step": 15,
+          "weapon_set": 3,
+          "id": "shadow_stealth23_",
+          "name": "WS3 step",
+          "next": null
+        }
+      ],
+      "skills": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemSandblast",
+          "name": "Sandblast",
+          "level_interval": [
+            16,
+            100
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemAbidingHex",
+              "name": "Abiding Hex"
+            },
+            {
+              "id": "Metadata/Items/Gems/SkillGemAddedFireDamageSupport",
+              "name": "Fire Attunement"
+            }
+          ],
+          "additional_text": "Main skill note."
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemShroud",
+          "name": "Shroud",
+          "level_interval": [
+            0,
+            100
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemMartialTempo",
+              "name": "Rapid Attacks"
+            }
+          ],
+          "additional_text": "Utility note."
+        }
+      ],
+      "inventory_slots": [
+        {
+          "inventory_id": "Weapon1",
+          "unique_name": "Winter's Bite",
+          "level_interval": [
+            0,
+            9
+          ],
+          "additional_text": "UNIQUE - Winter's Bite\nAdds 10 to 20 Physical Damage\n{crafted} +20% Critical Damage Bonus\nStat Priority\n1. Critical Damage Bonus"
+        },
+        {
+          "inventory_id": "Offhand1",
+          "level_interval": [
+            0,
+            9
+          ],
+          "additional_text": "RARE - Rare Shield \"Bastion\"\n+20 to maximum Life\n- 5% to all Resistances"
+        },
+        {
+          "inventory_id": "Flask1",
+          "slot_x": 0,
+          "level_interval": [
+            0,
+            9
+          ],
+          "additional_text": "NORMAL - Life Flask\nRecovers 100 Life"
+        },
+        {
+          "inventory_id": "Weapon1",
+          "level_interval": [
+            10,
+            49
+          ],
+          "additional_text": "MAGIC - Simple Dagger\n+5 to Strength"
+        },
+        {
+          "inventory_id": "Trinket1",
+          "slot_x": 2,
+          "unique_name": "Charm of Fire",
+          "level_interval": [
+            10,
+            49
+          ],
+          "additional_text": "UNIQUE - Charm of Fire\n+10% Fire Resistance"
+        },
+        {
+          "inventory_id": "Trinket1",
+          "slot_x": 3,
+          "level_interval": [
+            50,
+            64
+          ],
+          "additional_text": "RARE - Rare Charm\n+5% Movement Speed"
+        },
+        {
+          "inventory_id": "Trinket1",
+          "slot_x": 4,
+          "level_interval": [
+            65,
+            100
+          ],
+          "additional_text": "NORMAL - Stone Charm\nStun threshold +20"
+        },
+        {
+          "inventory_id": "Charm1",
+          "slot_x": 0,
+          "level_interval": [
+            0,
+            100
+          ],
+          "additional_text": "NORMAL - Legacy Charm\nlegacy id"
+        },
+        {
+          "inventory_id": "Flask1",
+          "slot_x": 2,
+          "level_interval": [
+            0,
+            100
+          ],
+          "additional_text": "NORMAL - Charm as Flask1\nslot 2"
+        }
+      ],
+      "anomalies": [],
+      "notes_embedded": false
+    },
+    {
+      "number": 3,
+      "code": "03",
+      "title": "Endgame",
+      "label": "Endgame",
+      "raw_title": "Endgame",
+      "slug": "03-endgame",
+      "level": 65,
+      "level_range": "65+",
+      "level_range_source": "explicit",
+      "level_range_origin": "planner profile metadata",
+      "level_note": "Metadata note.",
+      "min_level": null,
+      "max_level": null,
+      "variant_type": "endgame",
+      "parallel_group": null,
+      "ascendancy": "Druid2",
+      "ascendancy_name": "Shaman (Druid)",
+      "description": "{Variant description for Endgame with <b>markup</b> and &amp; entity. Come chill on my stream}",
+      "widget_notes": {
+        "descriptionPoeSkillGems": "Changed rotation note.",
+        "skills": "Raw skills widget text."
+      },
+      "rotations": [
+        {
+          "label": "Boss Rotation",
+          "sequence": [
+            {
+              "name": "Shroud",
+              "hint": "Boss Rotation"
+            },
+            {
+              "name": "Sandblast",
+              "hint": "Burst"
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "total": 21,
+        "main": 15,
+        "weapon_set_1": 3,
+        "weapon_set_2": 2,
+        "weapon_set_3": 1,
+        "ascendancy_nodes": 5,
+        "ascendancy_notables": [
+          "Turning of the Seasons",
+          "Bringer of the Apocalypse",
+          "Druidic Champion",
+          "Reactive Growth"
+        ],
+        "notables": 4,
+        "keystones": [
+          "Zealot's Oath",
+          "Ritual Cadence"
+        ],
+        "regular_points": 16
+      },
+      "files": {
+        "build": "03-endgame.build"
+      },
+      "passives": {
+        "main": [
+          {
+            "id": "ailments38",
+            "num": 55,
+            "name": "Fast Acting Toxins",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "[DamagingAilments|Damaging Ailments] deal damage 12% faster"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "mana_regeneration49",
+            "num": 94,
+            "name": "Efficient Killing",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased Mana Regeneration Rate",
+              "Recover 2% of maximum Mana on Kill"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "energy_shield34_",
+            "num": 116,
+            "name": "Insightfulness",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "18% increased maximum [EnergyShield|Energy Shield]",
+              "12% increased Mana Regeneration Rate",
+              "6% increased [Intelligence]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "cold_penetration22",
+            "num": 336,
+            "name": "Storm Swell",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "Damage [Penetration|Penetrates] 15% [Resistances|Cold Resistance]",
+              "Damage [Penetration|Penetrates] 8% [Resistances|Lightning Resistance]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "passive_keystone_zealots_oath",
+            "num": 52,
+            "name": "Zealot's Oath",
+            "notable": false,
+            "keystone": true,
+            "ascendancy": null,
+            "stats": [
+              "Excess Life Recovery from Regeneration is applied to [EnergyShield|Energy Shield]\n[EnergyShield|Energy Shield] does not Recharge"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "passive_keystone_auto_invocation",
+            "num": 11230,
+            "name": "Ritual Cadence",
+            "notable": false,
+            "keystone": true,
+            "ascendancy": null,
+            "stats": [
+              "[Invoke|Invocation] Skills instead [Trigger] [Spell|Spells] every 2 seconds\n[Invoke|Invocation] Skills cannot gain [Energy] while [Trigger|Triggering] [Spell|Spells]\n[Invoke|Invoked] Spells consume 50% less [Energy]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "strength18",
+            "num": 1207,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any [Attributes|Attribute]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "dexterity46",
+            "num": 722,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any [Attributes|Attribute]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "lightning14",
+            "num": 4,
+            "name": "Shock Chance",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased chance to [Shock]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "blind2",
+            "num": 60,
+            "name": "Blind Effect",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "20% increased [Blind] Effect"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid2Start",
+            "num": 35535,
+            "name": "Shaman",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": "Druid2",
+            "stats": [],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid2Notable1",
+            "num": 62523,
+            "name": "Turning of the Seasons",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Druid2",
+            "stats": [
+              "[Gain] 10% of Damage as Extra Damage of a random [ElementalDamage|Element]",
+              "Enemies in your [Presence|Presence] have [Exposure]"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid2Notable2",
+            "num": 28745,
+            "name": "Bringer of the Apocalypse",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Druid2",
+            "stats": [
+              "Grants Skill: <underline>{Apocalypse}"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid2Notable3",
+            "num": 56933,
+            "name": "Druidic Champion",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Druid2",
+            "stats": [
+              "Every 2 [Rage] also grants 1% more [Spell] damage"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyDruid2Notable4",
+            "num": 58646,
+            "name": "Reactive Growth",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Druid2",
+            "stats": [
+              "[Adaptation|Adapt] to the highest [ElementalDamage|Elemental Damage Type] of each [Hit] you take",
+              "10% less [ElementalDamage|Elemental Damage] taken",
+              "10% less Damage taken of each [ElementalDamage|Elemental Damage Type] per matching [Adaptation]"
+            ],
+            "weapon_set": null
+          }
+        ],
+        "weapon_set_1": [
+          {
+            "id": "chill_and_freeze19_",
+            "num": 65,
+            "name": "Freeze Buildup",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased [Freeze|Freeze] Buildup"
+            ],
+            "weapon_set": 1
+          },
+          {
+            "id": "physical58",
+            "num": 71,
+            "name": "Physical Damage and Reduced Duration",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "4% reduced Skill Effect Duration",
+              "8% increased [Physical] Damage"
+            ],
+            "weapon_set": 1
+          },
+          {
+            "id": "minion_offence41",
+            "num": 95,
+            "name": "Minion Damage",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "[Minion|Minions] deal 10% increased Damage"
+            ],
+            "weapon_set": 1
+          }
+        ],
+        "weapon_set_2": [
+          {
+            "id": "attack_speed2_",
+            "num": 97,
+            "name": "Attack Speed",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "3% increased [Attack] Speed"
+            ],
+            "weapon_set": 2
+          },
+          {
+            "id": "elemental27",
+            "num": 144,
+            "name": "Elemental Damage and Freeze Buildup",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "10% increased [Freeze|Freeze] Buildup",
+              "8% increased [ElementalDamage|Elemental Damage]"
+            ],
+            "weapon_set": 2
+          }
+        ],
+        "weapon_set_3": [
+          {
+            "id": "shadow_stealth23_",
+            "num": 162,
+            "name": "Ambush Damage and Maximum Darkness",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "8% increased Damage with [Ambushing] Skills",
+              "+2 to Maximum [Darkness]"
+            ],
+            "weapon_set": 3
+          }
+        ]
+      },
+      "priorities": {
+        "main": [],
+        "ascendancy": []
+      },
+      "allocation_steps": [
+        {
+          "order": 0,
+          "step": 1,
+          "weapon_set": null,
+          "id": "ailments38",
+          "name": "Fast Acting Toxins",
+          "next": "Fast Acting Toxins"
+        },
+        {
+          "order": 1,
+          "step": 2,
+          "weapon_set": null,
+          "id": "mana_regeneration49",
+          "name": "Efficient Killing",
+          "next": "Efficient Killing"
+        },
+        {
+          "order": 2,
+          "step": 3,
+          "weapon_set": null,
+          "id": "energy_shield34_",
+          "name": "Insightfulness",
+          "next": "Insightfulness"
+        },
+        {
+          "order": 3,
+          "step": 4,
+          "weapon_set": null,
+          "id": "cold_penetration22",
+          "name": "Storm Swell",
+          "next": "Storm Swell"
+        },
+        {
+          "order": 4,
+          "step": 5,
+          "weapon_set": null,
+          "id": "passive_keystone_zealots_oath",
+          "name": "Zealot's Oath",
+          "next": "Zealot's Oath"
+        },
+        {
+          "order": 5,
+          "step": 6,
+          "weapon_set": null,
+          "id": "passive_keystone_auto_invocation",
+          "name": "Ritual Cadence",
+          "next": "Ritual Cadence"
+        },
+        {
+          "order": 6,
+          "step": 7,
+          "weapon_set": null,
+          "id": "strength18",
+          "name": "Attribute",
+          "next": "Attribute"
+        },
+        {
+          "order": 7,
+          "step": 8,
+          "weapon_set": null,
+          "id": "dexterity46",
+          "name": "Attribute",
+          "next": "Attribute"
+        },
+        {
+          "order": 8,
+          "step": 9,
+          "weapon_set": null,
+          "id": "lightning14",
+          "name": "Shock Chance",
+          "next": "Shock Chance"
+        },
+        {
+          "order": 9,
+          "step": 10,
+          "weapon_set": null,
+          "id": "blind2",
+          "name": "Blind Effect",
+          "next": "Blind Effect"
+        },
+        {
+          "order": 10,
+          "step": 11,
+          "weapon_set": null,
+          "id": "AscendancyDruid2Start",
+          "name": "Shaman",
+          "next": "Shaman"
+        },
+        {
+          "order": 11,
+          "step": 12,
+          "weapon_set": null,
+          "id": "AscendancyDruid2Notable1",
+          "name": "Turning of the Seasons",
+          "next": "Turning of the Seasons"
+        },
+        {
+          "order": 12,
+          "step": 13,
+          "weapon_set": 1,
+          "id": "chill_and_freeze19_",
+          "name": "WS1 step",
+          "next": null
+        },
+        {
+          "order": 13,
+          "step": 14,
+          "weapon_set": 2,
+          "id": "attack_speed2_",
+          "name": "WS2 step",
+          "next": null
+        },
+        {
+          "order": 14,
+          "step": 15,
+          "weapon_set": 3,
+          "id": "shadow_stealth23_",
+          "name": "WS3 step",
+          "next": null
+        }
+      ],
+      "skills": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemSandblast",
+          "name": "Sandblast",
+          "level_interval": [
+            65,
+            100
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gems/SkillGemAddedFireDamageSupport",
+              "name": "Fire Attunement"
+            },
+            {
+              "id": "Metadata/Items/Gem/SupportGemMartialTempo",
+              "name": "Rapid Attacks"
+            }
+          ],
+          "additional_text": "Endgame main note."
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemSpark",
+          "name": "Spark",
+          "level_interval": [
+            65,
+            100
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemAbidingHex",
+              "name": "Abiding Hex"
+            }
+          ],
+          "additional_text": null
+        }
+      ],
+      "inventory_slots": [
+        {
+          "inventory_id": "Weapon1",
+          "unique_name": "Winter's Bite",
+          "level_interval": [
+            65,
+            100
+          ],
+          "additional_text": "UNIQUE - Winter's Bite\nNew mod line"
+        },
+        {
+          "inventory_id": "Offhand1",
+          "level_interval": [
+            65,
+            100
+          ],
+          "additional_text": "RARE - Rare Shield \"Bastion\"\n+20 to maximum Life"
+        },
+        {
+          "inventory_id": "Flask1",
+          "slot_x": 0,
+          "level_interval": [
+            65,
+            100
+          ],
+          "additional_text": "NORMAL - Life Flask\nRecovers 150 Life"
+        },
+        {
+          "inventory_id": "Helm1",
+          "level_interval": [
+            65,
+            100
+          ],
+          "additional_text": "RARE - Brigand Mask\n+30 to Dexterity"
+        }
+      ],
+      "anomalies": [],
+      "notes_embedded": false
+    },
+    {
+      "number": 4,
+      "code": "04",
+      "title": "Optional Push",
+      "label": "Optional Push",
+      "raw_title": "Optional Push",
+      "slug": "04-optional-push",
+      "level": null,
+      "level_range": null,
+      "level_range_source": "unknown",
+      "level_range_origin": null,
+      "level_note": "No band stated in export.",
+      "min_level": null,
+      "max_level": null,
+      "variant_type": null,
+      "parallel_group": null,
+      "ascendancy": "Druid2",
+      "ascendancy_name": "Shaman (Druid)",
+      "description": "",
+      "widget_notes": {},
+      "rotations": [
+        {
+          "label": "Clear Rotation",
+          "sequence": [
+            {
+              "name": "Shroud",
+              "hint": "Enter Stealth"
+            },
+            {
+              "name": "Sandblast",
+              "hint": "Clear rotation"
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "total": 138,
+        "main": 122,
+        "weapon_set_1": 8,
+        "weapon_set_2": 8,
+        "weapon_set_3": 0,
+        "ascendancy_nodes": 8,
+        "ascendancy_notables": [
+          "Shaman Notable"
+        ],
+        "notables": 20,
+        "keystones": [
+          "Ritual Cadence"
+        ],
+        "regular_points": 130
+      },
+      "files": {
+        "build": "04-optional-push.build"
+      },
+      "passives": {
+        "main": [],
+        "weapon_set_1": [],
+        "weapon_set_2": [],
+        "weapon_set_3": []
+      },
+      "priorities": {
+        "main": [],
+        "ascendancy": []
+      },
+      "allocation_steps": [],
+      "skills": [],
+      "inventory_slots": [],
+      "anomalies": [],
+      "notes_embedded": false,
+      "gear_reference": {
+        "profile": "Endgame",
+        "source": "planner_tooltips+planner_state",
+        "items": [
+          {
+            "slot": "Weapon",
+            "source": "tooltip",
+            "name": "Winter's Bite",
+            "base": "Glass Shank",
+            "item_class": "Dagger",
+            "item_level": 80,
+            "quality": 20,
+            "requirements": "Requires Level 70, 100 Dex",
+            "req_level": 70,
+            "mods": [
+              "Mod 0",
+              "Mod 1",
+              "Mod 2",
+              "Mod 3",
+              "Mod 4",
+              "Mod 5",
+              "Mod 6",
+              "Mod 7"
+            ],
+            "stat_priority": [
+              "Priority 0",
+              "Priority 1",
+              "Priority 2",
+              "Priority 3",
+              "Priority 4",
+              "Priority 5",
+              "Priority 6",
+              "Priority 7"
+            ],
+            "properties": [
+              "Physical Damage: 10-20"
+            ],
+            "item_id": "1",
+            "rarity": "unique",
+            "unique_id": "Winter's Bite",
+            "planner_base": "DaggerUnique"
+          },
+          {
+            "slot": "Weapon2",
+            "source": "planner_state",
+            "name": "Gothic Sword",
+            "base": "SwordBase",
+            "item_class": null,
+            "item_level": 80,
+            "quality": 20,
+            "requirements": null,
+            "req_level": null,
+            "mods": [],
+            "stat_priority": [],
+            "item_id": "8",
+            "rarity": "unique",
+            "unique_id": "Gothic Sword",
+            "planner_base": "Metadata/Items/Weapons/OneHandSwords/SwordUniqueGothic",
+            "stats": [
+              {
+                "group": "explicit",
+                "stat": "stat_0",
+                "value": 0
+              },
+              {
+                "group": "explicit",
+                "stat": "stat_1",
+                "value": 1
+              },
+              {
+                "group": "explicit",
+                "stat": "stat_2",
+                "value": 2
+              },
+              {
+                "group": "explicit",
+                "stat": "stat_3",
+                "value": 3
+              },
+              {
+                "group": "explicit",
+                "stat": "stat_4",
+                "value": 4
+              },
+              {
+                "group": "explicit",
+                "stat": "stat_5",
+                "value": 5
+              },
+              {
+                "group": "explicit",
+                "stat": "stat_6",
+                "value": 6
+              }
+            ],
+            "sockets": []
+          },
+          {
+            "slot": "Ring2",
+            "source": "tooltip",
+            "name": "Iron Ring",
+            "base": "Iron Ring",
+            "item_class": "Ring",
+            "item_level": 70,
+            "quality": 0,
+            "requirements": "Requires Level 60",
+            "req_level": 60,
+            "mods": [
+              "Adds 1 to 3 Physical Damage"
+            ],
+            "stat_priority": [
+              "Physical Damage"
+            ],
+            "properties": [],
+            "item_id": "16",
+            "rarity": "magic",
+            "unique_id": null,
+            "planner_base": "Ring2"
+          }
+        ],
+        "missing_tooltip_slots": [
+          "Weapon2",
+          "Gloves"
+        ],
+        "equipment_variants": [
+          {
+            "index": 0,
+            "id": "ev3",
+            "name": "Endgame",
+            "item_count": 16,
+            "active": true
+          }
+        ],
+        "note": "Gear reference note."
+      }
+    }
+  ]
+}

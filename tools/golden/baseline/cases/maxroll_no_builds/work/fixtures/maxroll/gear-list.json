@@ -1,0 +1,65 @@
+[
+  {
+    "profile": "Endgame",
+    "url": "https://maxroll.gg/poe2/planner/5b9x6007",
+    "date": "2026-12-17T13:11:51.842Z",
+    "items": [
+      {
+        "slot": "Weapon",
+        "tip": "Winter's Bite\nGlass Shank\nDagger: Item Level 80\nQuality: +20%\nPhysical Damage: 10-20\nRequires Level 70, 100 Dex\n+20% Critical Damage Bonus\n[Press Alt to inspect]\nStat Priority\n1. Critical Damage Bonus\n2. Added Chaos Damage"
+      },
+      {
+        "slot": "Offhand",
+        "tip": "Bastion Guard\nShield Base\nDagger: Item Level 72\nQuality: +10%\nPhysical Damage: 10-20\nRequires Level 40, 100 Dex\n+20 to maximum Life\n[Press Alt to inspect]\nStat Priority\n1. Life\n2. Resistances"
+      },
+      {
+        "slot": "Helmet",
+        "tip": "Brigand Mask\nHelmet Base\nDagger: Item Level 70\nQuality: +0%\nPhysical Damage: 10-20\nRequires Level 60, 100 Dex\n+30 to Dexterity\n[Press Alt to inspect]\nStat Priority\n1. Dexterity"
+      },
+      {
+        "slot": "Body",
+        "tip": "Sleek Jacket\nBody Armour Base\nDagger: Item Level 70\nQuality: +0%\nPhysical Damage: 10-20\nRequires Level 60, 100 Dex\n+400 Evasion Rating\n[Press Alt to inspect]\nStat Priority\n1. Evasion"
+      },
+      {
+        "slot": "Gloves",
+        "tip": "Goldcast Cuffs\nGloves Base\nDagger: Item Level 70\nQuality: +0%\nPhysical Damage: 10-20\nRequires Level 60, 100 Dex\n+20 to Intelligence\n[Press Alt to inspect]\nStat Priority\n1. Intelligence"
+      },
+      {
+        "slot": "Boots",
+        "tip": "Slink Boots\nBoots Base\nDagger: Item Level 70\nQuality: +0%\nPhysical Damage: 10-20\nRequires Level 60, 100 Dex\n+25% Movement Speed\n[Press Alt to inspect]\nStat Priority\n1. Movement Speed"
+      },
+      {
+        "slot": "Belt",
+        "tip": "Heavy Belt\nBelt Base\nDagger: Item Level 70\nQuality: +0%\nPhysical Damage: 10-20\nRequires Level 60, 100 Dex\n+30 to Strength\n[Press Alt to inspect]\nStat Priority\n1. Strength"
+      },
+      {
+        "slot": "Amulet",
+        "tip": "Rare Amulet\nAmulet Base\nDagger: Item Level 70\nQuality: +0%\nPhysical Damage: 10-20\nRequires Level 60, 100 Dex\n+1 to Level of all Skills\n[Press Alt to inspect]\nStat Priority\n1. Skill Levels"
+      },
+      {
+        "slot": "Ring",
+        "tip": "Rare Ring\nRing Base\nDagger: Item Level 70\nQuality: +0%\nPhysical Damage: 10-20\nRequires Level 60, 100 Dex\n+20% Fire Resistance\n[Press Alt to inspect]\nStat Priority\n1. Resistances"
+      },
+      {
+        "slot": "Flask1",
+        "tip": "Life Flask\nFlask Base\nDagger: Item Level 60\nQuality: +0%\nPhysical Damage: 10-20\nRequires Level 1, 100 Dex\nRecovers 100 Life\n[Press Alt to inspect]\nStat Priority\n1. Life"
+      },
+      {
+        "slot": "Flask2",
+        "tip": "Mana Flask\nFlask Base\nDagger: Item Level 60\nQuality: +5%\nPhysical Damage: 10-20\nRequires Level 1, 100 Dex\nRecovers 80 Mana\n[Press Alt to inspect]\nStat Priority\n1. Mana"
+      },
+      {
+        "slot": "Charm1",
+        "tip": "Charm of Fire\nCharm Base\nDagger: Item Level 70\nQuality: +0%\nPhysical Damage: 10-20\nRequires Level 1, 100 Dex\n+10% Fire Resistance\n[Press Alt to inspect]\nStat Priority\n1. Resistances"
+      },
+      {
+        "slot": "Charm2",
+        "tip": "Rare Charm\nCharm Base\nDagger: Item Level 70\nQuality: +0%\nPhysical Damage: 10-20\nRequires Level 1, 100 Dex\n+5% Movement Speed\n[Press Alt to inspect]\nStat Priority\n1. Movement Speed"
+      },
+      {
+        "slot": "Charm3",
+        "tip": "Stone Charm\nCharm Base\nDagger: Item Level 70\nQuality: +0%\nPhysical Damage: 10-20\nRequires Level 1, 100 Dex\nStun threshold +20\n[Press Alt to inspect]\nStat Priority\n1. Stun Threshold"
+      }
+    ]
+  }
+]

@@ -1,0 +1,41 @@
+{
+  "title": "Mini Build",
+  "mode": "guide-only",
+  "routes": [
+    {
+      "name": null,
+      "role": null,
+      "stages": [
+        "01"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "tag": "S1",
+      "source": "mobalytics",
+      "url": "https://mobalytics.gg/poe2/builds/mini",
+      "title": "Mini Build",
+      "author": "Mini Author",
+      "stages": [
+        "01"
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "number": 1,
+      "code": "01",
+      "title": "Only Stage",
+      "variant_type": null,
+      "parallel_group": null,
+      "route": null,
+      "source": "https://mobalytics.gg/poe2/builds/mini",
+      "files": {
+        "build": "01-only-stage.build"
+      }
+    }
+  ],
+  "plan": "step-by-step-plan.md",
+  "solvedexile_link": null
+}

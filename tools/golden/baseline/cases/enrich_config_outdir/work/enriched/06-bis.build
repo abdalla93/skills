@@ -1,0 +1,153 @@
+{
+  "name": "Shadow Daggers Leveling 06 BiS",
+  "author": "M1PY",
+  "link": "https://example.test/guide-link",
+  "description": "Shadow Daggers Leveling Build by M1PY - BiS. 19 passives (19 main incl. 8 ascendancy entries, 0 WS1, 0 WS2); 4 skill groups; 3 gear hints.\nBiS description.\n\nHOW IT SCALES:\nScales with critical damage and attack speed.\n\nFAQ:\nIs it cheap?\nYes, start with rares.\n\nASCENDANCY:\nTake First Blood first, then Reaper's Touch.\n\nQUEST REWARDS - FULL 6-ENTRY CAMPAIGN CHECKLIST (guide's listed picks; some quests offer alternatives in game):\nAct 1 (1): Clearfell - The Wounded Beast: Passive Skill Point\nAct 2 (1): Vastiri Plains - Trail of Corruption: Passive Skill Point\nAct 4 (2): King's March - Heart of the Tribe: +2 Weapon Set Passive Skill Points; Skill Gem (Lv 13); Delirium Drop; Ardura Caravan - Hidden Reward:\nAct 5 (1): Jungle Ruins - The Old Ways: Skill Gem (Lv 14), Rare Item\nAct 6 (1): Temple of Kopec - Final Trial: raw\n\nSource: https://example.test/guide-link (guide by M1PY; snapshot checked 2026-12-17).",
+  "ascendancy": "Shadow1",
+  "passives": [
+    {
+      "id": "ailments38"
+    },
+    {
+      "id": "mana_regeneration49"
+    },
+    {
+      "id": "energy_shield34_"
+    },
+    {
+      "id": "cold_penetration22"
+    },
+    {
+      "id": "strength18"
+    },
+    {
+      "id": "dexterity46"
+    },
+    {
+      "id": "intelligence49"
+    },
+    {
+      "id": "attributes70"
+    },
+    {
+      "id": "poison41"
+    },
+    {
+      "id": "triggers19"
+    },
+    {
+      "id": "armour17"
+    },
+    {
+      "id": "AscendancyDruid2Start"
+    },
+    {
+      "id": "AscendancyDruid2Notable1"
+    },
+    {
+      "id": "AscendancyDruid2Notable2"
+    },
+    {
+      "id": "AscendancyDruid2Notable3"
+    },
+    {
+      "id": "AscendancyDruid2Notable4"
+    },
+    {
+      "id": "AscendancyDruid2Small1"
+    },
+    {
+      "id": "AscendancyDruid2Small3"
+    },
+    {
+      "id": "AscendancyDruid2Small5"
+    }
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemShroud",
+      "level_interval": [
+        0,
+        15
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemAbidingHex"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemBreakPosture"
+        }
+      ],
+      "additional_text": "Use Shroud before packs and bosses."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemSandblast",
+      "level_interval": [
+        16,
+        32
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemAbidingHex"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemMartialTempo"
+        }
+      ],
+      "additional_text": "Main clear skill."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemSpark",
+      "level_interval": [
+        33,
+        44
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemAddedFireDamageSupport"
+        }
+      ],
+      "additional_text": "Single target option."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemPlayerDefaultDagger",
+      "level_interval": [
+        54,
+        100
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemMartialTempo"
+        }
+      ],
+      "additional_text": "v5 Auto attack fallback."
+    }
+  ],
+  "inventory_slots": [
+    {
+      "inventory_id": "Weapon1",
+      "unique_name": "Winter's Bite",
+      "level_interval": [
+        0,
+        9
+      ],
+      "additional_text": "UNIQUE - Winter's Bite\nAdds 10 to 20 Physical Damage\n{crafted} +20% Critical Damage Bonus\nStat Priority\n1. Critical Damage Bonus"
+    },
+    {
+      "inventory_id": "Offhand1",
+      "level_interval": [
+        0,
+        9
+      ],
+      "additional_text": "RARE - Rare Shield \"Bastion\"\n+20 to maximum Life\n- 5% to all Resistances"
+    },
+    {
+      "inventory_id": "Helm1",
+      "level_interval": [
+        10,
+        49
+      ],
+      "additional_text": "MAGIC - Face Mask\n+10 to Dexterity"
+    }
+  ]
+}

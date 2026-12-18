@@ -1,0 +1,17 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/compose_plan.py",
+    "--guide",
+    "fixtures/compose/summary_single.json",
+    "--endgame",
+    "fixtures/derived/endgame_same.json",
+    "--out",
+    "out",
+    "--builds-subdir",
+    "builds/",
+    "--solvedexile-link",
+    "https://app.solvedexile.com/b/mb3fazj"
+  ]
+}

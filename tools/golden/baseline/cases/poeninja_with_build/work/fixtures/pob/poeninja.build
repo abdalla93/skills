@@ -1,0 +1,67 @@
+{
+  "name": "PoE Ninja Export",
+  "passives": [
+    {
+      "id": "ailments38"
+    },
+    "ailments38",
+    {
+      "id": "mana_regeneration49"
+    },
+    {
+      "id": "strength18"
+    },
+    {
+      "id": "QuestFlagRewardPassive1"
+    },
+    {
+      "id": "QuestFlagRewardPassive2"
+    },
+    {
+      "id": "QuestFlagRewardPassive3"
+    },
+    {
+      "id": "not_in_tree"
+    },
+    {
+      "id": "physical58",
+      "weapon_set": 1
+    },
+    {
+      "id": "minion_offence41",
+      "weapon_set": 1
+    },
+    {
+      "id": "attack_speed2_",
+      "weapon_set": 2
+    },
+    "str:strength18"
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemSandblast",
+      "level_interval": [
+        1,
+        100
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemAbidingHex"
+        },
+        "Metadata/Items/Gems/SupportGemBreakPosture"
+      ],
+      "additional_text": "Keep this note."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemShroud",
+      "level_interval": [
+        16,
+        100
+      ],
+      "support_skills": [
+        "Metadata/Items/Gem/SupportGemMartialTempo"
+      ]
+    },
+    "Metadata/Items/Gems/SkillGemSpark"
+  ]
+}

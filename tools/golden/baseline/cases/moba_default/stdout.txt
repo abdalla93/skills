@@ -1,0 +1,8 @@
+stage 1: Level 1-15 Act 1 -> 01-level-1-15-act-1.build (8 passives, 2 skills, 4 gear hints) | validation 0 err / 2 warn
+stage 2: Level 16-51 Acts 2-4 -> 02-level-16-51-acts-2-4.build (14 passives, 3 skills, 5 gear hints) | validation 0 err / 2 warn
+stage 3: Level 52+ Act 5-6 -> 03-level-52-act-5-6.build (8 passives, 4 skills, 6 gear hints) | validation 0 err / 3 warn
+stage 4: Early Maps -> 04-early-maps.build (16 passives, 2 skills, 7 gear hints) | validation 0 err / 2 warn
+stage 5: Endgame Crit -> 05-endgame-crit.build (16 passives, 3 skills, 3 gear hints) | validation 0 err / 2 warn
+stage 6: BiS -> 06-bis.build (19 passives, 4 skills, 3 gear hints) | validation 0 err / 3 warn
+wrote out\builds\mobalytics_summary.json
+active variant from URL/preview: id=6 title='BiS'

@@ -1,0 +1,26 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/make_maxroll.py",
+    "--url",
+    "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+    "--out",
+    "out/builds",
+    "--guide-html",
+    "fixtures/maxroll/guide.html",
+    "--planner-html",
+    "fixtures/maxroll/planner.html",
+    "--build",
+    "fixtures/maxroll/builds/ZIGGYD - Leveling.build",
+    "--build",
+    "fixtures/maxroll/builds/ZIGGYD - Maps Lv 20-40.build",
+    "--build",
+    "fixtures/maxroll/builds/ZIGGYD - Endgame.build",
+    "--gear-json",
+    "fixtures/maxroll/gear-list.json",
+    "--gear-json",
+    "fixtures/maxroll/gear-map.json",
+    "--inject-gear"
+  ]
+}

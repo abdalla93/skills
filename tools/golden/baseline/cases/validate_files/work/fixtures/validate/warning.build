@@ -1,0 +1,68 @@
+{
+  "name": "Warning Build",
+  "ascendancy": "FakeAsc",
+  "passives": [
+    "unknown_passive_id",
+    "QuestFlagRewardPassive123",
+    {
+      "id": "ailments38",
+      "weapon_set": 5
+    },
+    {
+      "id": "strength18",
+      "weapon_set": 2
+    },
+    "strength18"
+  ],
+  "skills": [
+    {
+      "id": "BadGemId"
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemUnknown",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemBreakPosture"
+        },
+        {
+          "id": "BadSupport"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemIceNova",
+      "support_skills": [
+        "Metadata/Items/Gems/SupportGemBreakPosture",
+        ""
+      ]
+    }
+  ],
+  "inventory_slots": [
+    {
+      "inventory_id": "MysterySlot",
+      "additional_text": "odd"
+    },
+    {
+      "inventory_id": "Charm1",
+      "slot_x": 0,
+      "slot_y": 1,
+      "additional_text": "legacy"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": "2",
+      "additional_text": "bad slot_x"
+    },
+    {
+      "inventory_id": "Weapon1",
+      "level_interval": [
+        1,
+        2,
+        3
+      ],
+      "additional_text": "bad interval"
+    }
+  ],
+  "description": "unbalanced { brace",
+  "additional_text": "also { unbalanced"
+}

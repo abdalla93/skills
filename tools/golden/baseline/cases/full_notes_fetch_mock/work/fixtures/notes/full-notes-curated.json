@@ -1,0 +1,30 @@
+{
+  "guide_url": "https://maxroll.gg/poe2/build-guides/curated-override",
+  "snapshot": "2026-12-16",
+  "stages": {
+    "01": {
+      "brief": "Curated full-notes brief 01.",
+      "rotation": "Curated rotation 01.",
+      "skill_notes": {
+        "Shroud": "Curated Shroud note."
+      }
+    },
+    "02": {
+      "faq": "Curated FAQ 02.",
+      "extra": "Curated extra 02.",
+      "source": "Source: Curated 02."
+    },
+    "03a": {
+      "ascendancy": "Curated ascendancy 03a.",
+      "scales": "Curated scales 03a."
+    }
+  },
+  "descriptions": {
+    "01-leveling.build": "Curated full description override."
+  },
+  "skill_notes": {
+    "03a": {
+      "Sandblast": "Curated Sandblast note."
+    }
+  }
+}

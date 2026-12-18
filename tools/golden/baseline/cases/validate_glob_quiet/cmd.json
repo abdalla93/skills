@@ -1,0 +1,9 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/validate_build.py",
+    "--quiet",
+    "fixtures/validate/folder/*.build"
+  ]
+}

@@ -1,0 +1,3 @@
+    {'errors': [], 'warnings': ['support gem id not in bundled gem database: Metadata/Items/Gems/SupportGemBreakPosture', 'support gem id not in bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo']}
+WARNING: build file missing: fixtures\derived\moba_clean\out\builds\missing-file.build
+WARNING: stage 99 has no build file; skipping

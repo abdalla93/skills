@@ -1,0 +1,33 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/make_maxroll.py",
+    "--url",
+    "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+    "--out",
+    "out/builds",
+    "--builds-dir",
+    "fixtures/maxroll/builds",
+    "--guide-html",
+    "fixtures/maxroll/guide.html",
+    "--planner-html",
+    "fixtures/maxroll/planner.html",
+    "--config",
+    "fixtures/maxroll/maxroll-config.json",
+    "--gear-json",
+    "fixtures/maxroll/gear-list.json",
+    "--gear-json",
+    "fixtures/maxroll/gear-map.json",
+    "--name",
+    "Plan Name",
+    "--author",
+    "Override Author",
+    "--page-updated",
+    "2026-12-17",
+    "--prefix",
+    "shadow-",
+    "--suffix",
+    "v2"
+  ]
+}

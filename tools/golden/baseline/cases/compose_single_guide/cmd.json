@@ -1,0 +1,15 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/compose_plan.py",
+    "--guide",
+    "fixtures/compose/summary_single.json",
+    "--out",
+    "out",
+    "--builds-subdir",
+    "builds/",
+    "--filename",
+    "step-by-step-plan.md"
+  ]
+}

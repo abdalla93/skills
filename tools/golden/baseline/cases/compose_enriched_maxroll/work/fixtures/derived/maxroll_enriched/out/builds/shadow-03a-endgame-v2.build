@@ -1,0 +1,176 @@
+{
+  "name": "Plan Name 03a Endgame",
+  "author": "Override Author",
+  "link": "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+  "description": "Plan Name by Override Author - 03a Endgame. 28 passives (21 main incl. 8 ascendancy entries, 3 WS1, 3 WS2); 3 skill groups.\n\nFAQ:\nIs this league starter viable?\nYes, it starts cheap.\n\nHow do I gear?\nCap resistances first.\n\nASCENDANCY:\nTake Reaper's Touch first, then Dark Fortune.\n\nSource: https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide (guide by Override Author; snapshot checked 2026-12-17).",
+  "ascendancy": "Shadow1",
+  "passives": [
+    {
+      "id": "ailments38",
+      "additional_text": "Allocation Step #1\nNext node: Fast Acting Toxins"
+    },
+    {
+      "id": "mana_regeneration49",
+      "additional_text": "Allocation Step #2\nNext node: Efficient Killing"
+    },
+    {
+      "id": "energy_shield34_",
+      "additional_text": "Allocation Step #3\nNext node: Insightfulness"
+    },
+    {
+      "id": "cold_penetration22",
+      "additional_text": "Allocation Step #4\nNext node: Storm Swell"
+    },
+    {
+      "id": "poison41",
+      "additional_text": "Allocation Step #5\nNext node: Toxic Sludge"
+    },
+    {
+      "id": "triggers19",
+      "additional_text": "Allocation Step #7\nNext node: Invocated Limit"
+    },
+    {
+      "id": "armour17",
+      "additional_text": "Allocation Step #8\nNext node: Heatproof"
+    },
+    {
+      "id": "passive_keystone_zealots_oath",
+      "additional_text": "Allocation Step #9\nNext node: Zealot's Oath"
+    },
+    {
+      "id": "passive_keystone_auto_invocation",
+      "additional_text": "Allocation Step #10\nNext node: Ritual Cadence"
+    },
+    {
+      "id": "strength18",
+      "additional_text": "Allocation Step #11\nNext node: Attribute"
+    },
+    {
+      "id": "dexterity46",
+      "additional_text": "Allocation Step #12\nNext node: Attribute"
+    },
+    {
+      "id": "intelligence49",
+      "additional_text": "Allocation Step #13\nNext node: Attribute"
+    },
+    {
+      "id": "attributes70",
+      "additional_text": "Allocation Step #14\nNext node: Attribute"
+    },
+    {
+      "id": "AscendancyShadow1Start",
+      "additional_text": "Allocation Step #12\nNext node: ascendancy"
+    },
+    {
+      "id": "AscendancyShadow1Notable1",
+      "additional_text": "Allocation Step #13\nNext node: ascendancy"
+    },
+    {
+      "id": "AscendancyShadow1Notable2",
+      "additional_text": "Allocation Step #14\nNext node: ascendancy"
+    },
+    {
+      "id": "AscendancyShadow1Notable3",
+      "additional_text": "Allocation Step #15\nNext node: ascendancy"
+    },
+    {
+      "id": "AscendancyShadow1Notable4",
+      "additional_text": "Allocation Step #16\nNext node: ascendancy"
+    },
+    {
+      "id": "AscendancyShadow1Notable5",
+      "additional_text": "Allocation Step #17\nNext node: ascendancy"
+    },
+    {
+      "id": "AscendancyShadow1Small1",
+      "additional_text": "Allocation Step #18\nNext node: ascendancy"
+    },
+    {
+      "id": "AscendancyShadow1Small2_",
+      "additional_text": "Allocation Step #19\nNext node: ascendancy"
+    },
+    {
+      "id": "lightning14",
+      "weapon_set": 1,
+      "additional_text": "Allocation Step #30 (Weapon Set 1)\nNext node: ws1"
+    },
+    {
+      "id": "blind2",
+      "weapon_set": 1,
+      "additional_text": "Allocation Step #31 (Weapon Set 1)\nNext node: ws1"
+    },
+    {
+      "id": "chill_and_freeze19_",
+      "weapon_set": 1,
+      "additional_text": "Allocation Step #32 (Weapon Set 1)\nNext node: ws1"
+    },
+    {
+      "id": "physical58",
+      "weapon_set": 2,
+      "additional_text": "Allocation Step #40 (Weapon Set 2)\nNext node: ws2"
+    },
+    {
+      "id": "minion_offence41",
+      "weapon_set": 2,
+      "additional_text": "Allocation Step #41 (Weapon Set 2)\nNext node: ws2"
+    },
+    {
+      "id": "attack_speed2_",
+      "weapon_set": 2,
+      "additional_text": "Allocation Step #42 (Weapon Set 2)\nNext node: ws2"
+    },
+    {
+      "id": "elemental27",
+      "weapon_set": 3,
+      "additional_text": "Allocation Step #50 (Weapon Set 3)\nNext node: ws3"
+    }
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemSandblast",
+      "level_interval": [
+        65,
+        100
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemAbidingHex"
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemAddedFireDamageSupport"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemMartialTempo"
+        }
+      ],
+      "additional_text": "Endgame main skill."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemShroud",
+      "level_interval": [
+        65,
+        100
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemMartialTempo"
+        }
+      ],
+      "additional_text": "Endgame utility."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemSpark",
+      "level_interval": [
+        65,
+        100
+      ],
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemAddedFireDamageSupport"
+        }
+      ],
+      "additional_text": "Optional spell."
+    }
+  ],
+  "inventory_slots": []
+}

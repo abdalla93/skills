@@ -1,0 +1,14 @@
+{
+  "name": "Extra",
+  "author": "Fixture Author",
+  "link": "https://example.test/build",
+  "description": "Original description.",
+  "ascendancy": "Shadow1",
+  "passives": [
+    {
+      "id": "ailments38"
+    }
+  ],
+  "skills": [],
+  "inventory_slots": []
+}

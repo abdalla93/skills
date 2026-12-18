@@ -1,0 +1,17 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/make_maxroll.py",
+    "--url",
+    "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+    "--out",
+    "out/builds",
+    "--guide-html",
+    "fixtures/maxroll/no-planner.html",
+    "--planner-html",
+    "fixtures/maxroll/planner.html",
+    "--builds-dir",
+    "fixtures/maxroll/builds"
+  ]
+}

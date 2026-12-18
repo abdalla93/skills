@@ -26,14 +26,24 @@ Usage:
       --notes-config notes-config.json --backup-dir clean-builds
 """
 from __future__ import annotations
-import argparse, json, re, sys
+
+import argparse
+import json
+import re
+import sys
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_maxroll as M  # noqa: E402
 
+DEFAULT_SNAPSHOT: str = "date unknown"
+SOURCE_SCRIPT: str = "maxroll_full_notes.py"
+CURATED_FIELD_KEYS: tuple[str, ...] = ("brief", "scales", "rotation", "faq", "ascendancy", "extra", "quest_block", "source")
 
-def _fetch_text(url):
+
+def _fetch_text(url: str) -> str | None:
+    """Fetch HTML via make_maxroll, printing a note and returning None on failure."""
     try:
         return M.fetch_html(url)
     except Exception as e:
@@ -41,9 +51,9 @@ def _fetch_text(url):
         return None
 
 
-def _sections_map(summary, args):
+def _sections_map(summary: dict[str, Any], args: argparse.Namespace) -> dict[str, str]:
     """Guide sections: fresh extraction when HTML is available, merged over the summary's sections."""
-    map_ = {}
+    map_: dict[str, str] = {}
     for s in summary.get("guide_sections") or []:
         if isinstance(s, dict) and s.get("title") and s.get("text"):
             map_[s["title"]] = s["text"]
@@ -77,7 +87,8 @@ def _sections_map(summary, args):
     return map_
 
 
-def _rotation_arrows(stage):
+def _rotation_arrows(stage: dict[str, Any]) -> str:
+    """Render structured stage rotations as '- Label: A (hint) -> B' lines."""
     lines = []
     for rot in stage.get("rotations") or []:
         parts = []
@@ -92,8 +103,9 @@ def _rotation_arrows(stage):
     return "\n".join(lines)
 
 
-def _bands(entries, key="level_interval"):
-    out = []
+def _bands(entries: list[Any] | None, key: str = "level_interval") -> list[tuple[int, int]]:
+    """Extract numeric (min, max) level bands from stage entries."""
+    out: list[tuple[int, int]] = []
     for e in entries or []:
         if not isinstance(e, dict):
             continue
@@ -105,14 +117,16 @@ def _bands(entries, key="level_interval"):
     return out
 
 
-def _band_summary(bands):
+def _band_summary(bands: list[tuple[int, int]]) -> str:
+    """Format unique sorted level bands as '[a-b], [c-d]' (empty when <= 1 band)."""
     uniq = sorted(set(bands))
     if len(uniq) <= 1:
         return ""
     return ", ".join(f"[{a}-{b}]" for a, b in uniq)
 
 
-def _is_leveling_like(stage, idx, total):
+def _is_leveling_like(stage: dict[str, Any], idx: int, total: int) -> bool:
+    """Classify a stage as leveling-like from variant_type, name keywords, or first-of-many position."""
     vt = (stage.get("variant_type") or "").lower()
     if vt == "leveling":
         return True
@@ -124,7 +138,8 @@ def _is_leveling_like(stage, idx, total):
     return idx == 0 and total > 1
 
 
-def _auto_brief(summary, stage):
+def _auto_brief(summary: dict[str, Any], stage: dict[str, Any]) -> str:
+    """Build the automatic stage brief with counts, explicit band, and level note."""
     meta = summary.get("meta") or {}
     c = stage.get("counts") or {}
     bits = []
@@ -136,8 +151,10 @@ def _auto_brief(summary, stage):
             ws.append(f"{c['weapon_set_2']} WS2")
         if c.get("weapon_set_3"):
             ws.append(f"{c['weapon_set_3']} WS3")
-        bits.append(f"{c.get('total', 0)} passives ({c.get('main', 0)} main incl. {c.get('ascendancy_nodes', 0)} ascendancy"
-                    + (", " + ", ".join(ws) if ws else "") + ")")
+        bits.append(
+            f"{c.get('total', 0)} passives ({c.get('main', 0)} main incl. {c.get('ascendancy_nodes', 0)} ascendancy"
+            + (", " + ", ".join(ws) if ws else "") + ")"
+        )
         bits.append(f"{len(stage.get('skills') or [])} gem groups")
         if stage.get("inventory_slots"):
             bits.append(f"{len(stage['inventory_slots'])} gear hints")
@@ -154,15 +171,16 @@ def _auto_brief(summary, stage):
     return out
 
 
-def build_config(summary, args):
+def build_config(summary: dict[str, Any], args: argparse.Namespace) -> dict[str, Any]:
+    """Generate the notes config (auto blocks per stage, curated overrides merge last)."""
     smap = _sections_map(summary, args)
-    base = {}
+    base: dict[str, Any] = {}
     if args.config:
         base = json.loads(Path(args.config).read_text(encoding="utf-8-sig"))
     base_stages = base.get("stages") if isinstance(base.get("stages"), list) or isinstance(base.get("stages"), dict) else {}
     meta = summary.get("meta") or {}
     url = summary.get("url") or ""
-    date = str(meta.get("updated_at") or "")[:10] or "date unknown"
+    date = str(meta.get("updated_at") or "")[:10] or DEFAULT_SNAPSHOT
     stages = summary.get("stages") or []
     total = len(stages)
 
@@ -174,17 +192,17 @@ def build_config(summary, args):
     if endgame_title:
         reserved.add(endgame_title)
 
-    out_stages = {}
+    out_stages: dict[str, dict[str, Any]] = {}
     for idx, stage in enumerate(stages):
         code = str(stage.get("code") or stage.get("number") or (idx + 1))
         leveling_like = _is_leveling_like(stage, idx, total)
         wn = stage.get("widget_notes") or {}
         c = stage.get("counts") or {}
-        fields = {}
+        fields: dict[str, Any] = {}
 
         fields["brief"] = _auto_brief(summary, stage)
 
-        rot_parts = []
+        rot_parts: list[str] = []
         arrows = _rotation_arrows(stage)
         if arrows:
             rot_parts.append("ROTATIONS (from the guide):\n" + arrows)
@@ -219,7 +237,7 @@ def build_config(summary, args):
         fields["ascendancy"] = "\n\n".join(x for x in asc_bits if x)
 
         # ---------------- extra block ----------------
-        extra = []
+        extra: list[str] = []
         if wn.get("equipment"):
             extra.append("EQUIPMENT NOTES (from the guide widget):\n" + wn["equipment"].strip())
         if wn.get("passives"):
@@ -275,7 +293,7 @@ def build_config(summary, args):
                     override = c0
                     break
         if isinstance(override, dict):
-            for k in ("brief", "scales", "rotation", "faq", "ascendancy", "extra", "quest_block", "source"):
+            for k in CURATED_FIELD_KEYS:
                 if override.get(k) is not None and str(override.get(k)).strip() != "":
                     fields[k] = override[k]
             if isinstance(override.get("skill_notes"), dict):
@@ -287,7 +305,7 @@ def build_config(summary, args):
         "guide_url": base.get("guide_url") or url,
         "snapshot": base.get("snapshot") or date,
         "stages": out_stages,
-        "source_script": "maxroll_full_notes.py",
+        "source_script": SOURCE_SCRIPT,
     }
     for k in ("descriptions", "skill_notes"):
         if isinstance(base.get(k), dict):
@@ -295,7 +313,8 @@ def build_config(summary, args):
     return cfg
 
 
-def main():
+def main() -> None:
+    """Generate notes-config.json from a Maxroll summary + optional HTML / curated config."""
     ap = argparse.ArgumentParser(description="Generate a complete-guide notes config for Maxroll summaries")
     ap.add_argument("--summary", required=True, help="maxroll_summary.json")
     ap.add_argument("--guide-html", default=None, help="saved Maxroll guide HTML (optional; else fetched from summary url)")

@@ -1,0 +1,256 @@
+{
+  "name": "Shred Shaman Endgame",
+  "author": "Druid player via poe.ninja",
+  "link": "https://poe.ninja/poe2/builds/standard/character/TestAcct/ShredShaman",
+  "description": "Endgame target - Level 95 Shaman snapshot from poe.ninja. Gear hints merged from the PoB2 export. Removed 0 non-tree entries from the poe.ninja Build Planner passives. Import 05-endgame-shaman.pob.txt in SolvedExile/PoB2 for full stats and config.",
+  "ascendancy": "Druid2",
+  "passives": [
+    {
+      "id": "ailments38"
+    },
+    {
+      "id": "mana_regeneration49"
+    },
+    {
+      "id": "energy_shield34_"
+    },
+    {
+      "id": "cold_penetration22"
+    },
+    {
+      "id": "passive_keystone_zealots_oath"
+    },
+    {
+      "id": "passive_keystone_auto_invocation"
+    },
+    {
+      "id": "strength18"
+    },
+    {
+      "id": "dexterity46"
+    },
+    {
+      "id": "intelligence49"
+    },
+    {
+      "id": "attributes70"
+    },
+    {
+      "id": "lightning14"
+    },
+    {
+      "id": "blind2"
+    },
+    {
+      "id": "chill_and_freeze19_"
+    },
+    {
+      "id": "AscendancyDruid2Start"
+    },
+    {
+      "id": "AscendancyDruid2Notable1"
+    },
+    {
+      "id": "AscendancyDruid2Notable2"
+    },
+    {
+      "id": "AscendancyDruid2Notable3"
+    },
+    {
+      "id": "AscendancyDruid2Notable4"
+    },
+    {
+      "id": "AscendancyDruid2Small1"
+    },
+    {
+      "id": "AscendancyDruid2Small3"
+    },
+    {
+      "id": "AscendancyDruid2Small5"
+    },
+    {
+      "id": "physical58",
+      "weapon_set": 1
+    },
+    {
+      "id": "minion_offence41",
+      "weapon_set": 1
+    },
+    {
+      "id": "attack_speed2_",
+      "weapon_set": 2
+    },
+    {
+      "id": "elemental27",
+      "weapon_set": 2
+    },
+    {
+      "id": "accuracy6",
+      "weapon_set": 3
+    }
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemSandblast",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemAbidingHex"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemBreakPosture"
+        }
+      ],
+      "additional_text": "Main"
+    },
+    {
+      "id": "Metadata/Items/Gem/SupportGemMartialTempo",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemShroud"
+        }
+      ],
+      "additional_text": "Second"
+    }
+  ],
+  "inventory_slots": [
+    {
+      "inventory_id": "Weapon1",
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    },
+    {
+      "inventory_id": "Offhand1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Weapon2",
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    },
+    {
+      "inventory_id": "Helm1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "BodyArmour1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Gloves1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Boots1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Amulet1",
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    },
+    {
+      "inventory_id": "Ring1",
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    },
+    {
+      "inventory_id": "Ring2",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Belt1",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "NORMAL - Life Flask\nRecovers 100 Life"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 1,
+      "level_interval": [
+        5,
+        100
+      ],
+      "additional_text": "MAGIC - Quicksilver Flask\n+20% Movement Speed"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 2,
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 3,
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "RARE - Shield Base \"Bastion Guard\"\n+20 to maximum Life\n+10% to all Resistances"
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 4,
+      "level_interval": [
+        65,
+        100
+      ],
+      "unique_name": "Winter's Bite",
+      "additional_text": "UNIQUE - Winter's Bite (Glass Shank)\nPhysical Damage: 10-20\nAdds 10 to 20 Physical Damage\n+20% Critical Damage Bonus\nNotable Note: ignored? no\n+5 to Strength\nUnidentified\nRunes: Rune of Testing"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/enrich_build_notes.py",
+    "--summary",
+    "fixtures/derived/moba_clean/out/builds/mobalytics_summary.json",
+    "--notes-config",
+    "fixtures/notes/notes-config.json",
+    "--out-dir",
+    "enriched"
+  ]
+}

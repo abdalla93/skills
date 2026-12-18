@@ -1,0 +1,21 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/pob_to_build.py",
+    "--pob",
+    "fixtures/pob/code.txt",
+    "--out",
+    "out",
+    "--slug",
+    "01-endgame",
+    "--name",
+    "My Build",
+    "--author",
+    "Tester",
+    "--link",
+    "https://example.test/pob",
+    "--description",
+    "Custom description."
+  ]
+}

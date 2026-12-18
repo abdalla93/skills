@@ -1,0 +1,55 @@
+{
+  "source": "pob2",
+  "url": null,
+  "meta": {
+    "name": "Druid Shaman",
+    "author": "Unknown",
+    "build": {
+      "level": "95",
+      "className": "Druid",
+      "ascendClassName": "Shaman",
+      "mainSocketGroup": "1"
+    },
+    "stats": {
+      "Life": "2135",
+      "EnergyShield": "3681",
+      "Mana": "831",
+      "Spirit": "163",
+      "SpiritUnreserved": "63",
+      "Armour": "12000",
+      "Evasion": "500",
+      "Str": "120",
+      "Dex": "80",
+      "Int": "250",
+      "FireResist": "75",
+      "ColdResist": "75",
+      "LightningResist": "75",
+      "ChaosResist": "10",
+      "TotalDPS": "762000",
+      "CombinedDPS": "800000",
+      "TotalEHP": "30390",
+      "EffectiveMovementSpeedMod": "1.15"
+    },
+    "tree_version": "1_0",
+    "notes": "Fixture PoB2 notes"
+  },
+  "files": {
+    "build": "prefixed.build",
+    "pob_txt": "prefixed.pob.txt"
+  },
+  "counts": {
+    "passives": 26,
+    "skills": 2,
+    "inventory_slots": 16
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "support gem id not in bundled gem database: Metadata/Items/Gems/SupportGemBreakPosture",
+      "gem id not in bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo"
+    ]
+  },
+  "warnings": [
+    "unmapped PoB item slot Unknown Slot"
+  ]
+}

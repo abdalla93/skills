@@ -1,0 +1,11 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/pob_to_build.py",
+    "--pob",
+    "fixtures/pob/build.xml",
+    "--out",
+    "out"
+  ]
+}

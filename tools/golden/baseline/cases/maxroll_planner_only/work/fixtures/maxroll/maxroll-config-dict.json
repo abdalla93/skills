@@ -1,0 +1,29 @@
+{
+  "author": "Dict Author",
+  "name": "Dict Build Name",
+  "route_name": "Dict Route",
+  "route_role": "alternative",
+  "route_note": "Dict route note",
+  "stages": {
+    "Leveling": {
+      "label": "Leveling Start",
+      "code": "01",
+      "order": 1,
+      "variant_type": "leveling"
+    },
+    "Maps Lv 20-40": {
+      "label": "Early Maps",
+      "code": "02",
+      "order": 2,
+      "level_range": "20-40",
+      "level_source": "derived"
+    },
+    "Endgame": {
+      "label": "Endgame",
+      "code": "03",
+      "order": 3,
+      "variant_type": "endgame",
+      "parallel_group": "endgame"
+    }
+  }
+}

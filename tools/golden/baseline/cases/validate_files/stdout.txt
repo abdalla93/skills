@@ -1,0 +1,57 @@
+PASS valid.build: passives=5 skills=1 inventory=1 | errors=0 warnings=0
+FAIL warning.build: passives=5 skills=3 inventory=4 | errors=2 warnings=14
+   ERROR: skills[0].id is not a gem Metadata path: 'BadGemId'
+   ERROR: skills[2] has a support without id
+   warn : unknown ascendancy id: FakeAsc
+   warn : passive id not in 1.0 GGG tree export: unknown_passive_id
+   warn : non-tree quest flag passive present: QuestFlagRewardPassive123
+   warn : passives[2].weapon_set unexpected (expected 0..3): 5
+   warn : gem id not in bundled gem database: Metadata/Items/Gems/SkillGemUnknown
+   warn : support gem id not in bundled gem database: Metadata/Items/Gems/SupportGemBreakPosture
+   warn : support gem id not in bundled gem database: BadSupport
+   warn : support gem id not in bundled gem database: Metadata/Items/Gems/SupportGemBreakPosture
+   warn : inventory_slots[0] unusual inventory_id: MysterySlot
+   warn : inventory_slots[1] uses legacy Charm1; canonical is Flask1 with slot_x 2..4
+   warn : inventory_slots[2].slot_x is not an int
+   warn : inventory_slots[3].level_interval has unexpected shape: [1, 2, 3]
+   warn : description/top-level description has unbalanced braces
+   warn : description/top-level additional_text has unbalanced braces
+FAIL fixtures\validate\invalid.build: invalid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+FAIL shape.build: passives=10 skills=0 inventory=1 | errors=5 warnings=10
+   ERROR: name must be a non-empty string
+   ERROR: passives must be an array
+   ERROR: skills must be an array
+   ERROR: inventory_slots must be an array
+   ERROR: inventory_slots[0] has no inventory_id
+   warn : passive id not in 1.0 GGG tree export: n
+   warn : passive id not in 1.0 GGG tree export: o
+   warn : passive id not in 1.0 GGG tree export: t
+   warn : passive id not in 1.0 GGG tree export: -
+   warn : passive id not in 1.0 GGG tree export: a
+   warn : passive id not in 1.0 GGG tree export: -
+   warn : passive id not in 1.0 GGG tree export: l
+   warn : passive id not in 1.0 GGG tree export: i
+   warn : passive id not in 1.0 GGG tree export: s
+   warn : passive id not in 1.0 GGG tree export: t
+PASS many_warnings.build: passives=1 skills=1 inventory=25 | errors=0 warnings=25
+   warn : inventory_slots[0] unusual inventory_id: MysterySlot
+   warn : inventory_slots[1] unusual inventory_id: MysterySlot
+   warn : inventory_slots[2] unusual inventory_id: MysterySlot
+   warn : inventory_slots[3] unusual inventory_id: MysterySlot
+   warn : inventory_slots[4] unusual inventory_id: MysterySlot
+   warn : inventory_slots[5] unusual inventory_id: MysterySlot
+   warn : inventory_slots[6] unusual inventory_id: MysterySlot
+   warn : inventory_slots[7] unusual inventory_id: MysterySlot
+   warn : inventory_slots[8] unusual inventory_id: MysterySlot
+   warn : inventory_slots[9] unusual inventory_id: MysterySlot
+   warn : inventory_slots[10] unusual inventory_id: MysterySlot
+   warn : inventory_slots[11] unusual inventory_id: MysterySlot
+   warn : inventory_slots[12] unusual inventory_id: MysterySlot
+   warn : inventory_slots[13] unusual inventory_id: MysterySlot
+   warn : inventory_slots[14] unusual inventory_id: MysterySlot
+   warn : inventory_slots[15] unusual inventory_id: MysterySlot
+   warn : inventory_slots[16] unusual inventory_id: MysterySlot
+   warn : inventory_slots[17] unusual inventory_id: MysterySlot
+   warn : inventory_slots[18] unusual inventory_id: MysterySlot
+   warn : inventory_slots[19] unusual inventory_id: MysterySlot
+   ... 5 more warnings

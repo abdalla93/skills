@@ -1,0 +1,42 @@
+{
+  "guide_url": "https://example.test/guide-link",
+  "snapshot": "2026-12-17",
+  "stages": [
+    {
+      "code": "M02",
+      "brief": "Curated brief for M02.",
+      "scales": "CURATED SCALES",
+      "rotation": "CURATED ROTATION",
+      "faq": "CURATED FAQ",
+      "ascendancy": "CURATED ASC",
+      "extra": "CURATED EXTRA",
+      "quest_block": "- Custom quest line",
+      "source": "Source: Custom M02.",
+      "skill_notes": {
+        "Shroud": "Stage Shroud note"
+      }
+    },
+    {
+      "match": "Early Maps|M04",
+      "brief": "Matched brief by regex.",
+      "skill_notes": {
+        "Sandblast": [
+          "First Sandblast",
+          "Second Sandblast"
+        ]
+      }
+    }
+  ],
+  "descriptions": {
+    "01-level-1-15-act-1.build": "Full description override for Act 1.",
+    "m-02-level-16-51-acts-2-4": "Full description override for Acts 2-4."
+  },
+  "skill_notes": {
+    "03": {
+      "Metadata/Items/Gems/SkillGemSpark": "Spark occurrence note"
+    },
+    "act-5-6": {
+      "Shroud": "Top-level Shroud note"
+    }
+  }
+}

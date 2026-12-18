@@ -1,0 +1,86 @@
+<PathOfBuilding2>
+  <Build level="95" className="Druid" ascendClassName="Shaman" mainSocketGroup="1" targetVersion="1.0">
+    <PlayerStat stat="Life" value="2135"/>
+    <PlayerStat stat="EnergyShield" value="3681"/>
+    <PlayerStat stat="Mana" value="831"/>
+    <PlayerStat stat="Spirit" value="163"/>
+    <PlayerStat stat="SpiritUnreserved" value="63"/>
+    <PlayerStat stat="Armour" value="12000"/>
+    <PlayerStat stat="Evasion" value="500"/>
+    <PlayerStat stat="Str" value="120"/>
+    <PlayerStat stat="Dex" value="80"/>
+    <PlayerStat stat="Int" value="250"/>
+    <PlayerStat stat="FireResist" value="75"/>
+    <PlayerStat stat="ColdResist" value="75"/>
+    <PlayerStat stat="LightningResist" value="75"/>
+    <PlayerStat stat="ChaosResist" value="10"/>
+    <PlayerStat stat="TotalDPS" value="762000"/>
+    <PlayerStat stat="CombinedDPS" value="800000"/>
+    <PlayerStat stat="TotalEHP" value="30390"/>
+    <PlayerStat stat="EffectiveMovementSpeedMod" value="1.15"/>
+    <PlayerStat stat="UnknownStat" value="ignored"/>
+  </Build>
+  <Tree activeSpec="1">
+    <Spec nodes="55,94,116,336,52,11230,1207,722,1433,1200,4,60,65,35535,62523,28745,56933,58646,28022,54512,46654,71,95,97,144,151" ascendancyInternalId="Druid2" ascendClassId="2" classId="11" treeVersion="1_0">
+      <WeaponSet1 nodes="71,95"/>
+      <WeaponSet2 nodes="97,144"/>
+      <WeaponSet3 nodes="151"/>
+      <Sockets><Socket nodeId="55" itemId="1"/></Sockets>
+      <Overrides><AttributeOverride strNodes="1207" dexNodes="722" intNodes="1433"/></Overrides>
+    </Spec>
+    <Spec nodes="55" ascendancyInternalId="Druid1" treeVersion="1_0"/>
+  </Tree>
+  <Skills activeSkillSet="1">
+    <SkillSet id="1">
+      <Skill label="Main" mainActiveSkill="1" enabled="true">
+        <Gem gemId="Metadata/Items/Gems/SkillGemSandblast" nameSpec="Sandblast" level="20" quality="20" enabled="true"/>
+        <Gem gemId="Metadata/Items/Gem/SupportGemAbidingHex" nameSpec="Abiding Hex" level="20" quality="20" enabled="true"/>
+        <Gem gemId="Metadata/Items/Gems/SupportGemBreakPosture" nameSpec="Break Posture" level="20" quality="20" enabled="true"/>
+      </Skill>
+      <Skill label="Disabled group" mainActiveSkill="1" enabled="false">
+        <Gem gemId="Metadata/Items/Gems/SkillGemIceNova" nameSpec="Ice Nova" level="1" enabled="true"/>
+      </Skill>
+      <Skill label="Support only" enabled="true">
+        <Gem gemId="Metadata/Items/Gems/SkillGemAddedFireDamageSupport" nameSpec="Fire Attunement" level="1" enabled="true"/>
+      </Skill>
+      <Skill label="Duplicate Active" enabled="true">
+        <Gem gemId="Metadata/Items/Gems/SkillGemSandblast" nameSpec="Sandblast" level="20" enabled="true"/>
+      </Skill>
+      <Skill label="Second" mainActiveSkill="2" enabled="true">
+        <Gem gemId="Metadata/Items/Gems/SkillGemShroud" nameSpec="Shroud" level="20" quality="10" enabled="true"/>
+        <Gem gemId="Metadata/Items/Gem/SupportGemMartialTempo" nameSpec="Rapid Attacks" level="20" quality="20" enabled="true"/>
+      </Skill>
+    </SkillSet>
+    <SkillSet id="2">
+      <Skill mainActiveSkill="1"><Gem gemId="Metadata/Items/Gems/SkillGemIceNova" nameSpec="Ice Nova" level="1"/></Skill>
+    </SkillSet>
+  </Skills>
+  <Items activeItemSet="1">
+    <Item id="1">Rarity: UNIQUE&#10;Winter's Bite&#10;Glass Shank&#10;Quality: +20%&#10;Physical Damage: 10-20&#10;LevelReq: 65&#10;Adds 10 to 20 Physical Damage&#10;{crafted}+20% Critical Damage Bonus&#10;Notable Note: ignored? no&#10;Grants Skill: Level 10 Some Skill&#10;Rune: Rune of Testing&#10;{fractured}+5 to Strength&#10;Unidentified</Item>
+    <Item id="2">Rarity: RARE&#10;Bastion Guard&#10;Shield Base&#10;Armour: 100&#10;LevelReq: 40&#10;+20 to maximum Life&#10;{crafted}+10% to all Resistances</Item>
+    <Item id="3">Rarity: NORMAL&#10;Life Flask&#10;Recovers 100 Life&#10;LevelReq: 1</Item>
+    <Item id="4">Rarity: MAGIC&#10;Quicksilver Flask&#10;+20% Movement Speed&#10;LevelReq: 5</Item>
+    <ItemSet id="1">
+      <Slot name="Weapon 1" itemId="1"/>
+      <Slot name="Weapon 2" itemId="2"/>
+      <Slot name="Weapon 1 Swap" itemId="1"/>
+      <Slot name="Helmet" itemId="2"/>
+      <Slot name="Body Armour" itemId="2"/>
+      <Slot name="Gloves" itemId="2"/>
+      <Slot name="Boots" itemId="2"/>
+      <Slot name="Amulet" itemId="1"/>
+      <Slot name="Ring 1" itemId="1"/>
+      <Slot name="Ring 2" itemId="2"/>
+      <Slot name="Belt" itemId="2"/>
+      <Slot name="Flask 1" itemId="3"/>
+      <Slot name="Flask 2" itemId="4"/>
+      <Slot name="Charm 1" itemId="1"/>
+      <Slot name="Charm 2" itemId="2"/>
+      <Slot name="Charm 3" itemId="1"/>
+      <Slot name="Unknown Slot" itemId="1"/>
+      <Slot name="Ring 3" itemId="0"/>
+    </ItemSet>
+  </Items>
+  <Config activeConfigSet="1"><ConfigSet id="1"><Input name="someSetting" value="1"/></ConfigSet></Config>
+  <Notes>Fixture PoB2 notes</Notes>
+</PathOfBuilding2>

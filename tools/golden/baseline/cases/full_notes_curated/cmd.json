@@ -1,0 +1,17 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/maxroll_full_notes.py",
+    "--summary",
+    "fixtures/derived/maxroll_full_notes_summary.json",
+    "--guide-html",
+    "fixtures/maxroll/guide.html",
+    "--planner-html",
+    "fixtures/maxroll/planner.html",
+    "--config",
+    "fixtures/notes/full-notes-curated.json",
+    "--out",
+    "notes-config.json"
+  ]
+}

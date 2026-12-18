@@ -1,0 +1,11 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/compose_plan.py",
+    "--guide",
+    "fixtures/compose/summary_mini.json",
+    "--out",
+    "out"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "cmd": [
+    "python",
+    "-B",
+    "scripts/make_mobalytics.py",
+    "--state",
+    "fixtures/moba/empty.json",
+    "--zip",
+    "fixtures/moba/guide-builds.zip",
+    "--url",
+    "https://mobalytics.gg/poe2/builds/m1py-shadow-daggers-levelling?ws-abc=activeVariantId%2C6",
+    "--out",
+    "out/builds"
+  ]
+}

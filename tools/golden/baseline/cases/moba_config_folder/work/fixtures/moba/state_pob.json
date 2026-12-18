@@ -1,0 +1,1253 @@
+{
+  "props": {
+    "pageProps": {
+      "dehydratedState": {
+        "queries": [
+          {
+            "state": {
+              "data": {
+                "game": {
+                  "documents": {
+                    "userGeneratedDocumentBySlug": {
+                      "data": {
+                        "__typename": "Poe2Document",
+                        "slugifiedName": "m1py-shadow-daggers-levelling",
+                        "name": "M1PY Shadow Daggers Leveling Build",
+                        "author": {
+                          "name": "M1PY"
+                        },
+                        "updatedAt": "2026-12-17T10:00:00.000Z",
+                        "firstPublishedAt": "2026-12-10T09:00:00.000Z",
+                        "version": "1.0",
+                        "content": [
+                          {
+                            "__typename": "NgfDocumentCmWidgetContentVariantsV1",
+                            "data": {
+                              "childrenVariants": [
+                                {
+                                  "id": "1",
+                                  "title": "[1.0] Level 1-15 Act 1",
+                                  "description": {
+                                    "root": {
+                                      "type": "root",
+                                      "children": [
+                                        {
+                                          "type": "paragraph",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "text": "Act 1 leveling variant."
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "childrenIds": [
+                                    "widget-equip-1",
+                                    "widget-skills-1",
+                                    "widget-passive-1",
+                                    "widget-atlas-1",
+                                    "widget-squire-1"
+                                  ]
+                                },
+                                {
+                                  "id": "2",
+                                  "title": "[1.0] Level 16-51 Acts 2-4",
+                                  "description": {
+                                    "root": {
+                                      "type": "root",
+                                      "children": [
+                                        {
+                                          "type": "paragraph",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "text": "Acts 2-4 leveling variant."
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "childrenIds": [
+                                    "widget-equip-2",
+                                    "widget-skills-2"
+                                  ]
+                                },
+                                {
+                                  "id": "4",
+                                  "title": "[1.0] Level 52+ Act 5-6",
+                                  "description": "Act 5-6 plain description.",
+                                  "childrenIds": []
+                                },
+                                {
+                                  "id": "5",
+                                  "title": "Early Maps",
+                                  "description": {
+                                    "root": {
+                                      "type": "root",
+                                      "children": [
+                                        {
+                                          "type": "paragraph",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "text": "Early Maps description."
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "childrenIds": []
+                                },
+                                {
+                                  "id": "uuid-crit",
+                                  "title": "Endgame Crit",
+                                  "description": {
+                                    "root": {
+                                      "type": "root",
+                                      "children": [
+                                        {
+                                          "type": "paragraph",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "text": "Endgame Crit description."
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "childrenIds": []
+                                },
+                                {
+                                  "id": "6",
+                                  "title": "BiS",
+                                  "description": {
+                                    "root": {
+                                      "type": "root",
+                                      "children": [
+                                        {
+                                          "type": "paragraph",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "text": "BiS description."
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "childrenIds": []
+                                },
+                                {
+                                  "id": "7",
+                                  "title": "My Character",
+                                  "description": "",
+                                  "childrenIds": []
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "id": "sect-overview",
+                            "__typename": "NgfDocumentCmWidgetRichTextSimplifiedV2",
+                            "data": {
+                              "title": "Build Overview",
+                              "simplifiedContent": {
+                                "root": {
+                                  "type": "root",
+                                  "children": [
+                                    {
+                                      "type": "paragraph",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "text": "Overview paragraph one."
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "paragraph",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "text": "Overview paragraph two."
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "id": "sect-how-plays",
+                            "__typename": "NgfDocumentCmWidgetRichTextSimplifiedV2",
+                            "data": {
+                              "title": "How it Plays",
+                              "simplifiedContent": {
+                                "root": {
+                                  "type": "root",
+                                  "children": [
+                                    {
+                                      "type": "paragraph",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "text": "Clear packs with Shroud then Sandblast."
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "id": "sect-how-scales",
+                            "__typename": "NgfDocumentCmWidgetRichTextSimplifiedV2",
+                            "data": {
+                              "title": "How it Scales",
+                              "simplifiedContent": {
+                                "root": {
+                                  "type": "root",
+                                  "children": [
+                                    {
+                                      "type": "paragraph",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "text": "Scales with critical damage and attack speed."
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "id": "sect-faq",
+                            "__typename": "NgfDocumentCmWidgetRichTextSimplifiedV2",
+                            "data": {
+                              "title": "FAQ",
+                              "simplifiedContent": {
+                                "root": {
+                                  "type": "root",
+                                  "children": [
+                                    {
+                                      "type": "heading",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "text": "Is it cheap?"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "paragraph",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "text": "Yes, start with rares."
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "id": "sect-asc",
+                            "__typename": "NgfDocumentCmWidgetRichTextSimplifiedV2",
+                            "data": {
+                              "title": "Ascendancy",
+                              "simplifiedContent": {
+                                "root": {
+                                  "type": "root",
+                                  "children": [
+                                    {
+                                      "type": "paragraph",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "text": "Take First Blood first, then Reaper's Touch."
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "id": "sect-strengths",
+                            "__typename": "NgfDocumentCmWidgetStrengthsAndWeaknessesV1",
+                            "data": {
+                              "strengths": {
+                                "root": {
+                                  "type": "root",
+                                  "children": [
+                                    {
+                                      "type": "paragraph",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "text": "- Fast mapping"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "paragraph",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "text": "- Cheap to start"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              },
+                              "weaknesses": {
+                                "root": {
+                                  "type": "root",
+                                  "children": [
+                                    {
+                                      "type": "paragraph",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "text": "- Squishy early"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "id": "widget-equip-1",
+                            "data": {
+                              "descriptionPoeEquipment": "Equip resistance rares while leveling."
+                            }
+                          },
+                          {
+                            "id": "widget-skills-1",
+                            "data": {
+                              "descriptionPoeSkillGems": {
+                                "value": {
+                                  "root": {
+                                    "type": "root",
+                                    "children": [
+                                      {
+                                        "type": "heading",
+                                        "children": [
+                                          {
+                                            "type": "text",
+                                            "text": "Clear Rotation:"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "paragraph",
+                                        "children": [
+                                          {
+                                            "type": "text",
+                                            "text": "1. Shroud -> 2. Sandblast -> 3. Dagger Stab\nUse Shroud to enter stealth."
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "id": "widget-passive-1",
+                            "data": {
+                              "descriptionPoe2PassiveTree": "Prioritise attack speed nodes."
+                            }
+                          },
+                          {
+                            "id": "widget-atlas-1",
+                            "data": {
+                              "descriptionPoe2AtlasTree": "Take farming atlas nodes."
+                            }
+                          },
+                          {
+                            "id": "widget-squire-1",
+                            "data": {
+                              "descriptionPoeSquire": "Squire note text."
+                            }
+                          },
+                          {
+                            "id": "widget-equip-2",
+                            "data": {
+                              "descriptionPoeEquipment": {
+                                "root": {
+                                  "type": "root",
+                                  "children": [
+                                    {
+                                      "type": "paragraph",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "text": "Cap resistances before maps."
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "id": "widget-skills-2",
+                            "data": {
+                              "descriptionPoeSkillGems": {
+                                "value": {
+                                  "root": {
+                                    "type": "root",
+                                    "children": [
+                                      {
+                                        "type": "heading",
+                                        "children": [
+                                          {
+                                            "type": "text",
+                                            "text": "Single Target Priority:"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "paragraph",
+                                        "children": [
+                                          {
+                                            "type": "text",
+                                            "text": "Shroud > Sandblast\nKeep charges up."
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "id": "pob-widget",
+                            "__typename": "Poe2DocumentUgWidgetPoBImportV1",
+                            "data": {
+                              "pobCode": ""
+                            }
+                          }
+                        ],
+                        "data": {
+                          "name": "Shadow Daggers Leveling Build",
+                          "buildVariants": {
+                            "values": [
+                              {
+                                "id": "1",
+                                "passiveTree": {
+                                  "mainTree": {
+                                    "selectedSlugs": [
+                                      "node-55",
+                                      "node-94",
+                                      "node-116",
+                                      "node-336",
+                                      "node-1207",
+                                      "node-722",
+                                      "node-1433",
+                                      "node-1200",
+                                      "node-1207"
+                                    ],
+                                    "priorityList": [
+                                      {
+                                        "slug": "node-55",
+                                        "name": "Fast Acting Toxins",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-94",
+                                        "name": "Efficient Killing",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-99999",
+                                        "name": "Missing Node",
+                                        "type": "notable"
+                                      }
+                                    ]
+                                  },
+                                  "set1Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "set2Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "set3Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "ascendancyTree": {
+                                    "selectedSlugs": [],
+                                    "priorityList": []
+                                  },
+                                  "attributeNodes": [
+                                    {
+                                      "attribute": "strength",
+                                      "nodeSlug": "node-1207"
+                                    }
+                                  ],
+                                  "jewels": [
+                                    {
+                                      "jewelSlug": "jewel-unique-1",
+                                      "isUnique": true,
+                                      "nodeSlug": "node-55",
+                                      "poe2TradeRequest": {
+                                        "query": "{\"query\": {\"name\": \"Against the Darkness\"}}"
+                                      }
+                                    },
+                                    {
+                                      "jewelSlug": "rare-jewel-two",
+                                      "isUnique": false,
+                                      "nodeSlug": "node-94"
+                                    }
+                                  ],
+                                  "coins": [
+                                    {
+                                      "id": "coin-a"
+                                    },
+                                    {
+                                      "id": "coin-b"
+                                    }
+                                  ]
+                                },
+                                "equipment": {
+                                  "priorityList": [
+                                    {
+                                      "type": "Weapon",
+                                      "name": "Rare Dagger"
+                                    },
+                                    {
+                                      "name": "no type"
+                                    }
+                                  ]
+                                },
+                                "skillGems": {
+                                  "priorityGems": [
+                                    {
+                                      "name": "Shroud",
+                                      "parentActiveSkillGemSlug": "shroud",
+                                      "gemType": "Attack"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "id": "2",
+                                "passiveTree": {
+                                  "mainTree": {
+                                    "selectedSlugs": [
+                                      "node-94",
+                                      "node-116",
+                                      "node-336",
+                                      "node-1207",
+                                      "node-722",
+                                      "node-1433",
+                                      "node-1200",
+                                      "node-1207"
+                                    ],
+                                    "priorityList": [
+                                      {
+                                        "slug": "node-55",
+                                        "name": "Old Fast Toxins",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-94",
+                                        "name": "Efficient Killing",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-99999",
+                                        "name": "Missing Node",
+                                        "type": "notable"
+                                      }
+                                    ]
+                                  },
+                                  "set1Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "set2Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "set3Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "ascendancyTree": {
+                                    "selectedSlugs": [
+                                      "node-42761",
+                                      "node-32905",
+                                      "node-5571",
+                                      "node-11335",
+                                      "node-30904",
+                                      "node-21284"
+                                    ],
+                                    "priorityList": [
+                                      {
+                                        "slug": "node-32905",
+                                        "name": "Entwined Realities",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-5571",
+                                        "name": "The Unseen Path",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-30904",
+                                        "name": "Harmony Within",
+                                        "type": "notable"
+                                      }
+                                    ]
+                                  },
+                                  "attributeNodes": [
+                                    {
+                                      "attribute": "strength",
+                                      "nodeSlug": "node-1207"
+                                    }
+                                  ],
+                                  "jewels": [
+                                    {
+                                      "jewelSlug": "jewel-unique-1",
+                                      "isUnique": true,
+                                      "nodeSlug": "node-55",
+                                      "poe2TradeRequest": {
+                                        "query": "{\"query\": {\"name\": \"Against the Darkness\"}}"
+                                      }
+                                    },
+                                    {
+                                      "jewelSlug": "rare-jewel-two",
+                                      "isUnique": false,
+                                      "nodeSlug": "node-94"
+                                    }
+                                  ],
+                                  "coins": [
+                                    {
+                                      "id": "coin-a"
+                                    },
+                                    {
+                                      "id": "coin-b"
+                                    }
+                                  ]
+                                },
+                                "equipment": {
+                                  "priorityList": [
+                                    {
+                                      "type": "Weapon",
+                                      "name": "Rare Dagger"
+                                    },
+                                    {
+                                      "name": "no type"
+                                    }
+                                  ]
+                                },
+                                "skillGems": {
+                                  "priorityGems": [
+                                    {
+                                      "name": "Shroud",
+                                      "parentActiveSkillGemSlug": "shroud",
+                                      "gemType": "Attack"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "id": "4",
+                                "passiveTree": {
+                                  "mainTree": {
+                                    "selectedSlugs": [
+                                      "node-55",
+                                      "node-94",
+                                      "node-116",
+                                      "node-336",
+                                      "node-1207",
+                                      "node-722",
+                                      "node-1433",
+                                      "node-1200",
+                                      "node-1207"
+                                    ],
+                                    "priorityList": [
+                                      {
+                                        "slug": "node-55",
+                                        "name": "Fast Acting Toxins",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-94",
+                                        "name": "Efficient Killing",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-99999",
+                                        "name": "Missing Node",
+                                        "type": "notable"
+                                      }
+                                    ]
+                                  },
+                                  "set1Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "set2Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "set3Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "ascendancyTree": {
+                                    "selectedSlugs": [],
+                                    "priorityList": []
+                                  },
+                                  "attributeNodes": [
+                                    {
+                                      "attribute": "strength",
+                                      "nodeSlug": "node-1207"
+                                    }
+                                  ],
+                                  "jewels": [
+                                    {
+                                      "jewelSlug": "jewel-unique-1",
+                                      "isUnique": true,
+                                      "nodeSlug": "node-55",
+                                      "poe2TradeRequest": {
+                                        "query": "{\"query\": {\"name\": \"Against the Darkness\"}}"
+                                      }
+                                    },
+                                    {
+                                      "jewelSlug": "rare-jewel-two",
+                                      "isUnique": false,
+                                      "nodeSlug": "node-94"
+                                    }
+                                  ],
+                                  "coins": [
+                                    {
+                                      "id": "coin-a"
+                                    },
+                                    {
+                                      "id": "coin-b"
+                                    }
+                                  ]
+                                },
+                                "equipment": {
+                                  "priorityList": [
+                                    {
+                                      "type": "Weapon",
+                                      "name": "Rare Dagger"
+                                    },
+                                    {
+                                      "name": "no type"
+                                    }
+                                  ]
+                                },
+                                "skillGems": {
+                                  "priorityGems": [
+                                    {
+                                      "name": "Shroud",
+                                      "parentActiveSkillGemSlug": "shroud",
+                                      "gemType": "Attack"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "id": "5",
+                                "passiveTree": {
+                                  "mainTree": {
+                                    "selectedSlugs": [
+                                      "node-55",
+                                      "node-94",
+                                      "node-116",
+                                      "node-336",
+                                      "node-1207",
+                                      "node-722",
+                                      "node-1433",
+                                      "node-1200",
+                                      "node-1207"
+                                    ],
+                                    "priorityList": [
+                                      {
+                                        "slug": "node-55",
+                                        "name": "Fast Acting Toxins",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-94",
+                                        "name": "Efficient Killing",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-99999",
+                                        "name": "Missing Node",
+                                        "type": "notable"
+                                      }
+                                    ]
+                                  },
+                                  "set1Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "set2Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "set3Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "ascendancyTree": {
+                                    "selectedSlugs": [
+                                      "node-35535",
+                                      "node-62523",
+                                      "node-28745",
+                                      "node-56933",
+                                      "node-58646",
+                                      "node-28022",
+                                      "node-54512",
+                                      "node-46654"
+                                    ],
+                                    "priorityList": [
+                                      {
+                                        "slug": "node-62523",
+                                        "name": "Turning of the Seasons",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-28745",
+                                        "name": "Bringer of the Apocalypse",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-56933",
+                                        "name": "Druidic Champion",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-58646",
+                                        "name": "Reactive Growth",
+                                        "type": "notable"
+                                      }
+                                    ]
+                                  },
+                                  "attributeNodes": [
+                                    {
+                                      "attribute": "strength",
+                                      "nodeSlug": "node-1207"
+                                    }
+                                  ],
+                                  "jewels": [
+                                    {
+                                      "jewelSlug": "jewel-unique-1",
+                                      "isUnique": true,
+                                      "nodeSlug": "node-55",
+                                      "poe2TradeRequest": {
+                                        "query": "{\"query\": {\"name\": \"Against the Darkness\"}}"
+                                      }
+                                    },
+                                    {
+                                      "jewelSlug": "rare-jewel-two",
+                                      "isUnique": false,
+                                      "nodeSlug": "node-94"
+                                    }
+                                  ],
+                                  "coins": [
+                                    {
+                                      "id": "coin-a"
+                                    },
+                                    {
+                                      "id": "coin-b"
+                                    }
+                                  ]
+                                },
+                                "equipment": {
+                                  "priorityList": [
+                                    {
+                                      "type": "Weapon",
+                                      "name": "Rare Dagger"
+                                    },
+                                    {
+                                      "name": "no type"
+                                    }
+                                  ]
+                                },
+                                "skillGems": {
+                                  "priorityGems": [
+                                    {
+                                      "name": "Shroud",
+                                      "parentActiveSkillGemSlug": "shroud",
+                                      "gemType": "Attack"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "id": "uuid-crit",
+                                "passiveTree": {
+                                  "mainTree": {
+                                    "selectedSlugs": [
+                                      "node-55",
+                                      "node-94",
+                                      "node-116",
+                                      "node-336",
+                                      "node-1207",
+                                      "node-722",
+                                      "node-1433",
+                                      "node-1200",
+                                      "node-1207"
+                                    ],
+                                    "priorityList": [
+                                      {
+                                        "slug": "node-55",
+                                        "name": "Fast Acting Toxins",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-94",
+                                        "name": "Efficient Killing",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-99999",
+                                        "name": "Missing Node",
+                                        "type": "notable"
+                                      }
+                                    ]
+                                  },
+                                  "set1Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "set2Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "set3Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "ascendancyTree": {
+                                    "selectedSlugs": [
+                                      "node-35535",
+                                      "node-62523",
+                                      "node-28745",
+                                      "node-56933",
+                                      "node-58646",
+                                      "node-28022",
+                                      "node-54512",
+                                      "node-46654"
+                                    ],
+                                    "priorityList": [
+                                      {
+                                        "slug": "node-62523",
+                                        "name": "Turning of the Seasons",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-28745",
+                                        "name": "Bringer of the Apocalypse",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-56933",
+                                        "name": "Druidic Champion",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-58646",
+                                        "name": "Reactive Growth",
+                                        "type": "notable"
+                                      }
+                                    ]
+                                  },
+                                  "attributeNodes": [
+                                    {
+                                      "attribute": "strength",
+                                      "nodeSlug": "node-1207"
+                                    }
+                                  ],
+                                  "jewels": [
+                                    {
+                                      "jewelSlug": "jewel-unique-1",
+                                      "isUnique": true,
+                                      "nodeSlug": "node-55",
+                                      "poe2TradeRequest": {
+                                        "query": "{\"query\": {\"name\": \"Against the Darkness\"}}"
+                                      }
+                                    },
+                                    {
+                                      "jewelSlug": "rare-jewel-two",
+                                      "isUnique": false,
+                                      "nodeSlug": "node-94"
+                                    }
+                                  ],
+                                  "coins": [
+                                    {
+                                      "id": "coin-a"
+                                    },
+                                    {
+                                      "id": "coin-b"
+                                    }
+                                  ]
+                                },
+                                "equipment": {
+                                  "priorityList": [
+                                    {
+                                      "type": "Weapon",
+                                      "name": "Rare Dagger"
+                                    },
+                                    {
+                                      "name": "no type"
+                                    }
+                                  ]
+                                },
+                                "skillGems": {
+                                  "priorityGems": [
+                                    {
+                                      "name": "Shroud",
+                                      "parentActiveSkillGemSlug": "shroud",
+                                      "gemType": "Attack"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "id": "6",
+                                "passiveTree": {
+                                  "mainTree": {
+                                    "selectedSlugs": [
+                                      "node-55",
+                                      "node-94",
+                                      "node-116",
+                                      "node-336",
+                                      "node-1207",
+                                      "node-722",
+                                      "node-1433",
+                                      "node-1200",
+                                      "node-261",
+                                      "node-336",
+                                      "node-338",
+                                      "node-372",
+                                      "node-261",
+                                      "node-336",
+                                      "node-338",
+                                      "node-372",
+                                      "node-1207"
+                                    ],
+                                    "priorityList": [
+                                      {
+                                        "slug": "node-55",
+                                        "name": "Fast Acting Toxins",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-94",
+                                        "name": "Efficient Killing",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-99999",
+                                        "name": "Missing Node",
+                                        "type": "notable"
+                                      }
+                                    ]
+                                  },
+                                  "set1Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "set2Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "set3Tree": {
+                                    "selectedSlugs": []
+                                  },
+                                  "ascendancyTree": {
+                                    "selectedSlugs": [
+                                      "node-35535",
+                                      "node-62523",
+                                      "node-28745",
+                                      "node-56933",
+                                      "node-58646",
+                                      "node-28022",
+                                      "node-54512",
+                                      "node-46654"
+                                    ],
+                                    "priorityList": [
+                                      {
+                                        "slug": "node-62523",
+                                        "name": "Turning of the Seasons",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-28745",
+                                        "name": "Bringer of the Apocalypse",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-56933",
+                                        "name": "Druidic Champion",
+                                        "type": "notable"
+                                      },
+                                      {
+                                        "slug": "node-58646",
+                                        "name": "Reactive Growth",
+                                        "type": "notable"
+                                      }
+                                    ]
+                                  },
+                                  "attributeNodes": [
+                                    {
+                                      "attribute": "strength",
+                                      "nodeSlug": "node-1207"
+                                    }
+                                  ],
+                                  "jewels": [
+                                    {
+                                      "jewelSlug": "jewel-unique-1",
+                                      "isUnique": true,
+                                      "nodeSlug": "node-55",
+                                      "poe2TradeRequest": {
+                                        "query": "{\"query\": {\"name\": \"Against the Darkness\"}}"
+                                      }
+                                    },
+                                    {
+                                      "jewelSlug": "rare-jewel-two",
+                                      "isUnique": false,
+                                      "nodeSlug": "node-94"
+                                    }
+                                  ],
+                                  "coins": [
+                                    {
+                                      "id": "coin-a"
+                                    },
+                                    {
+                                      "id": "coin-b"
+                                    }
+                                  ]
+                                },
+                                "equipment": {
+                                  "priorityList": [
+                                    {
+                                      "type": "Weapon",
+                                      "name": "Rare Dagger"
+                                    },
+                                    {
+                                      "name": "no type"
+                                    }
+                                  ]
+                                },
+                                "skillGems": {}
+                              }
+                            ]
+                          },
+                          "pobCode": "VALID_POB_CODE_PLACEHOLDER",
+                          "previewVariantId": "uuid-crit",
+                          "questRewards": {
+                            "quests": [
+                              {
+                                "quest": {
+                                  "act": "Act 2",
+                                  "area": "Vastiri Plains",
+                                  "name": "Trail of Corruption"
+                                },
+                                "reward": {
+                                  "name": "Skill Point",
+                                  "bakedDescription": "Passive Skill Point",
+                                  "modifiers": [
+                                    "Passive Skill Point"
+                                  ]
+                                }
+                              },
+                              {
+                                "quest": {
+                                  "act": "Act 1",
+                                  "area": "Clearfell",
+                                  "name": "The Wounded Beast"
+                                },
+                                "reward": {
+                                  "name": "Skill Point",
+                                  "bakedDescription": "Passive Skill Point",
+                                  "modifiers": [
+                                    "Passive Skill Point"
+                                  ]
+                                }
+                              },
+                              {
+                                "quest": {
+                                  "act": "Act 4",
+                                  "area": "King's March",
+                                  "name": "Heart of the Tribe"
+                                },
+                                "reward": {
+                                  "name": "Captain Hartlin's Reward",
+                                  "bakedDescription": "Two Weapon Set Passive Skill Points, Skill Gem(Lv 13), Delirium Drop",
+                                  "modifiers": [
+                                    "Two Weapon Set Passive Skill Points",
+                                    "Skill Gem(Lv 13)",
+                                    "Delirium Drop"
+                                  ]
+                                }
+                              },
+                              {
+                                "quest": {
+                                  "act": "Act 5",
+                                  "area": "Jungle Ruins",
+                                  "name": "The Old Ways"
+                                },
+                                "reward": {
+                                  "name": "Baked Reward",
+                                  "bakedDescription": "Skill Gem(Lv 14), Rare Item",
+                                  "modifiers": []
+                                }
+                              },
+                              {
+                                "quest": {
+                                  "act": "Act 6",
+                                  "area": "Temple of Kopec",
+                                  "name": "Final Trial"
+                                },
+                                "reward": {
+                                  "name": "Single Modifier",
+                                  "bakedDescription": "raw",
+                                  "modifiers": [
+                                    "Two Weapon Set Passive Skill Points"
+                                  ]
+                                }
+                              },
+                              {
+                                "quest": {
+                                  "act": "Act 4",
+                                  "area": "Ardura Caravan",
+                                  "name": "Hidden Reward"
+                                },
+                                "reward": {
+                                  "name": "Empty",
+                                  "bakedDescription": "",
+                                  "modifiers": []
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

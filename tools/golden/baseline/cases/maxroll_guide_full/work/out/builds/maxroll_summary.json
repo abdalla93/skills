@@ -1,0 +1,2406 @@
+{
+  "source": "maxroll",
+  "url": "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+  "planner_url": "https://maxroll.gg/poe2/planner/5b9x6007",
+  "planner_id": "5b9x6007",
+  "meta": {
+    "source": "maxroll",
+    "name": "Plan Name",
+    "raw_name": "Plan Name",
+    "author": "Override Author",
+    "author_source": "cli",
+    "updated_at": "2026-12-17",
+    "updated_at_source": "page_observed_cli",
+    "page_updated_at": "2026-12-17",
+    "planner_timestamp": null,
+    "planner_date_utc": null,
+    "updated_at_note": null,
+    "published_at": null,
+    "slug": null,
+    "id": "5b9x6007",
+    "url": "https://maxroll.gg/poe2/build-guides/the-dagger-shadow-leveling-guide",
+    "planner_url": "https://maxroll.gg/poe2/planner/5b9x6007",
+    "description": "Outer planning description.",
+    "pob_code": null,
+    "pob_code_available": false
+  },
+  "route": {
+    "name": "Maxroll Shadow route",
+    "role": "primary",
+    "note": "Maxroll route note"
+  },
+  "strengths": "",
+  "weaknesses": "",
+  "guide_sections": [
+    {
+      "title": "Build Overview",
+      "text": "Welcome to the dagger shadow guide. Bold intro text."
+    },
+    {
+      "title": "How it Plays — Act 1 and 2 Skill Rotations",
+      "text": "Use Shroud before bosses. Then drop traps."
+    },
+    {
+      "title": "Ascendancy Overview",
+      "text": "Take Reaper's Touch first, then Dark Fortune."
+    },
+    {
+      "title": "FAQ",
+      "text": "Is this league starter viable?\nYes, it starts cheap.\n\nHow do I gear?\nCap resistances first."
+    },
+    {
+      "title": "End of Act 4: Dropping Traps and Getting Eclipse",
+      "text": "Drop traps and get Eclipse at level 52."
+    },
+    {
+      "title": "Experiment and Use Skills Situationally",
+      "text": "Try skills when gear allows."
+    },
+    {
+      "title": "If Things Go Wrong",
+      "text": "Adapt your setup."
+    },
+    {
+      "title": "What to Cut if you Want to Simplify",
+      "text": "Cut extra buttons for simpler play."
+    },
+    {
+      "title": "Notes on Gem Changes for 1.0",
+      "text": "Gem changes here."
+    },
+    {
+      "title": "IMPALE and DPS with SHADOW ASSAULT, Extract Impales with SANDBLAST (Swords)",
+      "text": "Endgame rotation notes."
+    },
+    {
+      "title": "Passive Skill Tree notes",
+      "text": "Tree path notes."
+    },
+    {
+      "title": "Guide changelog (recent updates)",
+      "text": "2026-12-18: Added Break Posture support.\n\n2026-12-17: Updated endgame gear.\n\n2026-12-16: Added leveling notes.\n\n2026-12-15: Initial guide."
+    }
+  ],
+  "article_markdown": "# Introduction\n\nWelcome to the dagger shadow guide. Bold intro text.\n# Act 1 and 2 Skill Rotations\n\nUse Shroud before bosses. Then drop traps.\n# Dagger Shadow basics\n\n- Step one\n- Step two\n# Assassin Ascendancy Points Overview\n\nTake Reaper's Touch first, then Dark Fortune.\n# End of Act 4: Dropping Traps and Getting Eclipse\n\nDrop traps and get Eclipse at level 52.\n# Experiment and Use Skills Situationally\n\nTry skills when gear allows.\n# If Things Go Wrong\n\nAdapt your setup.\n# What to Cut if you Want to Simplify\n\nCut extra buttons for simpler play.\n# Notes on Gem Changes for 1.0\n\nGem changes here. The Dagger Shadow Leveling Guide Skill Progression starts later.\n# IMPALE and DPS with SHADOW ASSAULT, Extract Impales with SANDBLAST (Swords)\n\nEndgame rotation notes.\n# Passive Skill Tree\n\nTree path notes. Build Variants details removed.\n# What is this?\n\nArticle FAQ answer.\n# Video Showcase\n\nVideo names.",
+  "stages": [
+    {
+      "number": 1,
+      "code": "01",
+      "profile": "Leveling",
+      "title": "Leveling",
+      "label": "Leveling",
+      "slug": "shadow-01-leveling-v2",
+      "id": "p1",
+      "level": null,
+      "level_range": null,
+      "level_range_source": "unknown",
+      "level_range_origin": null,
+      "level_note": null,
+      "min_level": null,
+      "max_level": null,
+      "profile_build_metadata": null,
+      "variant_type": "leveling",
+      "parallel_group": null,
+      "is_default": true,
+      "files": {
+        "build": "shadow-01-leveling-v2.build"
+      },
+      "ascendancy": "Shadow1",
+      "ascendancy_name": "Assassin (Shadow)",
+      "description": null,
+      "widget_notes": {
+        "skills": "Clear Rotation- Shroud (Opener hint) -> Shrapnel Trap (Clear rotation) -> Sandblast (Boss)Rotation description text.",
+        "ascendancy": "Take Veil of Night and Elusive Shade first. Allocate Prospero's Coins.",
+        "equipment": "Damage Solves Everything. Cap resistances while leveling.",
+        "passives": "Passive Skill Tree: path to Fast Acting Toxins then Efficient Killing."
+      },
+      "rotations": [
+        {
+          "label": "Clear Rotation",
+          "sequence": [
+            {
+              "name": "Shroud",
+              "hint": "Opener hint",
+              "phase": "opener",
+              "id": "o0"
+            },
+            {
+              "name": "Shrapnel Trap",
+              "hint": "Clear rotation",
+              "phase": "loop",
+              "id": "l0"
+            },
+            {
+              "name": "Sandblast",
+              "hint": "Boss",
+              "phase": "loop",
+              "id": "l1"
+            }
+          ]
+        }
+      ],
+      "stale_note_nodes": [
+        {
+          "widget": "ascendancy",
+          "phrase": "Veil of Night and Elusive Shade",
+          "suggestions": [],
+          "context": "Take Veil of Night and Elusive Shade first. Allocate Prospero's Coins."
+        },
+        {
+          "widget": "ascendancy",
+          "phrase": "Prospero's Coins",
+          "suggestions": [
+            "Prospero's Due",
+            "Prospero's Pact",
+            "Prospero's Blade"
+          ],
+          "context": "Take Veil of Night and Elusive Shade first. Allocate Prospero's Coins."
+        }
+      ],
+      "counts": {
+        "total": 24,
+        "main": 20,
+        "weapon_set_1": 2,
+        "weapon_set_2": 2,
+        "weapon_set_3": 0,
+        "ascendancy_nodes": 6,
+        "ascendancy_notables": [
+          "Reaper's Touch",
+          "Soul Collector",
+          "Lethal Venom",
+          "Marked for Death",
+          "Prospero's Blade"
+        ],
+        "notables": 4,
+        "keystones": [
+          "Zealot's Oath",
+          "Ritual Cadence"
+        ],
+        "regular_points": 18
+      },
+      "tree_matches_guide_state": {
+        "main": true,
+        "set1": true,
+        "set2": true
+      },
+      "dropped_passives": 0,
+      "validation": {
+        "errors": [],
+        "warnings": [
+          "support gem id not in bundled gem database: Metadata/Items/Gems/SupportGemBreakPosture",
+          "support gem id not in bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo",
+          "support gem id not in bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo"
+        ]
+      },
+      "passives": {
+        "main": [
+          {
+            "id": "ailments38",
+            "num": 55,
+            "name": "Fast Acting Toxins",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "Damaging Ailments deal damage 12% faster"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "mana_regeneration49",
+            "num": 94,
+            "name": "Efficient Killing",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased Mana Regeneration Rate",
+              "Recover 2% of maximum Mana on Kill"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "energy_shield34_",
+            "num": 116,
+            "name": "Insightfulness",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "18% increased maximum Energy Shield",
+              "12% increased Mana Regeneration Rate",
+              "6% increased Intelligence"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "cold_penetration22",
+            "num": 336,
+            "name": "Storm Swell",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "Damage Penetrates 15% Cold Resistance",
+              "Damage Penetrates 8% Lightning Resistance"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "passive_keystone_zealots_oath",
+            "num": 52,
+            "name": "Zealot's Oath",
+            "notable": false,
+            "keystone": true,
+            "ascendancy": null,
+            "stats": [
+              "Excess Life Recovery from Regeneration is applied to Energy Shield\nEnergy Shield does not Recharge"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "passive_keystone_auto_invocation",
+            "num": 11230,
+            "name": "Ritual Cadence",
+            "notable": false,
+            "keystone": true,
+            "ascendancy": null,
+            "stats": [
+              "Invocation Skills instead Trigger Spells every 2 seconds\nInvocation Skills cannot gain Energy while Triggering Spells\nInvoked Spells consume 50% less Energy"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "strength18",
+            "num": 1207,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "dexterity46",
+            "num": 722,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "intelligence49",
+            "num": 1433,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "attributes70",
+            "num": 1200,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "lightning14",
+            "num": 4,
+            "name": "Shock Chance",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased chance to Shock"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "blind2",
+            "num": 60,
+            "name": "Blind Effect",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "20% increased Blind Effect"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "chill_and_freeze19_",
+            "num": 65,
+            "name": "Freeze Buildup",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased Freeze Buildup"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "physical58",
+            "num": 71,
+            "name": "Physical Damage and Reduced Duration",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "4% reduced Skill Effect Duration",
+              "8% increased Physical Damage"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyShadow1Start",
+            "num": 5162,
+            "name": "Assassin",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": "Shadow1",
+            "stats": [],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyShadow1Notable1",
+            "num": 12799,
+            "name": "Reaper's Touch",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Shadow1",
+            "stats": [
+              "Gain 1 Reaper's Touch per Power of slain Rare or Unique Enemies",
+              "15% more Damage against Rare and Unique enemies"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyShadow1Notable2",
+            "num": 29307,
+            "name": "Soul Collector",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Shadow1",
+            "stats": [
+              "Gain 1 Killstreak per Power of slain enemies"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyShadow1Notable3",
+            "num": 22050,
+            "name": "Lethal Venom",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Shadow1",
+            "stats": [
+              "Poisons you inflict deal Damage 30% faster",
+              "Cannot inflict non-Necrotic Poison on targets already inflicted with non-Necrotic Poison",
+              "Non-Necrotic Poison you inflict has 50% chance to be re-inflicted as Necrotic Poison after expiring, with an unscalable duration of 16 seconds"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyShadow1Notable4",
+            "num": 20159,
+            "name": "Marked for Death",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Shadow1",
+            "stats": [
+              "Grants Skill: Assassin's Mark"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyShadow1Notable5",
+            "num": 1053,
+            "name": "Prospero's Blade",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Shadow1",
+            "stats": [
+              "Unlocks: Soul Contracts\nUnique Bosses drop Prospero's Coins when slain\nYou can equip up to 2 Prospero's Coins"
+            ],
+            "weapon_set": null
+          }
+        ],
+        "weapon_set_1": [
+          {
+            "id": "minion_offence41",
+            "num": 95,
+            "name": "Minion Damage",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "Minions deal 10% increased Damage"
+            ],
+            "weapon_set": 1
+          },
+          {
+            "id": "attack_speed2_",
+            "num": 97,
+            "name": "Attack Speed",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "3% increased Attack Speed"
+            ],
+            "weapon_set": 1
+          }
+        ],
+        "weapon_set_2": [
+          {
+            "id": "elemental27",
+            "num": 144,
+            "name": "Elemental Damage and Freeze Buildup",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "10% increased Freeze Buildup",
+              "8% increased Elemental Damage"
+            ],
+            "weapon_set": 2
+          },
+          {
+            "id": "accuracy6",
+            "num": 151,
+            "name": "Frenzy Charge Duration",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "20% increased Frenzy Charge Duration"
+            ],
+            "weapon_set": 2
+          }
+        ],
+        "weapon_set_3": []
+      },
+      "priorities": {
+        "main": [],
+        "ascendancy": []
+      },
+      "allocation_steps": [
+        {
+          "order": 0,
+          "step": 1,
+          "weapon_set": 1,
+          "id": "ailments38",
+          "name": "Fast Acting Toxins",
+          "next": "next"
+        },
+        {
+          "order": 1,
+          "step": 2,
+          "weapon_set": null,
+          "id": "mana_regeneration49",
+          "name": "Efficient Killing",
+          "next": "Efficient Killing"
+        },
+        {
+          "order": 2,
+          "step": 3,
+          "weapon_set": null,
+          "id": "energy_shield34_",
+          "name": "Insightfulness",
+          "next": "Insightfulness"
+        },
+        {
+          "order": 3,
+          "step": 4,
+          "weapon_set": 1,
+          "id": "cold_penetration22",
+          "name": "Storm Swell",
+          "next": "next"
+        },
+        {
+          "order": 4,
+          "step": 5,
+          "weapon_set": null,
+          "id": "passive_keystone_zealots_oath",
+          "name": "Zealot's Oath",
+          "next": "Zealot's Oath"
+        },
+        {
+          "order": 5,
+          "step": 6,
+          "weapon_set": null,
+          "id": "passive_keystone_auto_invocation",
+          "name": "Ritual Cadence",
+          "next": "Ritual Cadence"
+        },
+        {
+          "order": 6,
+          "step": 7,
+          "weapon_set": 1,
+          "id": "strength18",
+          "name": "Attribute",
+          "next": "next"
+        },
+        {
+          "order": 7,
+          "step": 8,
+          "weapon_set": null,
+          "id": "dexterity46",
+          "name": "Attribute",
+          "next": "Attribute"
+        },
+        {
+          "order": 8,
+          "step": 9,
+          "weapon_set": null,
+          "id": "intelligence49",
+          "name": "Attribute",
+          "next": "Attribute"
+        },
+        {
+          "order": 9,
+          "step": 10,
+          "weapon_set": 1,
+          "id": "attributes70",
+          "name": "Attribute",
+          "next": "next"
+        },
+        {
+          "order": 10,
+          "step": 11,
+          "weapon_set": null,
+          "id": "lightning14",
+          "name": "Shock Chance",
+          "next": "Shock Chance"
+        },
+        {
+          "order": 11,
+          "step": 12,
+          "weapon_set": null,
+          "id": "blind2",
+          "name": "Blind Effect",
+          "next": "Blind Effect"
+        },
+        {
+          "order": 12,
+          "step": 13,
+          "weapon_set": 1,
+          "id": "chill_and_freeze19_",
+          "name": "Freeze Buildup",
+          "next": "next"
+        },
+        {
+          "order": 13,
+          "step": 14,
+          "weapon_set": null,
+          "id": "physical58",
+          "name": "Physical Damage and Reduced Duration",
+          "next": "Physical Damage and Reduced Duration"
+        },
+        {
+          "order": 14,
+          "step": 5,
+          "weapon_set": null,
+          "id": "AscendancyShadow1Start",
+          "name": "Assassin",
+          "next": "ascendancy"
+        },
+        {
+          "order": 15,
+          "step": 6,
+          "weapon_set": null,
+          "id": "AscendancyShadow1Notable1",
+          "name": "Reaper's Touch",
+          "next": "ascendancy"
+        },
+        {
+          "order": 16,
+          "step": 7,
+          "weapon_set": null,
+          "id": "AscendancyShadow1Notable2",
+          "name": "Soul Collector",
+          "next": "ascendancy"
+        },
+        {
+          "order": 17,
+          "step": 8,
+          "weapon_set": null,
+          "id": "AscendancyShadow1Notable3",
+          "name": "Lethal Venom",
+          "next": "ascendancy"
+        },
+        {
+          "order": 18,
+          "step": 9,
+          "weapon_set": null,
+          "id": "AscendancyShadow1Notable4",
+          "name": "Marked for Death",
+          "next": "ascendancy"
+        },
+        {
+          "order": 19,
+          "step": 10,
+          "weapon_set": null,
+          "id": "AscendancyShadow1Notable5",
+          "name": "Prospero's Blade",
+          "next": "ascendancy"
+        },
+        {
+          "order": 20,
+          "step": 20,
+          "weapon_set": 1,
+          "id": "minion_offence41",
+          "name": "Minion Damage",
+          "next": "ws"
+        },
+        {
+          "order": 21,
+          "step": 21,
+          "weapon_set": 2,
+          "id": "elemental27",
+          "name": "Elemental Damage and Freeze Buildup",
+          "next": null
+        }
+      ],
+      "skills": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemShroud",
+          "name": "Shroud",
+          "level_interval": [
+            0,
+            15
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemAbidingHex",
+              "name": "Abiding Hex"
+            },
+            {
+              "id": "Metadata/Items/Gems/SupportGemBreakPosture",
+              "name": "SupportGemBreakPosture"
+            }
+          ],
+          "additional_text": "Use Shroud before packs and bosses."
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemSandblast",
+          "name": "Sandblast",
+          "level_interval": [
+            16,
+            32
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemAbidingHex",
+              "name": "Abiding Hex"
+            },
+            {
+              "id": "Metadata/Items/Gem/SupportGemMartialTempo",
+              "name": "SupportGemMartialTempo"
+            }
+          ],
+          "additional_text": "Main clear skill."
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemSpark",
+          "name": "Spark",
+          "level_interval": [
+            33,
+            44
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gems/SkillGemAddedFireDamageSupport",
+              "name": "Fire Attunement"
+            }
+          ],
+          "additional_text": "Single target option."
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemPlayerDefaultDagger",
+          "name": "Dagger Stab",
+          "level_interval": [
+            54,
+            100
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemMartialTempo",
+              "name": "SupportGemMartialTempo"
+            }
+          ],
+          "additional_text": "Auto attack fallback."
+        }
+      ],
+      "skill_priority": [],
+      "equipment_priority": [],
+      "inventory_slots": [
+        {
+          "inventory_id": "Weapon1",
+          "level_interval": [
+            0,
+            9
+          ],
+          "additional_text": "RARE - Simple Dagger\n+10 to Strength"
+        },
+        {
+          "inventory_id": "Offhand1",
+          "level_interval": [
+            0,
+            9
+          ],
+          "additional_text": "RARE - Buckler\n+10% Block Chance"
+        },
+        {
+          "inventory_id": "Helm1",
+          "level_interval": [
+            0,
+            9
+          ],
+          "additional_text": "MAGIC - Face Mask\n+5 to Dexterity"
+        },
+        {
+          "inventory_id": "Flask1",
+          "slot_x": 0,
+          "level_interval": [
+            0,
+            9
+          ],
+          "additional_text": "NORMAL - Life Flask\nRecovers 100 Life"
+        },
+        {
+          "inventory_id": "Trinket1",
+          "slot_x": 2,
+          "level_interval": [
+            0,
+            9
+          ],
+          "additional_text": "NORMAL - Charm\n+2% Fire Resistance"
+        },
+        {
+          "inventory_id": "Weapon1",
+          "level_interval": [
+            10,
+            49
+          ],
+          "additional_text": "RARE - Simple Dagger\n+10 to Strength"
+        },
+        {
+          "inventory_id": "Offhand1",
+          "level_interval": [
+            10,
+            49
+          ],
+          "additional_text": "RARE - Buckler\n+10% Block Chance"
+        },
+        {
+          "inventory_id": "Helm1",
+          "level_interval": [
+            10,
+            49
+          ],
+          "additional_text": "MAGIC - Face Mask\n+5 to Dexterity"
+        },
+        {
+          "inventory_id": "Flask1",
+          "slot_x": 0,
+          "level_interval": [
+            10,
+            49
+          ],
+          "additional_text": "NORMAL - Life Flask\nRecovers 100 Life"
+        },
+        {
+          "inventory_id": "Trinket1",
+          "slot_x": 2,
+          "level_interval": [
+            10,
+            49
+          ],
+          "additional_text": "NORMAL - Charm\n+2% Fire Resistance"
+        },
+        {
+          "inventory_id": "Weapon1",
+          "level_interval": [
+            50,
+            64
+          ],
+          "additional_text": "RARE - Simple Dagger\n+10 to Strength"
+        },
+        {
+          "inventory_id": "Offhand1",
+          "level_interval": [
+            50,
+            64
+          ],
+          "additional_text": "RARE - Buckler\n+10% Block Chance"
+        },
+        {
+          "inventory_id": "Helm1",
+          "level_interval": [
+            50,
+            64
+          ],
+          "additional_text": "MAGIC - Face Mask\n+5 to Dexterity"
+        },
+        {
+          "inventory_id": "Flask1",
+          "slot_x": 0,
+          "level_interval": [
+            50,
+            64
+          ],
+          "additional_text": "NORMAL - Life Flask\nRecovers 100 Life"
+        },
+        {
+          "inventory_id": "Trinket1",
+          "slot_x": 2,
+          "level_interval": [
+            50,
+            64
+          ],
+          "additional_text": "NORMAL - Charm\n+2% Fire Resistance"
+        },
+        {
+          "inventory_id": "Weapon1",
+          "level_interval": [
+            65,
+            100
+          ],
+          "additional_text": "RARE - Simple Dagger\n+10 to Strength"
+        },
+        {
+          "inventory_id": "Offhand1",
+          "level_interval": [
+            65,
+            100
+          ],
+          "additional_text": "RARE - Buckler\n+10% Block Chance"
+        },
+        {
+          "inventory_id": "Helm1",
+          "level_interval": [
+            65,
+            100
+          ],
+          "additional_text": "MAGIC - Face Mask\n+5 to Dexterity"
+        },
+        {
+          "inventory_id": "Flask1",
+          "slot_x": 0,
+          "level_interval": [
+            65,
+            100
+          ],
+          "additional_text": "NORMAL - Life Flask\nRecovers 100 Life"
+        },
+        {
+          "inventory_id": "Trinket1",
+          "slot_x": 2,
+          "level_interval": [
+            65,
+            100
+          ],
+          "additional_text": "NORMAL - Charm\n+2% Fire Resistance"
+        }
+      ],
+      "gear_reference": null,
+      "gear_hints_missing": false,
+      "gear_injected": false,
+      "anomalies": [
+        {
+          "type": "stale_widget_note_nodes",
+          "message": "Planner widget note(s) mention node names that do not exist in the GGG 1.0 passive tree: 'Veil of Night and Elusive Shade', 'Prospero's Coins' (closest 1.0 nodes: Prospero's Due, Prospero's Pact, Prospero's Blade). The allocated ascendancy notables in this .build are: Reaper's Touch, Soul Collector, Lethal Venom, Marked for Death, Prospero's Blade. Treat the widget note text as stale and follow the allocated nodes/cross-check in game."
+        },
+        {
+          "type": "support_gem_not_in_bundled_db",
+          "message": "Support gem id(s) not in the bundled gem database: Metadata/Items/Gems/SupportGemBreakPosture, Metadata/Items/Gem/SupportGemMartialTempo. These ids come straight from Maxroll's export/build data (newer 1.0 gems than the bundled PoB2 gem DB); the validator keeps them and warns. Verify their names/stats in the live client."
+        },
+        {
+          "type": "ascendancy_frontloaded",
+          "message": "This non-final 01 export lists 6 ascendancy entries (Reaper's Touch, Soul Collector, Lethal Venom, Marked for Death, Prospero's Blade plus smalls), but only 4 ascendancy points are obtainable during the campaign (first two trials: 2 + 2). Follow the guide's early picks first and add the remaining ascendancy nodes as you complete the later trials; the final endgame stage export carries the full 8/8 set."
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "number": 2,
+      "code": "02",
+      "profile": "Maps Lv 20-40",
+      "title": "Early Maps",
+      "label": "Early Maps",
+      "slug": "shadow-02-early-maps-v2",
+      "id": "p2",
+      "level": 40,
+      "level_range": "20-40",
+      "level_range_source": "derived",
+      "level_range_origin": "config",
+      "level_note": "Derived maps band.",
+      "min_level": 20,
+      "max_level": 40,
+      "profile_build_metadata": null,
+      "variant_type": null,
+      "parallel_group": null,
+      "is_default": false,
+      "files": {
+        "build": "shadow-02-early-maps-v2.build"
+      },
+      "ascendancy": "Shadow1",
+      "ascendancy_name": "Assassin (Shadow)",
+      "description": null,
+      "widget_notes": {},
+      "rotations": [],
+      "stale_note_nodes": [],
+      "counts": {
+        "total": 9,
+        "main": 9,
+        "weapon_set_1": 0,
+        "weapon_set_2": 0,
+        "weapon_set_3": 0,
+        "ascendancy_nodes": 0,
+        "ascendancy_notables": [],
+        "notables": 4,
+        "keystones": [],
+        "regular_points": 9
+      },
+      "tree_matches_guide_state": {
+        "main": true,
+        "set1": true,
+        "set2": true
+      },
+      "dropped_passives": 0,
+      "validation": {
+        "errors": [],
+        "warnings": [
+          "support gem id not in bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo"
+        ]
+      },
+      "passives": {
+        "main": [
+          {
+            "id": "ailments38",
+            "num": 55,
+            "name": "Fast Acting Toxins",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "Damaging Ailments deal damage 12% faster"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "mana_regeneration49",
+            "num": 94,
+            "name": "Efficient Killing",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased Mana Regeneration Rate",
+              "Recover 2% of maximum Mana on Kill"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "energy_shield34_",
+            "num": 116,
+            "name": "Insightfulness",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "18% increased maximum Energy Shield",
+              "12% increased Mana Regeneration Rate",
+              "6% increased Intelligence"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "cold_penetration22",
+            "num": 336,
+            "name": "Storm Swell",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "Damage Penetrates 15% Cold Resistance",
+              "Damage Penetrates 8% Lightning Resistance"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "strength18",
+            "num": 1207,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "dexterity46",
+            "num": 722,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "lightning14",
+            "num": 4,
+            "name": "Shock Chance",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased chance to Shock"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "blind2",
+            "num": 60,
+            "name": "Blind Effect",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "20% increased Blind Effect"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "chill_and_freeze19_",
+            "num": 65,
+            "name": "Freeze Buildup",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased Freeze Buildup"
+            ],
+            "weapon_set": null
+          }
+        ],
+        "weapon_set_1": [],
+        "weapon_set_2": [],
+        "weapon_set_3": []
+      },
+      "priorities": {
+        "main": [],
+        "ascendancy": []
+      },
+      "allocation_steps": [],
+      "skills": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemSandblast",
+          "name": "Sandblast",
+          "level_interval": [
+            20,
+            40
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemAbidingHex",
+              "name": "Abiding Hex"
+            },
+            {
+              "id": "Metadata/Items/Gems/SkillGemAddedFireDamageSupport",
+              "name": "Fire Attunement"
+            }
+          ],
+          "additional_text": "Maps main skill."
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemShroud",
+          "name": "Shroud",
+          "level_interval": [
+            20,
+            40
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemMartialTempo",
+              "name": "SupportGemMartialTempo"
+            }
+          ],
+          "additional_text": null
+        }
+      ],
+      "skill_priority": [],
+      "equipment_priority": [],
+      "inventory_slots": [
+        {
+          "inventory_id": "Weapon1",
+          "level_interval": [
+            20,
+            40
+          ],
+          "additional_text": "RARE - Maps Dagger\n+15 to Strength"
+        },
+        {
+          "inventory_id": "Flask1",
+          "slot_x": 0,
+          "level_interval": [
+            20,
+            40
+          ],
+          "additional_text": "NORMAL - Life Flask\nRecovers 120 Life"
+        },
+        {
+          "inventory_id": "Trinket1",
+          "slot_x": 2,
+          "level_interval": [
+            20,
+            40
+          ],
+          "additional_text": "NORMAL - Stone Charm\n+5% Stun Threshold"
+        }
+      ],
+      "gear_reference": null,
+      "gear_hints_missing": false,
+      "gear_injected": false,
+      "anomalies": [
+        {
+          "type": "support_gem_not_in_bundled_db",
+          "message": "Support gem id(s) not in the bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo. These ids come straight from Maxroll's export/build data (newer 1.0 gems than the bundled PoB2 gem DB); the validator keeps them and warns. Verify their names/stats in the live client."
+        },
+        {
+          "type": "missing_ascendancy",
+          "message": "This export lists 0 ascendancy nodes while 01 (Leveling) lists 6 (Reaper's Touch, Soul Collector, Lethal Venom, Marked for Death, Prospero's Blade). The profile uses the same ascendancy; keep the ascendancy points from that stage and finish the remaining points in the endgame trials. Do not read the omission as a respec."
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "number": 3,
+      "code": "03a",
+      "profile": "Endgame",
+      "title": "Endgame",
+      "label": "Endgame",
+      "slug": "shadow-03a-endgame-v2",
+      "id": "p3",
+      "level": 65,
+      "level_range": "65+",
+      "level_range_source": "explicit",
+      "level_range_origin": "planner profile metadata",
+      "level_note": "Maxroll planner profile metadata buildMetadata.minLevel = 65; the planner's export panel labels this profile 'Lv.65+'.",
+      "min_level": 65,
+      "max_level": null,
+      "profile_build_metadata": {
+        "minLevel": 65
+      },
+      "variant_type": "endgame",
+      "parallel_group": "endgame",
+      "is_default": false,
+      "files": {
+        "build": "shadow-03a-endgame-v2.build"
+      },
+      "ascendancy": "Shadow1",
+      "ascendancy_name": "Assassin (Shadow)",
+      "description": null,
+      "widget_notes": {
+        "skills": "Single Target- Shroud (Opener hint) -> Sandblast (Opener hint) -> Shrapnel Trap (Clear rotation) -> Dagger Stab (Boss)Rotation description text.",
+        "ascendancy": "Reaper's Contract leads to Elusive Shade and Dark Fortune; allocated Prospero's Blade and Reaper's Touch.",
+        "equipment": "Prospero's Coins fund the build; Swords for Sandblast tech; Mana Sustain.",
+        "passives": "Passive Skill Tree: red daggers and green swords note."
+      },
+      "rotations": [
+        {
+          "label": "Single Target",
+          "sequence": [
+            {
+              "name": "Shroud",
+              "hint": "Opener hint",
+              "phase": "opener",
+              "id": "o0"
+            },
+            {
+              "name": "Sandblast",
+              "hint": "Opener hint",
+              "phase": "opener",
+              "id": "o1"
+            },
+            {
+              "name": "Shrapnel Trap",
+              "hint": "Clear rotation",
+              "phase": "loop",
+              "id": "l0"
+            },
+            {
+              "name": "Dagger Stab",
+              "hint": "Boss",
+              "phase": "loop",
+              "id": "l1"
+            }
+          ]
+        }
+      ],
+      "stale_note_nodes": [
+        {
+          "widget": "ascendancy",
+          "phrase": "Reaper's Contract",
+          "suggestions": [
+            "Reaper's Touch",
+            "Heavy Contact",
+            "Clever Construction"
+          ],
+          "context": "Reaper's Contract leads to Elusive Shade and Dark Fortune; allocated Prospero's Blade and Reaper's Touch."
+        },
+        {
+          "widget": "ascendancy",
+          "phrase": "Elusive Shade and Dark Fortune",
+          "suggestions": [],
+          "context": "Reaper's Contract leads to Elusive Shade and Dark Fortune; allocated Prospero's Blade and Reaper's Touch."
+        },
+        {
+          "widget": "ascendancy",
+          "phrase": "Prospero's Blade and Reaper's Touch",
+          "suggestions": [
+            "Prospero's Blade"
+          ],
+          "context": "Reaper's Contract leads to Elusive Shade and Dark Fortune; allocated Prospero's Blade and Reaper's Touch."
+        }
+      ],
+      "counts": {
+        "total": 28,
+        "main": 21,
+        "weapon_set_1": 3,
+        "weapon_set_2": 3,
+        "weapon_set_3": 1,
+        "ascendancy_nodes": 8,
+        "ascendancy_notables": [
+          "Reaper's Touch",
+          "Soul Collector",
+          "Lethal Venom",
+          "Marked for Death",
+          "Prospero's Blade"
+        ],
+        "notables": 7,
+        "keystones": [
+          "Zealot's Oath",
+          "Ritual Cadence"
+        ],
+        "regular_points": 20
+      },
+      "tree_matches_guide_state": {
+        "main": true,
+        "set1": true,
+        "set2": true
+      },
+      "dropped_passives": 0,
+      "validation": {
+        "errors": [],
+        "warnings": [
+          "support gem id not in bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo",
+          "support gem id not in bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo"
+        ]
+      },
+      "passives": {
+        "main": [
+          {
+            "id": "ailments38",
+            "num": 55,
+            "name": "Fast Acting Toxins",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "Damaging Ailments deal damage 12% faster"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "mana_regeneration49",
+            "num": 94,
+            "name": "Efficient Killing",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased Mana Regeneration Rate",
+              "Recover 2% of maximum Mana on Kill"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "energy_shield34_",
+            "num": 116,
+            "name": "Insightfulness",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "18% increased maximum Energy Shield",
+              "12% increased Mana Regeneration Rate",
+              "6% increased Intelligence"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "cold_penetration22",
+            "num": 336,
+            "name": "Storm Swell",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "Damage Penetrates 15% Cold Resistance",
+              "Damage Penetrates 8% Lightning Resistance"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "poison41",
+            "num": 261,
+            "name": "Toxic Sludge",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "40% increased Duration of Poisons you inflict against Slowed Enemies"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "triggers19",
+            "num": 338,
+            "name": "Invocated Limit",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "Invocated skills have 30% increased Maximum Energy"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "armour17",
+            "num": 372,
+            "name": "Heatproof",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "10% increased Armour",
+              "+30% of Armour also applies to Fire Damage",
+              "30% reduced Magnitude of Ignite on you"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "passive_keystone_zealots_oath",
+            "num": 52,
+            "name": "Zealot's Oath",
+            "notable": false,
+            "keystone": true,
+            "ascendancy": null,
+            "stats": [
+              "Excess Life Recovery from Regeneration is applied to Energy Shield\nEnergy Shield does not Recharge"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "passive_keystone_auto_invocation",
+            "num": 11230,
+            "name": "Ritual Cadence",
+            "notable": false,
+            "keystone": true,
+            "ascendancy": null,
+            "stats": [
+              "Invocation Skills instead Trigger Spells every 2 seconds\nInvocation Skills cannot gain Energy while Triggering Spells\nInvoked Spells consume 50% less Energy"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "strength18",
+            "num": 1207,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "dexterity46",
+            "num": 722,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "intelligence49",
+            "num": 1433,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "attributes70",
+            "num": 1200,
+            "name": "Attribute",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "+5 to any Attribute"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyShadow1Start",
+            "num": 5162,
+            "name": "Assassin",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": "Shadow1",
+            "stats": [],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyShadow1Notable1",
+            "num": 12799,
+            "name": "Reaper's Touch",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Shadow1",
+            "stats": [
+              "Gain 1 Reaper's Touch per Power of slain Rare or Unique Enemies",
+              "15% more Damage against Rare and Unique enemies"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyShadow1Notable2",
+            "num": 29307,
+            "name": "Soul Collector",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Shadow1",
+            "stats": [
+              "Gain 1 Killstreak per Power of slain enemies"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyShadow1Notable3",
+            "num": 22050,
+            "name": "Lethal Venom",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Shadow1",
+            "stats": [
+              "Poisons you inflict deal Damage 30% faster",
+              "Cannot inflict non-Necrotic Poison on targets already inflicted with non-Necrotic Poison",
+              "Non-Necrotic Poison you inflict has 50% chance to be re-inflicted as Necrotic Poison after expiring, with an unscalable duration of 16 seconds"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyShadow1Notable4",
+            "num": 20159,
+            "name": "Marked for Death",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Shadow1",
+            "stats": [
+              "Grants Skill: Assassin's Mark"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyShadow1Notable5",
+            "num": 1053,
+            "name": "Prospero's Blade",
+            "notable": true,
+            "keystone": false,
+            "ascendancy": "Shadow1",
+            "stats": [
+              "Unlocks: Soul Contracts\nUnique Bosses drop Prospero's Coins when slain\nYou can equip up to 2 Prospero's Coins"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyShadow1Small1",
+            "num": 49159,
+            "name": "Critical Hits against Unique Targets",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": "Shadow1",
+            "stats": [
+              "20% increased Critical Damage Bonus against Unique Enemies"
+            ],
+            "weapon_set": null
+          },
+          {
+            "id": "AscendancyShadow1Small2_",
+            "num": 36460,
+            "name": "Life and Mana on Kill",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": "Shadow1",
+            "stats": [
+              "Recover 1% of maximum Life on Kill",
+              "Recover 1% of maximum Mana on Kill"
+            ],
+            "weapon_set": null
+          }
+        ],
+        "weapon_set_1": [
+          {
+            "id": "lightning14",
+            "num": 4,
+            "name": "Shock Chance",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased chance to Shock"
+            ],
+            "weapon_set": 1
+          },
+          {
+            "id": "blind2",
+            "num": 60,
+            "name": "Blind Effect",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "20% increased Blind Effect"
+            ],
+            "weapon_set": 1
+          },
+          {
+            "id": "chill_and_freeze19_",
+            "num": 65,
+            "name": "Freeze Buildup",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "15% increased Freeze Buildup"
+            ],
+            "weapon_set": 1
+          }
+        ],
+        "weapon_set_2": [
+          {
+            "id": "physical58",
+            "num": 71,
+            "name": "Physical Damage and Reduced Duration",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "4% reduced Skill Effect Duration",
+              "8% increased Physical Damage"
+            ],
+            "weapon_set": 2
+          },
+          {
+            "id": "minion_offence41",
+            "num": 95,
+            "name": "Minion Damage",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "Minions deal 10% increased Damage"
+            ],
+            "weapon_set": 2
+          },
+          {
+            "id": "attack_speed2_",
+            "num": 97,
+            "name": "Attack Speed",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "3% increased Attack Speed"
+            ],
+            "weapon_set": 2
+          }
+        ],
+        "weapon_set_3": [
+          {
+            "id": "elemental27",
+            "num": 144,
+            "name": "Elemental Damage and Freeze Buildup",
+            "notable": false,
+            "keystone": false,
+            "ascendancy": null,
+            "stats": [
+              "10% increased Freeze Buildup",
+              "8% increased Elemental Damage"
+            ],
+            "weapon_set": 3
+          }
+        ]
+      },
+      "priorities": {
+        "main": [],
+        "ascendancy": []
+      },
+      "allocation_steps": [
+        {
+          "order": 0,
+          "step": 1,
+          "weapon_set": null,
+          "id": "ailments38",
+          "name": "Fast Acting Toxins",
+          "next": "Fast Acting Toxins"
+        },
+        {
+          "order": 1,
+          "step": 2,
+          "weapon_set": null,
+          "id": "mana_regeneration49",
+          "name": "Efficient Killing",
+          "next": "Efficient Killing"
+        },
+        {
+          "order": 2,
+          "step": 3,
+          "weapon_set": null,
+          "id": "energy_shield34_",
+          "name": "Insightfulness",
+          "next": "Insightfulness"
+        },
+        {
+          "order": 3,
+          "step": 4,
+          "weapon_set": null,
+          "id": "cold_penetration22",
+          "name": "Storm Swell",
+          "next": "Storm Swell"
+        },
+        {
+          "order": 4,
+          "step": 5,
+          "weapon_set": null,
+          "id": "poison41",
+          "name": "Toxic Sludge",
+          "next": "Toxic Sludge"
+        },
+        {
+          "order": 5,
+          "step": 7,
+          "weapon_set": null,
+          "id": "triggers19",
+          "name": "Invocated Limit",
+          "next": "Invocated Limit"
+        },
+        {
+          "order": 6,
+          "step": 8,
+          "weapon_set": null,
+          "id": "armour17",
+          "name": "Heatproof",
+          "next": "Heatproof"
+        },
+        {
+          "order": 7,
+          "step": 9,
+          "weapon_set": null,
+          "id": "passive_keystone_zealots_oath",
+          "name": "Zealot's Oath",
+          "next": "Zealot's Oath"
+        },
+        {
+          "order": 8,
+          "step": 10,
+          "weapon_set": null,
+          "id": "passive_keystone_auto_invocation",
+          "name": "Ritual Cadence",
+          "next": "Ritual Cadence"
+        },
+        {
+          "order": 9,
+          "step": 11,
+          "weapon_set": null,
+          "id": "strength18",
+          "name": "Attribute",
+          "next": "Attribute"
+        },
+        {
+          "order": 10,
+          "step": 12,
+          "weapon_set": null,
+          "id": "dexterity46",
+          "name": "Attribute",
+          "next": "Attribute"
+        },
+        {
+          "order": 11,
+          "step": 13,
+          "weapon_set": null,
+          "id": "intelligence49",
+          "name": "Attribute",
+          "next": "Attribute"
+        },
+        {
+          "order": 12,
+          "step": 14,
+          "weapon_set": null,
+          "id": "attributes70",
+          "name": "Attribute",
+          "next": "Attribute"
+        },
+        {
+          "order": 13,
+          "step": 12,
+          "weapon_set": null,
+          "id": "AscendancyShadow1Start",
+          "name": "Assassin",
+          "next": "ascendancy"
+        },
+        {
+          "order": 14,
+          "step": 13,
+          "weapon_set": null,
+          "id": "AscendancyShadow1Notable1",
+          "name": "Reaper's Touch",
+          "next": "ascendancy"
+        },
+        {
+          "order": 15,
+          "step": 14,
+          "weapon_set": null,
+          "id": "AscendancyShadow1Notable2",
+          "name": "Soul Collector",
+          "next": "ascendancy"
+        },
+        {
+          "order": 16,
+          "step": 15,
+          "weapon_set": null,
+          "id": "AscendancyShadow1Notable3",
+          "name": "Lethal Venom",
+          "next": "ascendancy"
+        },
+        {
+          "order": 17,
+          "step": 16,
+          "weapon_set": null,
+          "id": "AscendancyShadow1Notable4",
+          "name": "Marked for Death",
+          "next": "ascendancy"
+        },
+        {
+          "order": 18,
+          "step": 17,
+          "weapon_set": null,
+          "id": "AscendancyShadow1Notable5",
+          "name": "Prospero's Blade",
+          "next": "ascendancy"
+        },
+        {
+          "order": 19,
+          "step": 18,
+          "weapon_set": null,
+          "id": "AscendancyShadow1Small1",
+          "name": "Critical Hits against Unique Targets",
+          "next": "ascendancy"
+        },
+        {
+          "order": 20,
+          "step": 19,
+          "weapon_set": null,
+          "id": "AscendancyShadow1Small2_",
+          "name": "Life and Mana on Kill",
+          "next": "ascendancy"
+        },
+        {
+          "order": 21,
+          "step": 30,
+          "weapon_set": 1,
+          "id": "lightning14",
+          "name": "Shock Chance",
+          "next": "ws1"
+        },
+        {
+          "order": 22,
+          "step": 31,
+          "weapon_set": 1,
+          "id": "blind2",
+          "name": "Blind Effect",
+          "next": "ws1"
+        },
+        {
+          "order": 23,
+          "step": 32,
+          "weapon_set": 1,
+          "id": "chill_and_freeze19_",
+          "name": "Freeze Buildup",
+          "next": "ws1"
+        },
+        {
+          "order": 24,
+          "step": 40,
+          "weapon_set": 2,
+          "id": "physical58",
+          "name": "Physical Damage and Reduced Duration",
+          "next": "ws2"
+        },
+        {
+          "order": 25,
+          "step": 41,
+          "weapon_set": 2,
+          "id": "minion_offence41",
+          "name": "Minion Damage",
+          "next": "ws2"
+        },
+        {
+          "order": 26,
+          "step": 42,
+          "weapon_set": 2,
+          "id": "attack_speed2_",
+          "name": "Attack Speed",
+          "next": "ws2"
+        },
+        {
+          "order": 27,
+          "step": 50,
+          "weapon_set": 3,
+          "id": "elemental27",
+          "name": "Elemental Damage and Freeze Buildup",
+          "next": "ws3"
+        }
+      ],
+      "skills": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemSandblast",
+          "name": "Sandblast",
+          "level_interval": [
+            65,
+            100
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemAbidingHex",
+              "name": "Abiding Hex"
+            },
+            {
+              "id": "Metadata/Items/Gems/SkillGemAddedFireDamageSupport",
+              "name": "Fire Attunement"
+            },
+            {
+              "id": "Metadata/Items/Gem/SupportGemMartialTempo",
+              "name": "SupportGemMartialTempo"
+            }
+          ],
+          "additional_text": "Endgame main skill."
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemShroud",
+          "name": "Shroud",
+          "level_interval": [
+            65,
+            100
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemMartialTempo",
+              "name": "SupportGemMartialTempo"
+            }
+          ],
+          "additional_text": "Endgame utility."
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemSpark",
+          "name": "Spark",
+          "level_interval": [
+            65,
+            100
+          ],
+          "supports": [
+            {
+              "id": "Metadata/Items/Gems/SkillGemAddedFireDamageSupport",
+              "name": "Fire Attunement"
+            }
+          ],
+          "additional_text": "Optional spell."
+        }
+      ],
+      "skill_priority": [],
+      "equipment_priority": [],
+      "inventory_slots": [],
+      "gear_reference": {
+        "profile": "Endgame",
+        "source": "planner_tooltips+planner_state",
+        "items": [
+          {
+            "slot": "Weapon",
+            "source": "tooltip",
+            "name": "Winter's Bite",
+            "base": "Glass Shank",
+            "item_class": "Dagger",
+            "item_level": 80,
+            "quality": 20,
+            "requirements": "Requires Level 70, 100 Dex",
+            "req_level": 70,
+            "mods": [
+              "+20% Critical Damage Bonus"
+            ],
+            "stat_priority": [
+              "Critical Damage Bonus",
+              "Added Chaos Damage"
+            ],
+            "properties": [
+              "Physical Damage: 10-20"
+            ],
+            "item_id": "1",
+            "rarity": "unique",
+            "unique_id": "Winter's Bite",
+            "planner_base": "Dagger Unique Winter"
+          },
+          {
+            "slot": "Offhand",
+            "source": "tooltip",
+            "name": "Bastion Guard",
+            "base": "Shield Base",
+            "item_class": "Dagger",
+            "item_level": 72,
+            "quality": 10,
+            "requirements": "Requires Level 40, 100 Dex",
+            "req_level": 40,
+            "mods": [
+              "+20 to maximum Life"
+            ],
+            "stat_priority": [
+              "Life",
+              "Resistances"
+            ],
+            "properties": [
+              "Physical Damage: 10-20"
+            ],
+            "item_id": "2",
+            "rarity": "rare",
+            "unique_id": null,
+            "planner_base": "Shield Str Dex 1"
+          },
+          {
+            "slot": "Helm",
+            "source": "tooltip",
+            "name": "Brigand Mask",
+            "base": "Helmet Base",
+            "item_class": "Dagger",
+            "item_level": 70,
+            "quality": 0,
+            "requirements": "Requires Level 60, 100 Dex",
+            "req_level": 60,
+            "mods": [
+              "+30 to Dexterity"
+            ],
+            "stat_priority": [
+              "Dexterity"
+            ],
+            "properties": [
+              "Physical Damage: 10-20"
+            ],
+            "item_id": "9",
+            "rarity": "rare",
+            "unique_id": null,
+            "planner_base": "Helm Str Dex 1"
+          },
+          {
+            "slot": "BodyArmour",
+            "source": "tooltip",
+            "name": "Sleek Jacket",
+            "base": "Body Armour Base",
+            "item_class": "Dagger",
+            "item_level": 70,
+            "quality": 0,
+            "requirements": "Requires Level 60, 100 Dex",
+            "req_level": 60,
+            "mods": [
+              "+400 Evasion Rating"
+            ],
+            "stat_priority": [
+              "Evasion"
+            ],
+            "properties": [
+              "Physical Damage: 10-20"
+            ],
+            "item_id": "10",
+            "rarity": "rare",
+            "unique_id": null,
+            "planner_base": "Body Dex 1"
+          },
+          {
+            "slot": "Gloves",
+            "source": "tooltip",
+            "name": "Goldcast Cuffs",
+            "base": "Gloves Base",
+            "item_class": "Dagger",
+            "item_level": 70,
+            "quality": 0,
+            "requirements": "Requires Level 60, 100 Dex",
+            "req_level": 60,
+            "mods": [
+              "+20 to Intelligence"
+            ],
+            "stat_priority": [
+              "Intelligence"
+            ],
+            "properties": [
+              "Physical Damage: 10-20"
+            ],
+            "item_id": "11",
+            "rarity": "rare",
+            "unique_id": null,
+            "planner_base": "Gloves Int 1"
+          },
+          {
+            "slot": "Boots",
+            "source": "tooltip",
+            "name": "Slink Boots",
+            "base": "Boots Base",
+            "item_class": "Dagger",
+            "item_level": 70,
+            "quality": 0,
+            "requirements": "Requires Level 60, 100 Dex",
+            "req_level": 60,
+            "mods": [
+              "+25% Movement Speed"
+            ],
+            "stat_priority": [
+              "Movement Speed"
+            ],
+            "properties": [
+              "Physical Damage: 10-20"
+            ],
+            "item_id": "12",
+            "rarity": "rare",
+            "unique_id": null,
+            "planner_base": "Boots Dex 1"
+          },
+          {
+            "slot": "Belt",
+            "source": "tooltip",
+            "name": "Heavy Belt",
+            "base": "Belt Base",
+            "item_class": "Dagger",
+            "item_level": 70,
+            "quality": 0,
+            "requirements": "Requires Level 60, 100 Dex",
+            "req_level": 60,
+            "mods": [
+              "+30 to Strength"
+            ],
+            "stat_priority": [
+              "Strength"
+            ],
+            "properties": [
+              "Physical Damage: 10-20"
+            ],
+            "item_id": "13",
+            "rarity": "rare",
+            "unique_id": null,
+            "planner_base": "Belt Str 1"
+          },
+          {
+            "slot": "Amulet",
+            "source": "tooltip",
+            "name": "Rare Amulet",
+            "base": "Amulet Base",
+            "item_class": "Dagger",
+            "item_level": 70,
+            "quality": 0,
+            "requirements": "Requires Level 60, 100 Dex",
+            "req_level": 60,
+            "mods": [
+              "+1 to Level of all Skills"
+            ],
+            "stat_priority": [
+              "Skill Levels"
+            ],
+            "properties": [
+              "Physical Damage: 10-20"
+            ],
+            "item_id": "14",
+            "rarity": "rare",
+            "unique_id": null,
+            "planner_base": "Amulet 1"
+          },
+          {
+            "slot": "Ring",
+            "source": "tooltip",
+            "name": "Rare Ring",
+            "base": "Ring Base",
+            "item_class": "Dagger",
+            "item_level": 70,
+            "quality": 0,
+            "requirements": "Requires Level 60, 100 Dex",
+            "req_level": 60,
+            "mods": [
+              "+20% Fire Resistance"
+            ],
+            "stat_priority": [
+              "Resistances"
+            ],
+            "properties": [
+              "Physical Damage: 10-20"
+            ],
+            "item_id": "15",
+            "rarity": "rare",
+            "unique_id": null,
+            "planner_base": "Ring 1"
+          },
+          {
+            "slot": "Flask1",
+            "source": "tooltip",
+            "name": "Life Flask",
+            "base": "Flask Base",
+            "item_class": "Dagger",
+            "item_level": 60,
+            "quality": 0,
+            "requirements": "Requires Level 1, 100 Dex",
+            "req_level": 1,
+            "mods": [],
+            "stat_priority": [
+              "Life"
+            ],
+            "properties": [
+              "Physical Damage: 10-20",
+              "Recovers 100 Life"
+            ],
+            "item_id": "3",
+            "rarity": "normal",
+            "unique_id": null,
+            "planner_base": "Flask Life 1"
+          },
+          {
+            "slot": "Flask2",
+            "source": "tooltip",
+            "name": "Mana Flask",
+            "base": "Flask Base",
+            "item_class": "Dagger",
+            "item_level": 60,
+            "quality": 5,
+            "requirements": "Requires Level 1, 100 Dex",
+            "req_level": 1,
+            "mods": [],
+            "stat_priority": [
+              "Mana"
+            ],
+            "properties": [
+              "Physical Damage: 10-20",
+              "Recovers 80 Mana"
+            ],
+            "item_id": "4",
+            "rarity": "magic",
+            "unique_id": null,
+            "planner_base": "Flask Mana 1"
+          },
+          {
+            "slot": "Charm1",
+            "source": "tooltip",
+            "name": "Charm of Fire",
+            "base": "Charm Base",
+            "item_class": "Dagger",
+            "item_level": 70,
+            "quality": 0,
+            "requirements": "Requires Level 1, 100 Dex",
+            "req_level": 1,
+            "mods": [
+              "+10% Fire Resistance"
+            ],
+            "stat_priority": [
+              "Resistances"
+            ],
+            "properties": [
+              "Physical Damage: 10-20"
+            ],
+            "item_id": "5",
+            "rarity": "unique",
+            "unique_id": "Charm of Fire",
+            "planner_base": "Charm Unique Fire"
+          },
+          {
+            "slot": "Charm2",
+            "source": "tooltip",
+            "name": "Rare Charm",
+            "base": "Charm Base",
+            "item_class": "Dagger",
+            "item_level": 70,
+            "quality": 0,
+            "requirements": "Requires Level 1, 100 Dex",
+            "req_level": 1,
+            "mods": [
+              "+5% Movement Speed"
+            ],
+            "stat_priority": [
+              "Movement Speed"
+            ],
+            "properties": [
+              "Physical Damage: 10-20"
+            ],
+            "item_id": "6",
+            "rarity": "rare",
+            "unique_id": null,
+            "planner_base": "Charm Base 1"
+          },
+          {
+            "slot": "Charm3",
+            "source": "tooltip",
+            "name": "Stone Charm",
+            "base": "Charm Base",
+            "item_class": "Dagger",
+            "item_level": 70,
+            "quality": 0,
+            "requirements": "Requires Level 1, 100 Dex",
+            "req_level": 1,
+            "mods": [
+              "Stun threshold +20"
+            ],
+            "stat_priority": [
+              "Stun Threshold"
+            ],
+            "properties": [
+              "Physical Damage: 10-20"
+            ],
+            "item_id": "7",
+            "rarity": "normal",
+            "unique_id": null,
+            "planner_base": "Charm Base 2"
+          },
+          {
+            "slot": "Ring2",
+            "source": "tooltip",
+            "name": "Iron Ring",
+            "base": "Ring Base",
+            "item_class": "Dagger",
+            "item_level": 70,
+            "quality": 0,
+            "requirements": "Requires Level 60, 100 Dex",
+            "req_level": 60,
+            "mods": [
+              "Adds 1 to 3 Physical Damage"
+            ],
+            "stat_priority": [
+              "Physical Damage"
+            ],
+            "properties": [
+              "Physical Damage: 10-20"
+            ],
+            "item_id": "16",
+            "rarity": "magic",
+            "unique_id": null,
+            "planner_base": "Ring 2"
+          },
+          {
+            "slot": "Weapon2",
+            "source": "planner_state",
+            "name": "Gothic Sword",
+            "base": "Sword Unique Gothic",
+            "item_class": null,
+            "item_level": 80,
+            "quality": 20,
+            "requirements": null,
+            "req_level": null,
+            "mods": [],
+            "stat_priority": [],
+            "item_id": "8",
+            "rarity": "unique",
+            "unique_id": "Gothic Sword",
+            "planner_base": "Metadata/Items/Weapons/OneHandSwords/SwordUniqueGothic",
+            "stats": [
+              {
+                "group": "explicit",
+                "stat": "stat_f",
+                "value": 100
+              }
+            ],
+            "sockets": []
+          }
+        ],
+        "missing_tooltip_slots": [
+          "Weapon2"
+        ],
+        "equipment_variants": [
+          {
+            "index": 0,
+            "id": "ev3",
+            "name": "Endgame",
+            "item_count": 16,
+            "active": true
+          }
+        ],
+        "note": "Maxroll's .build export for this profile has 0 inventory_slots; this gear reference is kept in the plan/summary, not silently injected into the .build. Slots with source=planner_state lack browser tooltip text (e.g. Weapon2 is only visible after clicking the paperdoll swap button)."
+      },
+      "gear_hints_missing": true,
+      "gear_injected": false,
+      "anomalies": [
+        {
+          "type": "gear_hints_missing",
+          "message": "Maxroll's .build export has 0 inventory_slots even though the planner state holds 16 gear item(s). Gear reference extracted (planner_tooltips+planner_state) and kept in the plan/summary — not injected into the .build. Pass --inject-gear only if you want gear hints in the file."
+        },
+        {
+          "type": "gear_tooltip_missing",
+          "message": "No browser tooltip capture for slot(s): Weapon2. Only planner-state internal data is available for them (for Weapon2, click the paperdoll swap button before hovering; see references/browser-recipes.md §3)."
+        },
+        {
+          "type": "stale_widget_note_nodes",
+          "message": "Planner widget note(s) mention node names that do not exist in the GGG 1.0 passive tree: 'Reaper's Contract' (closest 1.0 nodes: Reaper's Touch, Heavy Contact, Clever Construction), 'Elusive Shade and Dark Fortune', 'Prospero's Blade and Reaper's Touch' (closest 1.0 nodes: Prospero's Blade). The allocated ascendancy notables in this .build are: Reaper's Touch, Soul Collector, Lethal Venom, Marked for Death, Prospero's Blade. Treat the widget note text as stale and follow the allocated nodes/cross-check in game."
+        },
+        {
+          "type": "support_gem_not_in_bundled_db",
+          "message": "Support gem id(s) not in the bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo. These ids come straight from Maxroll's export/build data (newer 1.0 gems than the bundled PoB2 gem DB); the validator keeps them and warns. Verify their names/stats in the live client."
+        }
+      ],
+      "warnings": []
+    }
+  ],
+  "warnings": [
+    "01 (Leveling): Planner widget note(s) mention node names that do not exist in the GGG 1.0 passive tree: 'Veil of Night and Elusive Shade', 'Prospero's Coins' (closest 1.0 nodes: Prospero's Due, Prospero's Pact, Prospero's Blade). The allocated ascendancy notables in this .build are: Reaper's Touch, Soul Collector, Lethal Venom, Marked for Death, Prospero's Blade. Treat the widget note text as stale and follow the allocated nodes/cross-check in game.",
+    "01 (Leveling): Support gem id(s) not in the bundled gem database: Metadata/Items/Gems/SupportGemBreakPosture, Metadata/Items/Gem/SupportGemMartialTempo. These ids come straight from Maxroll's export/build data (newer 1.0 gems than the bundled PoB2 gem DB); the validator keeps them and warns. Verify their names/stats in the live client.",
+    "01 (Leveling): This non-final 01 export lists 6 ascendancy entries (Reaper's Touch, Soul Collector, Lethal Venom, Marked for Death, Prospero's Blade plus smalls), but only 4 ascendancy points are obtainable during the campaign (first two trials: 2 + 2). Follow the guide's early picks first and add the remaining ascendancy nodes as you complete the later trials; the final endgame stage export carries the full 8/8 set.",
+    "02 (Early Maps): Support gem id(s) not in the bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo. These ids come straight from Maxroll's export/build data (newer 1.0 gems than the bundled PoB2 gem DB); the validator keeps them and warns. Verify their names/stats in the live client.",
+    "02 (Early Maps): This export lists 0 ascendancy nodes while 01 (Leveling) lists 6 (Reaper's Touch, Soul Collector, Lethal Venom, Marked for Death, Prospero's Blade). The profile uses the same ascendancy; keep the ascendancy points from that stage and finish the remaining points in the endgame trials. Do not read the omission as a respec.",
+    "03a (Endgame): Maxroll's .build export has 0 inventory_slots even though the planner state holds 16 gear item(s). Gear reference extracted (planner_tooltips+planner_state) and kept in the plan/summary — not injected into the .build. Pass --inject-gear only if you want gear hints in the file.",
+    "03a (Endgame): No browser tooltip capture for slot(s): Weapon2. Only planner-state internal data is available for them (for Weapon2, click the paperdoll swap button before hovering; see references/browser-recipes.md §3).",
+    "03a (Endgame): Planner widget note(s) mention node names that do not exist in the GGG 1.0 passive tree: 'Reaper's Contract' (closest 1.0 nodes: Reaper's Touch, Heavy Contact, Clever Construction), 'Elusive Shade and Dark Fortune', 'Prospero's Blade and Reaper's Touch' (closest 1.0 nodes: Prospero's Blade). The allocated ascendancy notables in this .build are: Reaper's Touch, Soul Collector, Lethal Venom, Marked for Death, Prospero's Blade. Treat the widget note text as stale and follow the allocated nodes/cross-check in game.",
+    "03a (Endgame): Support gem id(s) not in the bundled gem database: Metadata/Items/Gem/SupportGemMartialTempo. These ids come straight from Maxroll's export/build data (newer 1.0 gems than the bundled PoB2 gem DB); the validator keeps them and warns. Verify their names/stats in the live client."
+  ],
+  "quest_rewards": []
+}

@@ -1,0 +1,5 @@
+wrote notes-config.json
+stage 01: approx description 2858 chars (brief 191, rotation 225, faq 113, ascendancy 705, extra 1461; skill_notes 0)
+stage 02: approx description 1370 chars (brief 138, rotation 68, faq 113, ascendancy 471, extra 417; skill_notes 0)
+stage 03a: approx description 1471 chars (brief 269, rotation 218, faq 113, ascendancy 198, extra 510; skill_notes 0)
+note: no per-skill notes generated — supply curated skill_notes via --config if wanted (enrich applies them per gem name/id).
