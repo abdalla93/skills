@@ -1,0 +1,15 @@
+{
+  "meta": {"style": "example", "coordinate_system": "right-handed X east / Y north / Z up", "derived_from": "plan_spec.example.json"},
+  "fixtures": [],
+  "plan_furniture": [
+    {"id": "bed_example", "room": "bedroom", "category": "bed", "rect_m": [0.2, 0.4, 2.2, 2.0], "height_m": 0.55, "source": "plan", "lock": true}
+  ],
+  "added_furniture": [
+    {"id": "terrace_planter_example", "room": "terrace", "category": "planter_box", "rect_m": [3.9, 0.1, 5.7, 0.35], "height_m": 0.45, "source": "added", "lock": false, "approval": {"status": "approved", "by": "example user", "date": "2026-01-01"}}
+  ],
+  "proposed_additions": [],
+  "decor_registry": [
+    {"family": "example abstract art", "objects": ["Art_Example"], "rooms": ["bedroom"], "approval": {"status": "approved", "by": "example user", "date": "2026-01-01"}}
+  ],
+  "validation": {"issues": []}
+}

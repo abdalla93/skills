@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "units": "metres",
+    "coordinate_system": {
+      "handedness": "right-handed",
+      "x": "east / plan-right",
+      "y": "north / plan-up",
+      "z": "up; finished floor z=0",
+      "origin": "example SW corner of bedroom",
+      "raw_render_rule": "map-oriented; no post H-flip"
+    },
+    "approval_policy": {"approved_by": "example user", "approved_date": "2026-01-01"}
+  },
+  "rooms": [
+    {"id": "bedroom", "name": "Bedroom", "type": "bedroom", "enclosure": "enclosed", "furnishing_policy": "source_furnished", "polygon": [[0, 0], [3.6, 0], [3.6, 3.0], [0, 3.0]]},
+    {"id": "terrace", "name": "Terrace", "type": "terrace", "enclosure": "open_sky", "furnishing_policy": "keep_empty", "polygon": [[3.8, 0], [5.8, 0], [5.8, 1.5], [3.8, 1.5]]}
+  ],
+  "walls": [
+    {"id": "W_BOTTOM", "kind": "exterior", "rect_m": [0, -0.2, 3.8, 0], "thickness_m": 0.2, "height_m": 2.8, "openings": []},
+    {"id": "W_TOP", "kind": "exterior", "rect_m": [0, 3.0, 3.8, 3.2], "thickness_m": 0.2, "height_m": 2.8, "openings": []},
+    {"id": "W_LEFT", "kind": "exterior", "rect_m": [-0.2, 0, 0, 3.0], "thickness_m": 0.2, "height_m": 2.8, "openings": []},
+    {"id": "W_RIGHT", "kind": "exterior", "rect_m": [3.6, 0, 3.8, 3.0], "thickness_m": 0.2, "height_m": 2.8, "openings": ["O_TERR"]}
+  ],
+  "openings": [
+    {"id": "O_TERR", "wall": "W_RIGHT", "kind": "sliding_door", "along_axis": "y", "a": 0.4, "b": 1.4, "width_m": 1.0, "sill_m": 0.0, "head_m": 2.1, "mullion_m": 0.9, "connects": ["bedroom", "terrace"], "provenance": "example", "confidence": "high"}
+  ],
+  "fixtures": [],
+  "plan_furniture": [
+    {"id": "bed_example", "room": "bedroom", "category": "bed", "rect_m": [0.2, 0.4, 2.2, 2.0], "height_m": 0.55, "source": "plan", "lock": true}
+  ],
+  "added_furniture": [
+    {"id": "terrace_planter_example", "room": "terrace", "category": "planter_box", "rect_m": [3.9, 0.1, 5.7, 0.35], "height_m": 0.45, "source": "added", "lock": false, "approval": {"status": "approved", "by": "example user", "date": "2026-01-01"}}
+  ],
+  "proposed_additions": [],
+  "decor_registry": [
+    {"family": "example abstract art", "objects": ["Art_Example"], "rooms": ["bedroom"], "approval": {"status": "approved", "by": "example user", "date": "2026-01-01"}}
+  ],
+  "conflicts": [],
+  "assumptions": [],
+  "tags": [],
+  "context_walls": [],
+  "terrace_balustrade": {"edges": [{"from": [3.8, 1.5], "to": [5.8, 1.5]}, {"from": [5.8, 0.0], "to": [5.8, 1.5]}], "height_m": 1.0}
+}

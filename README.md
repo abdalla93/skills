@@ -9,6 +9,7 @@ A collection of reusable skills for AI coding agents. Each skill lives in its ow
 | [`manager-update`](skills/manager-update/SKILL.md) | Turns a work session into a short, ready-to-paste status update for your manager. It leads with outcomes that matter, uses only verified facts, and keeps technical and process details out. |
 | [`tech-lead-update`](skills/tech-lead-update/SKILL.md) | Turns a work session into a short, ready-to-paste status update for your tech lead. It keeps the technical detail they need (what changed, what it was verified against, what it affects) and leaves out process narration and hype. |
 | [`poe2-build-planner`](skills/poe2-build-planner/SKILL.md) | Turns Path of Exile 2 build links (Mobalytics guides, Maxroll guides/planners, poe.ninja characters, PoB2 codes) into a step-by-step leveling-to-endgame plan with importable game `.build` files and SolvedExile/PoB2 codes. |
+| [`floorplan-to-realistic-renders`](skills/floorplan-to-realistic-renders/SKILL.md) | Turns a 2D house or single-room floor plan (clean drawing, sketch, or phone photo) into dimension-faithful, realistic furnished 2D top-down and 3D visuals, with explicit assumptions, QA overlays, semantic checks and honest limits. |
 
 ## Installation
 
