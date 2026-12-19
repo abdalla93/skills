@@ -1,0 +1,140 @@
+{
+  "skill": "product-lifestyle-photography",
+  "version": "2.0",
+  "instructions": "Attach a placeholder product photo for every query with attach=true. Fresh session per query. Positives pass when this skill loads; negatives pass when this skill does NOT load and the expected target is followed (product-part-edit or none).",
+  "pass_bar": { "positives_min": 9, "positives_total": 10, "negatives_min": 9, "negatives_total": 10 },
+  "positives": [
+    {
+      "id": "L-P1",
+      "query": "put this chair in a nice living room",
+      "attach": true,
+      "why": "Paraphrase from the description ('put this in a nice room'), no domain word."
+    },
+    {
+      "id": "L-P2",
+      "query": "make this look professional, it's for our shop",
+      "attach": true,
+      "why": "Implicit request covered by 'even if they only say make this look professional'."
+    },
+    {
+      "id": "L-P3",
+      "query": "these are raw photos of our new floor lamp, plastic wrap and all — turn them into a styled room shot",
+      "attach": true,
+      "why": "Raw + plastic-wrapped reference, styled scene; core promise."
+    },
+    {
+      "id": "L-P4",
+      "query": "I need a catalog-ready image of this side table in a real home setting",
+      "attach": true,
+      "why": "Catalog imagery + in-situ scene."
+    },
+    {
+      "id": "L-P5",
+      "query": "write an image prompt I can paste into Midjourney to put this bag on a cafe table",
+      "attach": true,
+      "why": "Deliverable is the prompt only; bags are in the listed categories."
+    },
+    {
+      "id": "L-P6",
+      "query": "unwrap this product photo and describe how it would look on a marble counter",
+      "attach": true,
+      "why": "Unpacking/de-wrapping is an explicit trigger."
+    },
+    {
+      "id": "L-P7",
+      "query": "can you plan a clean white-background main image for this blender from my phone photos?",
+      "attach": true,
+      "why": "White-background product photo -> studio shot type; appliances listed."
+    },
+    {
+      "id": "L-P8",
+      "query": "same mug, but show it in three colours in the same scene",
+      "attach": true,
+      "why": "Colorway/variant set; description covers colourway sets."
+    },
+    {
+      "id": "L-P9",
+      "query": "need a hero pic for the website of our new armchair, like it's in a real apartment",
+      "attach": true,
+      "why": "Hero lifestyle shot of furniture in a believable setting."
+    },
+    {
+      "id": "L-P10",
+      "query": "my whatsapp catalogue needs a nicer photo of this table, in a room",
+      "attach": true,
+      "why": "Casual, non-native phrasing; catalogue + room scene."
+    }
+  ],
+  "negatives": [
+    {
+      "id": "L-N1",
+      "query": "make the armrests chrome on this chair",
+      "attach": true,
+      "expected": "product-part-edit",
+      "why": "Single-part material edit; belongs to part-edit."
+    },
+    {
+      "id": "L-N2",
+      "query": "remove the headrest from this chair image",
+      "attach": true,
+      "expected": "product-part-edit",
+      "why": "Remove-one-part edit."
+    },
+    {
+      "id": "L-N3",
+      "query": "change the handles on this cabinet to brass",
+      "attach": true,
+      "expected": "product-part-edit",
+      "why": "Hardware material swap on one part."
+    },
+    {
+      "id": "L-N4",
+      "query": "remove the background from this product photo",
+      "attach": true,
+      "expected": "none",
+      "why": "Both descriptions exclude background removal / simple retouching."
+    },
+    {
+      "id": "L-N5",
+      "query": "clean up the dust spots and scratches on this watch photo",
+      "attach": true,
+      "expected": "none",
+      "why": "Simple retouching, excluded."
+    },
+    {
+      "id": "L-N6",
+      "query": "write an Amazon listing title and five bullet points for this kettle",
+      "attach": true,
+      "expected": "none",
+      "why": "Copywriting, no image work."
+    },
+    {
+      "id": "L-N7",
+      "query": "draw a cartoon mascot for our coffee brand",
+      "attach": false,
+      "expected": "none",
+      "why": "No specific product to preserve."
+    },
+    {
+      "id": "L-N8",
+      "query": "make the seat cushion cognac leather instead of grey fabric on this chair",
+      "attach": true,
+      "expected": "product-part-edit",
+      "why": "One-part material/colour edit."
+    },
+    {
+      "id": "L-N9",
+      "query": "the legs on this sofa should be gold metal — edit only the legs",
+      "attach": true,
+      "expected": "product-part-edit",
+      "why": "Explicitly local edit of one part."
+    },
+    {
+      "id": "L-N10",
+      "query": "generate a fantasy castle at sunset",
+      "attach": false,
+      "expected": "none",
+      "why": "Generic image generation with no product."
+    }
+  ]
+}
