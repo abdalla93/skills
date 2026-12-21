@@ -11,6 +11,7 @@ A collection of reusable skills for AI coding agents. Each skill lives in its ow
 | [`poe2-build-planner`](skills/poe2-build-planner/SKILL.md) | Turns Path of Exile 2 build links (Mobalytics guides, Maxroll guides/planners, poe.ninja characters, PoB2 codes) into a step-by-step leveling-to-endgame plan with importable game `.build` files and SolvedExile/PoB2 codes. |
 | [`floorplan-to-realistic-renders`](skills/floorplan-to-realistic-renders/SKILL.md) | Turns a 2D house or single-room floor plan (clean drawing, sketch, or phone photo) into dimension-faithful, realistic furnished 2D top-down and 3D visuals, with explicit assumptions, QA overlays, semantic checks and honest limits. |
 | [`product-lifestyle-photography`](skills/product-lifestyle-photography/SKILL.md) | Turns reference photos of a real product (furniture, home goods, portable goods) into a Product Lock, scene direction and a copy-paste prompt for a photorealistic commercial lifestyle shot that keeps the exact product unchanged, with packaging removal, QA scoring and marketplace notes. |
+| [`research-report`](skills/research-report/SKILL.md) | Researches a topic from primary sources and delivers a shareable, self-contained HTML report — a plain-language explainer with inline SVG/CSS charts and diagrams, optional AI illustrations, citations, dark mode, print/PDF support, and a copy-paste HTML fragment. |
 
 ## Installation
 
@@ -53,8 +54,9 @@ Invoke the skill directly, or ask for what it does in your own words. For exampl
 
 - `@manager-update` — "Write a manager update for what we did this session."
 - `@tech-lead-update` — "Write a tech lead update for what we did this session."
+- `@research-report` — "Research the state of solid-state batteries and give me a report I can share with my team."
 
-The skill produces a single paragraph you can paste into a message to your manager or tech lead.
+The update skills produce a single paragraph you can paste into a message to your manager or tech lead. `research-report` produces a self-contained `.html` report you can open offline, attach, or print to PDF, plus a `.fragment.html` you can paste into another HTML page.
 
 ## Adding a skill
 
