@@ -109,22 +109,25 @@ That is the only semantic attached to section order.
 ## `localStorage` + export payload
 
 ```jsonc
-// storageKey → saved on every input/check/unit/day change
-{ "version": 1, "activeDay": "push", "unit": "kg",
-  "logs": { "<videoId>": { "weightKg": 60, "reps": 10, "done": false } },
+// storageKey → version 2, saved on every dialog input, check, unit or day change
+{ "version": 2, "activeDay": "push", "unit": "kg",
+  "logs": { "<videoId>": { "sets": [ { "weightKg": 60, "reps": 10 }, { "weightKg": 60, "reps": 8 } ], "done": false } },
   "history": [ { "id": "s-…", "day": "push", "date": "2026-12-21T12:00:00.000Z",
-                 "items": [ { "id": "<videoId>", "weightKg": 60, "reps": 10 } ] } ] }
+                 "items": [ { "id": "<videoId>", "sets": [ { "weightKg": 60, "reps": 10 } ] } ] } ] }
 
 // Export backup JSON
-{ "app": "<exportApp>", "version": 1, "exportedAt": "…", "activeDay": "push",
+{ "app": "<exportApp>", "version": 2, "exportedAt": "…", "activeDay": "push",
   "unit": "kg", "logs": { … }, "history": [ … ] }
 ```
 
-`normalizeState()` on load/import: weights must be finite > 0 (stored kg, rounded 5 dp), reps positive
-integers, `done` strict boolean, history entries need a valid `day` id + parseable `date` + known
-exercise ids belonging to that day (deduped), max 500 entries, sorted newest first. Unknown keys are
-dropped. Import rejects non-JSON, non-objects, foreign `app` values, and objects with neither `logs`
-nor `history`; accepted backups require confirmation.
+`normalizeState()` on load/import: each set keeps `weightKg` (finite > 0, stored kg, rounded 5 dp) or
+`reps` (positive integer) or both; a set with neither is dropped; at most 20 sets per exercise; `done`
+is a strict boolean; history entries need a valid `day` id + parseable `date` + known exercise ids
+belonging to that day (deduped), max 500 entries, sorted newest first. **v1 data and v1 backups**
+(`{ weightKg, reps }` pairs on logs and history items) are read as one-set lists, so old storage keeps
+loading and exports always write `version: 2`. Unknown keys are dropped. Import rejects non-JSON,
+non-objects, foreign `app` values, and objects with neither `logs` nor `history`; accepted backups
+require confirmation.
 
 ## `init_config.py` reference
 

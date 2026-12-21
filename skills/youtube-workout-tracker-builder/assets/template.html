@@ -904,6 +904,76 @@
   .check-btn[aria-pressed="true"]:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
   .check-btn:active { transform: scale(.93); }
 
+  /* Multi-set logging: the log cell is a strip of set chips + the Done check. */
+  .set-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 0;
+    max-width: 316px;
+  }
+  .set-chip {
+    flex: none;
+    display: inline-block;
+    height: 42px;
+    padding: 0 8px;
+    border: 1px solid #D7DCD5;
+    border-radius: 11px;
+    background: #EFF2ED;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 40px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color .16s ease, background-color .16s ease, color .16s ease, transform .12s ease;
+  }
+  .set-chip .x { color: #7C8781; font-weight: 600; margin: 0 2px; }
+  .set-chip .u { font-family: var(--font-body); font-weight: 600; font-size: 11.5px; color: #56615B; }
+  .set-chip:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-deep); }
+  .set-chip:hover .x, .set-chip:hover .u { color: var(--accent-deep); }
+  .set-chip:active { transform: scale(.95); }
+  .ex-row.is-done .set-chip { background: #fff; border-color: var(--accent-ring); }
+  .ex-row.is-done .set-chip:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+  .set-chip.is-add {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    padding: 0;
+    line-height: 1;
+    background: #fff;
+    border-style: dashed;
+    border-color: #AEB8B1;
+    color: #3F4943;
+  }
+  .set-chip.is-add svg { width: 16px; height: 16px; display: block; }
+  .set-chip.is-add:hover { border-style: solid; border-color: var(--accent); background: var(--accent-soft); color: var(--accent-deep); }
+  .set-chip.is-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    line-height: 1;
+    padding: 0 12px;
+    background: #fff;
+    border-style: dashed;
+    border-color: #AEB8B1;
+    color: #333E38;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .set-chip.is-ghost svg { width: 14px; height: 14px; }
+  .set-chip.is-ghost:hover { border-style: solid; border-color: var(--accent); background: var(--accent-soft); color: var(--accent-deep); }
+  .set-chip:disabled { opacity: .42; cursor: not-allowed; }
+  .set-chip:disabled:hover { border-color: #AEB8B1; background: #fff; color: #3F4943; }
+
   .foot {
     margin-top: 44px;
     display: flex;
@@ -1454,6 +1524,134 @@
     color: var(--muted);
   }
 
+  /* Set dialog (multi-set editor; opened from any set chip or the + chip) */
+  .sets-dialog {
+    width: 580px;
+    max-width: calc(100vw - 28px);
+    max-height: min(86vh, 760px);
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: 0 28px 80px -18px rgba(6, 12, 9, .55);
+    overflow: hidden;
+  }
+  .sets-dialog[open] { display: flex; flex-direction: column; }
+  .sets-head {
+    flex: none;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 24px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sets-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+  }
+  .sets-kicker i { width: 16px; height: 3px; border-radius: 3px; background: var(--accent); }
+  .sets-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 25px;
+    line-height: 1.15;
+    letter-spacing: -.03em;
+    color: var(--ink);
+  }
+  .sets-meta { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+  .sets-head .icon-btn { flex: none; }
+  .sets-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .set-row {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) 108px 42px;
+    align-items: center;
+    gap: 8px;
+  }
+  .set-no {
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .set-row .field { width: auto; height: 44px; }
+  .set-row .field-weight, .set-row .field-reps { width: auto; }
+  .set-row .remove-set {
+    width: 42px; height: 42px;
+    border-color: transparent;
+    background: transparent;
+    color: #6B7670;
+  }
+  .set-row .remove-set svg { width: 16px; height: 16px; }
+  .set-row .remove-set:hover { background: #FCEDEB; border-color: #F3C9C4; color: var(--danger); }
+  .sets-buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding-top: 4px;
+  }
+  .sets-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 42px;
+    padding: 0 13px;
+    border: 1px dashed #AEB8B1;
+    border-radius: 11px;
+    background: #fff;
+    color: #313C36;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 13.5px;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color .16s ease, background-color .16s ease, color .16s ease;
+  }
+  .sets-add svg { width: 15px; height: 15px; }
+  .sets-add:hover { border-style: solid; border-color: var(--accent); background: var(--accent-soft); color: var(--accent-deep); }
+  .sets-add:disabled { opacity: .42; cursor: not-allowed; }
+  .sets-add:disabled:hover { border-color: #AEB8B1; background: #fff; color: #313C36; border-style: dashed; }
+  .sets-cap { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+  .sets-foot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 14px 24px 18px;
+    border-top: 1px solid var(--line);
+    background: var(--surface-soft);
+  }
+  .sets-total {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .sets-total b { font-family: var(--font-display); font-weight: 700; color: var(--ink); }
+  .sets-foot .btn-accent { height: 42px; min-width: 96px; padding: 0 22px; }
+
   /* Confirm dialog */
   .confirm-dialog {
     width: 420px;
@@ -1584,12 +1782,15 @@
     .row-log {
       grid-area: log;
       justify-content: flex-end;
+      gap: 8px;
       padding-top: 11px;
       border-top: 1px dashed var(--line);
     }
-    .field { height: 44px; }
-    .field-weight { flex: 1 1 auto; width: auto; max-width: 160px; }
-    .field-reps { width: 88px; }
+    .set-strip { flex: 1 1 auto; justify-content: flex-start; max-width: none; }
+    .set-chip, .set-chip.is-add, .set-chip.is-ghost { height: 44px; }
+    .set-chip { line-height: 42px; }
+    .set-chip.is-add, .set-chip.is-ghost { line-height: 1; }
+    .set-chip.is-add { width: 44px; }
     .check-btn { width: 44px; height: 44px; margin-left: auto; }
     .ex-row.is-done::before { top: 8px; bottom: 8px; }
   }
@@ -1664,6 +1865,19 @@
     .dialog-foot .btn { width: 100%; }
     .dialog-foot .link-danger { grid-column: 1 / -1; margin-left: 0; justify-self: start; }
     .history-stats { grid-template-columns: 1fr 1fr; }
+
+    .sets-dialog { max-width: calc(100vw - 20px); border-radius: 22px; }
+    .sets-head { padding: 18px 16px 13px; }
+    .sets-head h2 { font-size: 21px; }
+    .sets-meta { font-size: 13px; }
+    .sets-body { padding: 12px 16px 12px; }
+    .set-row { grid-template-columns: 38px minmax(0, 1fr) 64px 42px; gap: 6px; }
+    .set-row .set-no { font-size: 11.5px; }
+    .set-row .field input { font-size: 15px; padding-left: 9px; }
+    .set-row .field-weight input { padding-right: 27px; }
+    .set-row .field-unit { right: 8px; font-size: 11.5px; }
+    .sets-foot { padding: 12px 16px 14px; }
+    .sets-foot .btn-accent { height: 44px; margin-left: auto; }
 
     .history-entry summary {
       grid-template-columns: auto minmax(0, 1fr) auto;
@@ -1742,8 +1956,7 @@
 
   @media (max-width: 360px) {
     .day-tab { font-size: 13px; padding: 0 4px; }
-    .field-reps { width: 72px; }
-    .field-weight { max-width: 132px; }
+    .set-chip { padding: 0 7px; }
     .check-btn { width: 42px; height: 42px; }
     .tag { font-size: 11px; padding: 2px 7px; }
     .is-featured .row-title-line h3 { font-size: 16.5px; }
@@ -1893,6 +2106,25 @@
   </div>
 </dialog>
 
+<!-- Set editor (multi-set logging) -->
+<dialog id="setDialog" class="sets-dialog" aria-labelledby="setsTitle" aria-describedby="setsMeta">
+  <div class="sets-head">
+    <div>
+      <p class="sets-kicker"><i aria-hidden="true"></i>Sets</p>
+      <h2 id="setsTitle"></h2>
+      <p class="sets-meta" id="setsMeta"></p>
+    </div>
+    <button type="button" class="icon-btn" id="setsCloseBtn" aria-label="Close sets">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="sets-body" id="setsBody"></div>
+  <div class="sets-foot">
+    <p class="sets-total" id="setsTotal" aria-live="polite"></p>
+    <button type="button" class="btn btn-accent" id="setsDoneBtn">Done</button>
+  </div>
+</dialog>
+
 <!-- Confirmation dialog -->
 <dialog id="confirmDialog" class="confirm-dialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
   <div class="confirm-inner">
@@ -1957,6 +2189,7 @@
     external: '<svg class="ext-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M10 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>',
     youtube: '<svg class="yt-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" stroke="currentColor" stroke-width="1.8"/><path d="M10.2 9.3v5.4l4.8-2.7-4.8-2.7Z" fill="currentColor"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5.5M14 11v5.5"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     emptyHistory: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3L3.5 8"/><path d="M3.5 4v4h4"/><path d="M12 7.8V12l2.8 1.8"/></svg>'
   };
 
@@ -1964,6 +2197,7 @@
   const KG_PER_LB = 0.45359237;
   const RING_CIRCUMFERENCE = 2 * Math.PI * 26; // r = 26 in the 64x64 SVG
   const DEFAULT_KICKER = 'Training log';
+  const MAX_SETS = 20; // per exercise
 
   /* ---------- Catalog index (any number of sessions, any labels) ---------- */
 
@@ -1993,6 +2227,9 @@
   const videoDialog = $('videoDialog');
   const confirmDialog = $('confirmDialog');
   const muscleDialog = $('muscleDialog');
+  const setDialog = $('setDialog');
+  const setsBody = $('setsBody');
+  const setsTotal = $('setsTotal');
   const toastEl = $('toast');
 
   /* ---------- Formatting + parsing ---------- */
@@ -2043,15 +2280,77 @@
     return n > 0 ? n : null;
   }
 
-  function formatLoggedValue(weightKg, reps, unit) {
-    const hasWeight = weightKg != null && weightKg > 0;
-    const hasReps = reps != null && reps > 0;
-    const w = hasWeight ? displayWeight(weightKg, unit) + ' ' + unit : '';
-    const r = hasReps ? reps + (reps === 1 ? ' rep' : ' reps') : '';
-    if (w && r) return w + ' × ' + reps;
-    if (w) return w;
-    if (r) return r;
-    return 'Done';
+  /* Multi-set records: an exercise's sets are an ordered list of { weightKg, reps }
+     (both optional: reps-only = bodyweight, weight-only = loaded hold). Empty sets
+     never survive cleaning, and v1 single-pair values are read as one-set lists. */
+
+  function isValidSet(set) {
+    return !!set && (set.weightKg != null || set.reps != null);
+  }
+
+  function cleanSets(list) {
+    const out = [];
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (item) {
+      if (out.length >= MAX_SETS) return;
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return;
+      const weightKg = cleanWeight(item.weightKg);
+      const reps = cleanReps(item.reps);
+      if (weightKg == null && reps == null) return;
+      out.push({ weightKg: weightKg, reps: reps });
+    });
+    return out;
+  }
+
+  function legacySets(item) {
+    const weightKg = cleanWeight(item.weightKg);
+    const reps = cleanReps(item.reps);
+    return (weightKg != null || reps != null) ? [{ weightKg: weightKg, reps: reps }] : [];
+  }
+
+  function setsVolumeKg(sets) {
+    let volume = 0;
+    (sets || []).forEach(function (s) {
+      if (s.weightKg != null && s.reps != null) volume += s.weightKg * s.reps;
+    });
+    return volume;
+  }
+
+  function spokenSet(set, unit) {
+    const hasWeight = set.weightKg != null && set.weightKg > 0;
+    const hasReps = set.reps != null && set.reps > 0;
+    if (hasWeight && hasReps) return displayWeight(set.weightKg, unit) + ' ' + unit + ' for ' + set.reps + ' reps';
+    if (hasReps) return set.reps + ' reps';
+    if (hasWeight) return displayWeight(set.weightKg, unit) + ' ' + unit;
+    return 'an empty set';
+  }
+
+  /* Grouped training-log notation: consecutive sets sharing a load share the load.
+     Examples (kg): "60 kg × 10" · "60 kg × 10, 10 · 62.5 kg × 8" · "15, 12 reps" · "60 kg" · "Done". */
+  function formatSetsGrouped(sets, unit) {
+    const valid = (sets || []).filter(isValidSet);
+    if (!valid.length) return 'Done';
+    const parts = [];
+    let i = 0;
+    while (i < valid.length) {
+      const s = valid[i];
+      if (s.weightKg != null && s.reps != null) {
+        let j = i + 1;
+        while (j < valid.length && valid[j].weightKg === s.weightKg && valid[j].reps != null) j++;
+        const reps = valid.slice(i, j).map(function (x) { return x.reps; }).join(', ');
+        parts.push(displayWeight(s.weightKg, unit) + ' ' + unit + ' × ' + reps);
+        i = j;
+      } else if (s.reps != null) {
+        let j = i + 1;
+        while (j < valid.length && valid[j].weightKg == null && valid[j].reps != null) j++;
+        parts.push(valid.slice(i, j).map(function (x) { return x.reps; }).join(', ') + ' reps');
+        i = j;
+      } else {
+        parts.push(displayWeight(s.weightKg, unit) + ' ' + unit);
+        i++;
+      }
+    }
+    return parts.join(' · ');
   }
 
   function formatDate(iso) {
@@ -2074,7 +2373,7 @@
   /* ---------- State ---------- */
 
   function defaultState() {
-    return { version: 1, activeDay: DAYS[0] ? DAYS[0].id : '', unit: BOOT.defaultUnit === 'lb' ? 'lb' : 'kg', logs: {}, history: [] };
+    return { version: 2, activeDay: DAYS[0] ? DAYS[0].id : '', unit: BOOT.defaultUnit === 'lb' ? 'lb' : 'kg', logs: {}, history: [] };
   }
 
   function makeId(prefix) {
@@ -2092,10 +2391,10 @@
       Object.keys(EX_BY_ID).forEach(function (id) {
         const item = raw.logs[id];
         if (!item || typeof item !== 'object') return;
-        const weightKg = cleanWeight(item.weightKg);
-        const reps = cleanReps(item.reps);
+        // v2: { sets, done }; v1: { weightKg, reps, done } is read as a one-set list.
+        const sets = Array.isArray(item.sets) ? cleanSets(item.sets) : legacySets(item);
         const done = item.done === true;
-        if (weightKg != null || reps != null || done) clean.logs[id] = { weightKg: weightKg, reps: reps, done: done };
+        if (sets.length || done) clean.logs[id] = { sets: sets, done: done };
       });
     }
 
@@ -2115,7 +2414,8 @@
             const meta = EX_BY_ID[it.id];
             if (!meta || meta.day.id !== day || itemSeen[it.id]) return;
             itemSeen[it.id] = true;
-            items.push({ id: it.id, weightKg: cleanWeight(it.weightKg), reps: cleanReps(it.reps) });
+            const sets = Array.isArray(it.sets) ? cleanSets(it.sets) : legacySets(it);
+            items.push({ id: it.id, sets: sets });
           });
         }
         if (!items.length) return;
@@ -2157,7 +2457,7 @@
   }
 
   function getLog(id) {
-    if (!state.logs[id]) state.logs[id] = { weightKg: null, reps: null, done: false };
+    if (!state.logs[id]) state.logs[id] = { sets: [], done: false };
     return state.logs[id];
   }
 
@@ -2224,10 +2524,8 @@
     const last = getLastItem(ex.id);
     const titleId = 'ex-title-' + ex.id;
     const unit = state.unit;
-    const weightValue = log.weightKg != null ? displayWeight(log.weightKg, unit) : '';
-    const repsValue = log.reps != null ? String(log.reps) : '';
     const lastHtml = last
-      ? '<span class="meta-sep" aria-hidden="true">·</span><span class="last-time" data-last-time>Last time: ' + esc(formatLoggedValue(last.weightKg, last.reps, unit)) + '</span>'
+      ? '<span class="meta-sep" aria-hidden="true">·</span><span class="last-time" data-last-time>Last time: ' + esc(formatSetsGrouped(last.sets, unit)) + '</span>'
       : '';
 
     return (
@@ -2252,21 +2550,44 @@
           buildMuscleSvg(ex.heat) +
         '</button>' +
         '<div class="row-log">' +
-          '<label class="field field-weight">' +
-            '<span class="sr-only">Weight in ' + unit + ' for ' + esc(ex.name) + '</span>' +
-            '<input type="number" data-field="weight" inputmode="decimal" min="0" step="any" autocomplete="off" placeholder="Weight" value="' + weightValue + '">' +
-            '<span class="field-unit" aria-hidden="true">' + unit + '</span>' +
-          '</label>' +
-          '<label class="field field-reps">' +
-            '<span class="sr-only">Reps for ' + esc(ex.name) + '</span>' +
-            '<input type="number" data-field="reps" inputmode="numeric" min="0" step="1" autocomplete="off" placeholder="Reps" value="' + repsValue + '">' +
-          '</label>' +
-          '<button type="button" class="check-btn" data-check aria-pressed="' + (log.done ? 'true' : 'false') + '" aria-label="' + esc(checkLabel(ex, log.done)) + '" title="' + (log.done ? 'Done — click to undo' : 'Mark as done') + '">' +
-            ICONS.check +
-          '</button>' +
+          logBarHtml(meta) +
         '</div>' +
       '</article>'
     );
+  }
+
+  /* The log cell: a strip of one chip per set plus a trailing + chip (or a dashed
+     "+ Add set" chip when the exercise has no sets yet), followed by the Done check. */
+  function setChipHtml(meta, set, index) {
+    const unit = state.unit;
+    let body;
+    if (set.weightKg != null && set.reps != null) {
+      body = esc(displayWeight(set.weightKg, unit)) + '<span class="x">×</span>' + set.reps;
+    } else if (set.reps != null) {
+      body = set.reps + '<span class="u"> reps</span>';
+    } else {
+      body = esc(displayWeight(set.weightKg, unit)) + '<span class="u"> ' + esc(unit) + '</span>';
+    }
+    const label = 'Set ' + (index + 1) + ' of ' + meta.ex.name + ': ' + spokenSet(set, unit) + '. Edit sets';
+    return '<button type="button" class="set-chip" data-edit-set="' + esc(meta.ex.id) + '" data-set-index="' + index + '" aria-haspopup="dialog" aria-label="' + esc(label) + '" title="Edit sets">' + body + '</button>';
+  }
+
+  function logBarHtml(meta) {
+    const ex = meta.ex;
+    const log = getLog(ex.id);
+    const sets = cleanSets(log.sets);
+    let strip;
+    if (!sets.length) {
+      strip = '<button type="button" class="set-chip is-ghost" data-add-set="' + esc(ex.id) + '" aria-haspopup="dialog" aria-label="' + esc('Add a set for ' + ex.name) + '" title="Add set">' + ICONS.plus + 'Add set</button>';
+    } else {
+      const atCap = sets.length >= MAX_SETS;
+      strip = sets.map(function (s, i) { return setChipHtml(meta, s, i); }).join('') +
+        '<button type="button" class="set-chip is-add" data-add-set="' + esc(ex.id) + '" aria-haspopup="dialog" aria-label="' + esc('Add a set for ' + ex.name) + '" title="' + (atCap ? 'Maximum ' + MAX_SETS + ' sets per exercise' : 'Add set') + '"' + (atCap ? ' disabled' : '') + '>' + ICONS.plus + '</button>';
+    }
+    return '<div class="set-strip">' + strip + '</div>' +
+      '<button type="button" class="check-btn" data-check aria-pressed="' + (log.done ? 'true' : 'false') + '" aria-label="' + esc(checkLabel(ex, log.done)) + '" title="' + (log.done ? 'Done — click to undo' : 'Mark as done') + '">' +
+        ICONS.check +
+      '</button>';
   }
 
   function sectionHtml(section, sectionIndex) {
@@ -2328,7 +2649,7 @@
           '</div>' +
           '<div class="session-actions">' +
             '<button type="button" class="btn btn-accent" id="logWorkoutBtn" disabled>' + ICONS.check + 'Log workout</button>' +
-            '<button type="button" class="text-btn" id="resetChecksBtn" title="Uncheck everything for this session. Your weights stay." hidden>Reset checks</button>' +
+            '<button type="button" class="text-btn" id="resetChecksBtn" title="Uncheck everything for this session. Your sets stay." hidden>Reset checks</button>' +
           '</div>' +
         '</div>' +
       '</section>'
@@ -2596,6 +2917,12 @@
     const check = e.target.closest('[data-check]');
     if (check) { toggleDone(check); return; }
 
+    const editSet = e.target.closest('[data-edit-set]');
+    if (editSet) { openSetDialog(editSet.dataset.editSet, Number(editSet.dataset.setIndex)); return; }
+
+    const addSet = e.target.closest('[data-add-set]');
+    if (addSet) { openFromAdd(addSet.dataset.addSet); return; }
+
     const collapseBtn = e.target.closest('[data-collapse]');
     if (collapseBtn) {
       const key = state.activeDay + ':' + collapseBtn.dataset.collapse;
@@ -2608,31 +2935,6 @@
     if (e.target.closest('#resetChecksBtn')) { resetChecks(); return; }
   });
 
-  dayPanel.addEventListener('input', function (e) {
-    const input = e.target.closest('input[data-field]');
-    if (!input) return;
-    const row = input.closest('[data-ex]');
-    if (!row) return;
-    const log = getLog(row.dataset.ex);
-    const n = parsePositive(input.value, input.dataset.field === 'reps');
-    if (input.dataset.field === 'weight') log.weightKg = n == null ? null : toKg(n, state.unit);
-    else log.reps = n == null ? null : Math.round(n);
-    saveState();
-  });
-
-  dayPanel.addEventListener('focusout', function (e) {
-    const input = e.target.closest('input[data-field]');
-    if (!input) return;
-    const row = input.closest('[data-ex]');
-    if (!row) return;
-    const log = getLog(row.dataset.ex);
-    if (input.dataset.field === 'weight') {
-      input.value = log.weightKg != null ? displayWeight(log.weightKg, state.unit) : '';
-    } else {
-      input.value = log.reps != null ? String(log.reps) : '';
-    }
-  });
-
   /* ---------- Logging / resetting ---------- */
 
   function logWorkout() {
@@ -2642,7 +2944,7 @@
     day.sections.forEach(function (section) {
       section.exercises.forEach(function (ex) {
         const log = getLog(ex.id);
-        if (log.done) items.push({ id: ex.id, weightKg: log.weightKg, reps: log.reps });
+        if (log.done) items.push({ id: ex.id, sets: cleanSets(log.sets) });
       });
     });
     if (!items.length) {
@@ -2673,7 +2975,7 @@
     saveState();
     renderDay(false);
     focusDayPanel();
-    showToast('Checkmarks cleared. Your weights are still here.');
+    showToast('Checkmarks cleared. Your sets are still here.');
   }
 
   /* ---------- Dialog helpers ---------- */
@@ -2695,7 +2997,7 @@
     placeToast();
   }
 
-  [historyDialog, confirmDialog, muscleDialog, videoDialog].forEach(function (dialog) {
+  [historyDialog, confirmDialog, muscleDialog, videoDialog, setDialog].forEach(function (dialog) {
     dialog.addEventListener('click', function (e) {
       if (e.target === dialog) closeDialog(dialog);
     });
@@ -2704,6 +3006,205 @@
       placeToast();
     });
   });
+
+  /* ---------- Set dialog (multi-set editor) ---------- */
+
+  let setDialogReturn = null;
+
+  function currentSetId() {
+    return setDialogReturn ? setDialogReturn.id : null;
+  }
+
+  function setDialogRowHtml(meta, set, index) {
+    const unit = state.unit;
+    return '<div class="set-row" data-set-row="' + index + '">' +
+      '<span class="set-no" aria-hidden="true">Set ' + (index + 1) + '</span>' +
+      '<label class="field field-weight">' +
+        '<span class="sr-only">Set ' + (index + 1) + ' weight in ' + unit + ' for ' + esc(meta.ex.name) + '</span>' +
+        '<input type="number" data-set-input="weight" data-index="' + index + '" inputmode="decimal" min="0" step="any" autocomplete="off" placeholder="Weight" value="' + (set.weightKg != null ? esc(displayWeight(set.weightKg, unit)) : '') + '">' +
+        '<span class="field-unit" aria-hidden="true">' + unit + '</span>' +
+      '</label>' +
+      '<label class="field field-reps">' +
+        '<span class="sr-only">Set ' + (index + 1) + ' reps for ' + esc(meta.ex.name) + '</span>' +
+        '<input type="number" data-set-input="reps" data-index="' + index + '" inputmode="numeric" min="0" step="1" autocomplete="off" placeholder="Reps" value="' + (set.reps != null ? String(set.reps) : '') + '">' +
+      '</label>' +
+      '<button type="button" class="icon-btn remove-set" data-remove-set="' + index + '" aria-label="Remove set ' + (index + 1) + '" title="Remove set ' + (index + 1) + '">' + ICONS.trash + '</button>' +
+    '</div>';
+  }
+
+  function renderSetDialog() {
+    const id = currentSetId();
+    if (!id || !state.logs[id]) return;
+    const meta = EX_BY_ID[id];
+    const rows = state.logs[id].sets;
+    const atCap = rows.length >= MAX_SETS;
+    let html = rows.map(function (s, i) { return setDialogRowHtml(meta, s, i); }).join('');
+    html += '<div class="sets-buttons">' +
+      '<button type="button" class="sets-add" data-add-set="' + esc(id) + '"' + (atCap ? ' disabled' : '') + '>' + ICONS.plus + 'Add set</button>' +
+      (atCap ? '<span class="sets-cap">Maximum ' + MAX_SETS + ' sets per exercise</span>' : '') +
+    '</div>';
+    setsBody.innerHTML = html;
+    updateSetTotal();
+  }
+
+  function updateSetTotal() {
+    const id = currentSetId();
+    if (!id || !state.logs[id]) return;
+    const sets = cleanSets(state.logs[id].sets);
+    const volumeKg = setsVolumeKg(sets);
+    setsTotal.innerHTML = '<b>' + sets.length + ' ' + (sets.length === 1 ? 'set' : 'sets') + '</b>' +
+      (volumeKg > 0 ? ' · ' + esc(formatVolume(volumeKg, state.unit)) + ' volume' : '');
+  }
+
+  function focusSetRow(index) {
+    const rows = setsBody.querySelectorAll('.set-row');
+    if (!rows.length) {
+      const add = setsBody.querySelector('.sets-add');
+      if (add && !add.disabled) add.focus();
+      return;
+    }
+    const idx = Math.max(0, Math.min(index == null ? 0 : index, rows.length - 1));
+    const input = rows[idx].querySelector('[data-set-input="weight"]');
+    if (input) {
+      input.focus();
+      try { input.select(); } catch (err) { /* number inputs may refuse select() */ }
+    }
+  }
+
+  function openSetDialog(id, focusIndex) {
+    const meta = EX_BY_ID[id];
+    if (!meta) return;
+    if (!state.logs[id]) state.logs[id] = { sets: [], done: false };
+    $('setsTitle').textContent = meta.ex.name;
+    $('setsMeta').textContent = [meta.section.metaLabel, meta.day.title].filter(Boolean).join(' · ');
+    setDialogReturn = { id: id, index: focusIndex == null ? 0 : focusIndex };
+    renderSetDialog();
+    openDialog(setDialog);
+    focusSetRow(setDialogReturn.index);
+  }
+
+  function openFromAdd(id) {
+    const meta = EX_BY_ID[id];
+    if (!meta) return;
+    const log = getLog(id);
+    const sets = cleanSets(log.sets);
+    if (sets.length >= MAX_SETS) { showToast('Maximum ' + MAX_SETS + ' sets per exercise.'); return; }
+    const prev = sets[sets.length - 1];
+    log.sets = sets.concat([prev ? { weightKg: prev.weightKg, reps: prev.reps } : { weightKg: null, reps: null }]);
+    openSetDialog(id, log.sets.length - 1);
+  }
+
+  function dialogAddSet(sourceIndex) {
+    const id = currentSetId();
+    if (!id || !state.logs[id]) return;
+    const log = state.logs[id];
+    if (log.sets.length >= MAX_SETS) return;
+    const src = (sourceIndex != null && log.sets[sourceIndex]) ? log.sets[sourceIndex] : log.sets[log.sets.length - 1];
+    log.sets.push(src ? { weightKg: src.weightKg, reps: src.reps } : { weightKg: null, reps: null });
+    renderSetDialog();
+    focusSetRow(log.sets.length - 1);
+  }
+
+  function removeSetRow(index) {
+    const id = currentSetId();
+    if (!id || !state.logs[id]) return;
+    const log = state.logs[id];
+    const removed = log.sets.splice(index, 1)[0];
+    if (!removed) return;
+    saveState();
+    renderSetDialog();
+    focusSetRow(Math.min(index, log.sets.length - 1));
+    renderDay(false); // keep the card behind the dialog in sync
+    showToast('Set ' + (index + 1) + ' removed.', {
+      actionLabel: 'Undo',
+      duration: 8000,
+      onAction: function () {
+        const entry = state.logs[id];
+        if (!entry) return;
+        entry.sets.splice(Math.min(index, entry.sets.length), 0, removed);
+        saveState();
+        if (setDialogReturn && setDialogReturn.id === id && setDialog.open) {
+          renderSetDialog();
+          focusSetRow(Math.min(index, entry.sets.length - 1));
+        }
+        renderDay(false);
+        showToast('Set restored.');
+      }
+    });
+  }
+
+  function restoreRowFocus(id, index) {
+    const row = dayPanel.querySelector('.ex-row[data-ex="' + id + '"]');
+    if (!row) return;
+    let target = null;
+    const chips = row.querySelectorAll('[data-edit-set]');
+    if (chips.length) target = chips[Math.max(0, Math.min(index == null ? 0 : index, chips.length - 1))];
+    if (!target) target = row.querySelector('[data-add-set]');
+    if (!target) target = row.querySelector('[data-check]');
+    if (target) { try { target.focus(); } catch (err) { /* noop */ } }
+  }
+
+  setDialog.addEventListener('click', function (e) {
+    if (e.target === setDialog) return; // backdrop close is handled by the shared dialog listener
+    const add = e.target.closest('#setsBody [data-add-set]');
+    if (add) { dialogAddSet(null); return; }
+    const rem = e.target.closest('#setsBody [data-remove-set]');
+    if (rem) { removeSetRow(Number(rem.dataset.removeSet)); return; }
+  });
+
+  setDialog.addEventListener('input', function (e) {
+    const input = e.target.closest('[data-set-input]');
+    const id = currentSetId();
+    if (!input || !id || !state.logs[id]) return;
+    const set = state.logs[id].sets[Number(input.dataset.index)];
+    if (!set) return;
+    const isReps = input.dataset.setInput === 'reps';
+    const n = parsePositive(input.value, isReps);
+    if (isReps) set.reps = n == null ? null : Math.round(n);
+    else set.weightKg = n == null ? null : toKg(n, state.unit);
+    saveState();
+    updateSetTotal();
+  });
+
+  setDialog.addEventListener('focusout', function (e) {
+    const input = e.target.closest('[data-set-input]');
+    const id = currentSetId();
+    if (!input || !id || !state.logs[id]) return;
+    const set = state.logs[id].sets[Number(input.dataset.index)];
+    if (!set) return;
+    input.value = input.dataset.setInput === 'weight'
+      ? (set.weightKg != null ? displayWeight(set.weightKg, state.unit) : '')
+      : (set.reps != null ? String(set.reps) : '');
+  });
+
+  setDialog.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    const input = e.target.closest('[data-set-input]');
+    if (!input) return;
+    e.preventDefault();
+    if (input.dataset.setInput === 'weight') {
+      const reps = input.closest('.set-row').querySelector('[data-set-input="reps"]');
+      if (reps) { reps.focus(); try { reps.select(); } catch (err) { /* noop */ } }
+    } else {
+      dialogAddSet(Number(input.dataset.index));
+    }
+  });
+
+  setDialog.addEventListener('close', function () {
+    const ret = setDialogReturn;
+    setDialogReturn = null;
+    if (ret && ret.id && state.logs[ret.id]) {
+      // Live edits are already autosaved; drop empty rows and refresh the card.
+      state.logs[ret.id].sets = cleanSets(state.logs[ret.id].sets);
+      saveState();
+      renderDay(false);
+      restoreRowFocus(ret.id, ret.index);
+    }
+    placeToast();
+  });
+
+  $('setsCloseBtn').addEventListener('click', function () { closeDialog(setDialog); });
+  $('setsDoneBtn').addEventListener('click', function () { closeDialog(setDialog); });
 
   /* ---------- Exercise preview dialog ---------- */
 
@@ -2770,7 +3271,7 @@
   /* ---------- History, backup, reset ---------- */
 
   function itemValueLabel(it) {
-    return esc(formatLoggedValue(it.weightKg, it.reps, state.unit));
+    return esc(formatSetsGrouped(it.sets, state.unit));
   }
 
   function renderHistory() {
@@ -2785,7 +3286,7 @@
         '<div class="empty-history">' +
           '<div class="empty-icon" aria-hidden="true">' + ICONS.emptyHistory + '</div>' +
           '<h3>Nothing logged yet</h3>' +
-          '<p>Check off the exercises you finish, then press “Log workout”. Your weights and completed exercises are saved here as a session.</p>' +
+          '<p>Check off the exercises you finish, then press “Log workout”. Your sets and completed exercises are saved here as a session.</p>' +
         '</div>';
       return;
     }
@@ -2797,7 +3298,7 @@
       totalItems += entry.items.length;
       perDay[entry.day] = (perDay[entry.day] || 0) + 1;
       entry.items.forEach(function (it) {
-        if (it.weightKg != null && it.reps != null) totalVolumeKg += it.weightKg * it.reps;
+        totalVolumeKg += setsVolumeKg(it.sets);
       });
     });
     const splitText = DAYS.filter(function (d) { return perDay[d.id]; }).map(function (d) {
@@ -2822,7 +3323,7 @@
         if (!meta) return;
         if (!groups[meta.section.id]) groups[meta.section.id] = [];
         groups[meta.section.id].push(it);
-        if (it.weightKg != null && it.reps != null) volumeKg += it.weightKg * it.reps;
+        volumeKg += setsVolumeKg(it.sets);
       });
       const volumeLabel = volumeKg > 0 ? formatVolume(volumeKg, state.unit) + ' volume' : '';
       const countLabel = entry.items.length + (entry.items.length === 1 ? ' exercise' : ' exercises');
@@ -2941,7 +3442,7 @@
   $('exportBtn').addEventListener('click', function () {
     const payload = {
       app: BOOT.exportApp,
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       activeDay: state.activeDay,
       unit: state.unit,
