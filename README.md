@@ -12,6 +12,7 @@ A collection of reusable skills for AI coding agents. Each skill lives in its ow
 | [`floorplan-to-realistic-renders`](skills/floorplan-to-realistic-renders/SKILL.md) | Turns a 2D house or single-room floor plan (clean drawing, sketch, or phone photo) into dimension-faithful, realistic furnished 2D top-down and 3D visuals, with explicit assumptions, QA overlays, semantic checks and honest limits. |
 | [`product-lifestyle-photography`](skills/product-lifestyle-photography/SKILL.md) | Turns reference photos of a real product (furniture, home goods, portable goods) into a Product Lock, scene direction and a copy-paste prompt for a photorealistic commercial lifestyle shot that keeps the exact product unchanged, with packaging removal, QA scoring and marketplace notes. |
 | [`research-report`](skills/research-report/SKILL.md) | Researches a topic from primary sources and delivers a shareable, self-contained HTML report — a plain-language explainer with inline SVG/CSS charts and diagrams, optional AI illustrations, citations, dark mode, print/PDF support, and a copy-paste HTML fragment. |
+| [`youtube-workout-tracker-builder`](skills/youtube-workout-tracker-builder/SKILL.md) | Turns YouTube workout playlists into a polished, single-file interactive workout tracker with representative still-frame screenshots, muscle heat maps, weight/rep logging, last-time stats, session history and JSON backup - for any set of training sessions (Upper/Lower, Push/Pull/Legs, Full body A/B, a single session). |
 
 ## Installation
 

@@ -1,0 +1,3047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="__META_DESCRIPTION__">
+<meta name="theme-color" content="#F3F4F0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>__DOC_TITLE__</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23131816'/%3E%3Cpath d='M8 32h48' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3Cg fill='%23fff'%3E%3Crect x='14' y='21' width='5' height='22' rx='2.5'/%3E%3Crect x='45' y='21' width='5' height='22' rx='2.5'/%3E%3Crect x='22' y='14' width='6.5' height='36' rx='3'/%3E%3Crect x='35.5' y='14' width='6.5' height='36' rx='3'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  /* =====================================================================
+     youtube-workout-tracker-builder · app template
+     Design language: editorial "training log" — light paper, Archivo +
+     DM Sans, day-specific accent, unobstructed video stills, muscle heat
+     maps. Tokens and layout rules are documented in references/design-system.md.
+     ===================================================================== */
+
+  :root {
+    --bg: #F3F4F0;
+    --surface: #FFFFFF;
+    --surface-soft: #F8F9F6;
+    --surface-sunk: #E8EAE4;
+    --ink: #131816;
+    --ink-2: #3F4943;
+    --muted: #66706A;
+    --muted-2: #8A948E;
+    --line: #E1E3DD;
+    --line-strong: #CBD0C9;
+    --field-border: #A6AFA8;
+    --danger: #B42318;
+    --danger-deep: #941B12;
+    --font-display: "Archivo", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-body: "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --radius-xl: 22px;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --shadow-card: 0 1px 2px rgba(15, 23, 18, .035), 0 14px 34px -22px rgba(15, 23, 18, .22);
+    --shadow-pop: 0 24px 70px -20px rgba(6, 12, 9, .55);
+    --ring-size: 64px;
+
+    /* Muscle heat-map scale (constant across days) */
+    --heat-0: #DDE2DA;
+    --heat-1: #FFD166;
+    --heat-2: #FF8D3F;
+    --heat-3: #DC371C;
+
+    /* Default accent (first day). build_app.py injects every day's theme below. */
+    --accent: #2547F5;
+    --accent-deep: #1B37CE;
+    --accent-soft: #E8ECFF;
+    --accent-ring: rgba(37, 71, 245, .26);
+    --done-bg: #F4F6FF;
+    --on-dark-accent: #BFCBFF;
+  }
+
+/*__THEME_CSS__*/
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+  html.modal-open, html.modal-open body { overflow: hidden; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: var(--accent); color: #fff; }
+
+  button, input { font: inherit; }
+  button { color: inherit; }
+  [hidden] { display: none !important; }
+
+  :focus-visible {
+    outline: 3px solid var(--accent-ring);
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 10px; left: 10px;
+    z-index: 200;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-160%);
+    transition: transform .16s ease;
+  }
+  .skip-link:focus { transform: translateY(0); }
+
+  /* ---------- Top bar ---------- */
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(243, 244, 240, .88);
+    -webkit-backdrop-filter: blur(16px) saturate(1.25);
+    backdrop-filter: blur(16px) saturate(1.25);
+    border-bottom: 1px solid rgba(209, 213, 205, .78);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .topbar { background: var(--bg); }
+  }
+
+  .topbar-inner {
+    max-width: 1180px;
+    height: 74px;
+    margin: 0 auto;
+    padding: 0 28px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .brand {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    user-select: none;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 38px; height: 38px;
+    flex: none;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 4px 12px -6px rgba(15, 23, 18, .5);
+  }
+  .brand-mark svg { width: 25px; height: 25px; display: block; }
+  .brand-name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: -.035em;
+    white-space: nowrap;
+  }
+
+  .day-switch {
+    --tab-count: 2;
+    --active-index: 0;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--tab-count), minmax(0, 1fr));
+    /* vw-based cap (percentages collapse inside the auto topbar track) */
+    width: min(calc(var(--tab-count) * 168px), calc(100vw - 560px));
+    min-width: calc(var(--tab-count) * 104px);
+    padding: 4px;
+    border-radius: 15px;
+    background: var(--surface-sunk);
+    border: 1px solid #D9DCD5;
+    box-shadow: inset 0 1px 2px rgba(19, 24, 22, .045);
+  }
+  .tab-short { display: none; }
+  .switch-thumb {
+    position: absolute;
+    top: 4px; bottom: 4px; left: 4px;
+    width: calc((100% - 8px) / var(--tab-count));
+    border-radius: 11px;
+    background: var(--accent);
+    box-shadow: 0 3px 10px var(--accent-ring);
+    transform: translateX(calc(var(--active-index) * 100%));
+    transition: transform .3s cubic-bezier(.22, .8, .24, 1), background-color .25s ease, box-shadow .25s ease;
+  }
+  .day-tab {
+    position: relative;
+    z-index: 1;
+    height: 40px;
+    min-width: 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 14.5px;
+    line-height: 1;
+    color: #505A54;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color .2s ease;
+  }
+  .day-tab > span { overflow: hidden; text-overflow: ellipsis; }
+  .day-tab:not([aria-selected="true"]):hover { color: var(--ink); }
+  .day-tab[aria-selected="true"] { color: #fff; }
+
+  .top-actions {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .unit-toggle {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 11px;
+    background: var(--surface-sunk);
+    border: 1px solid #D9DCD5;
+  }
+  .unit-toggle button {
+    height: 32px;
+    min-width: 36px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1;
+    color: #5B655F;
+    cursor: pointer;
+    transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+  .unit-toggle button:not([aria-pressed="true"]):hover { color: var(--ink); }
+  .unit-toggle button[aria-pressed="true"] {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(19, 24, 22, .14);
+  }
+
+  .history-btn {
+    height: 40px;
+    padding: 0 12px 0 11px;
+    border-radius: 12px;
+    border: 1px solid #C9CFC8;
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1;
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+  }
+  .history-btn:hover { border-color: #9EA8A1; box-shadow: 0 4px 12px -8px rgba(15, 23, 18, .35); }
+  .history-btn .h-icon { width: 17px; height: 17px; flex: none; }
+  .history-count {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    display: inline-grid;
+    place-items: center;
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    font-size: 11.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: background-color .25s ease, color .25s ease;
+  }
+
+  /* ---------- Page + hero ---------- */
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 26px 28px 56px;
+  }
+
+  .day-panel { outline: none; }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 372px;
+    align-items: end;
+    gap: 26px 40px;
+    padding: 10px 2px 4px;
+  }
+  .hero-copy { min-width: 0; }
+
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 14px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .hero-kicker i {
+    width: 18px; height: 3px;
+    border-radius: 3px;
+    background: var(--accent);
+    transition: background-color .25s ease;
+  }
+
+  .day-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(56px, 7.4vw, 88px);
+    line-height: .92;
+    letter-spacing: -.05em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .day-suffix {
+    margin-left: .07em;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: -.035em;
+    transition: color .25s ease;
+  }
+  .day-desc {
+    margin: 16px 0 0;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 46ch;
+  }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-top: 18px;
+  }
+  .playlist-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1;
+    text-decoration: none;
+    transition: border-color .16s ease, color .16s ease, box-shadow .16s ease;
+  }
+  .playlist-link strong { color: var(--ink); font-weight: 600; }
+  .playlist-link:hover { border-color: var(--accent); color: var(--ink); box-shadow: 0 6px 16px -10px var(--accent-ring); }
+  .playlist-link .yt-icon { width: 17px; height: 17px; color: #E62117; flex: none; }
+  .playlist-link .ext-icon { width: 13px; height: 13px; color: var(--muted); flex: none; }
+
+  .heat-legend {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .heat-legend-title { font-weight: 600; color: var(--ink-2); }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .heat-swatch { width: 11px; height: 11px; border-radius: 4px; display: inline-block; flex: none; }
+  .heat-swatch.low { background: var(--heat-1); }
+  .heat-swatch.medium { background: var(--heat-2); }
+  .heat-swatch.high { background: var(--heat-3); }
+
+  /* Session card */
+  .session-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px 14px;
+    padding: 16px 18px 15px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--shadow-card);
+  }
+  .ring {
+    position: relative;
+    width: var(--ring-size);
+    height: var(--ring-size);
+    flex: none;
+  }
+  .ring svg { width: 100%; height: 100%; display: block; transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: var(--surface-sunk); stroke-width: 6; }
+  .ring-fill {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 6;
+    stroke-linecap: round;
+    transition: stroke-dashoffset .5s cubic-bezier(.22, .8, .24, 1), stroke .25s ease;
+  }
+  .ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    padding-top: 21px;
+    font-family: var(--font-display);
+    line-height: 1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .ring-label b { font-weight: 800; font-size: 19px; letter-spacing: -.02em; }
+  .ring-label i { font-style: normal; font-weight: 600; font-size: 12px; color: var(--muted); margin-left: 1px; }
+
+  .session-info { min-width: 0; }
+  .session-kicker {
+    margin: 0 0 5px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .session-info h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 19px;
+    line-height: 1.2;
+    letter-spacing: -.025em;
+    color: var(--ink);
+  }
+  .session-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .session-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 2px;
+  }
+  .session-actions .btn-accent { flex: 1 1 auto; height: 44px; }
+  .session-actions .text-btn { flex: none; height: 44px; padding: 0 12px; }
+
+  /* ---------- Buttons ---------- */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease, transform .12s ease;
+  }
+  .btn svg { width: 16px; height: 16px; flex: none; }
+  .btn:active { transform: scale(.985); }
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 10px 20px -12px var(--accent-ring);
+  }
+  .btn-accent:hover { background: var(--accent-deep); }
+  .btn-accent:disabled {
+    background: #DADDD8;
+    color: #8B958F;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .btn-secondary {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  .btn-secondary:hover { border-color: #9EA8A1; background: #FBFCFA; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: var(--danger-deep); }
+
+  .text-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-2);
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color .16s ease, color .16s ease;
+  }
+  .text-btn:hover { background: #E9ECE7; color: var(--ink); }
+
+  .link-danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--danger);
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color .16s ease, color .16s ease;
+  }
+  .link-danger svg { width: 15px; height: 15px; flex: none; }
+  .link-danger:hover { background: #FCEDEB; color: var(--danger-deep); }
+
+  .icon-btn {
+    width: 38px; height: 38px;
+    flex: none;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink-2);
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .12s ease;
+  }
+  .icon-btn svg { width: 17px; height: 17px; display: block; }
+  .icon-btn:hover { background: #F1F3EF; border-color: var(--line-strong); color: var(--ink); }
+  .icon-btn:active { transform: scale(.94); }
+
+  /* ---------- Exercise sections ---------- */
+
+  .block { margin-top: 34px; }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+    padding: 0 4px;
+  }
+  .section-copy { min-width: 0; }
+  .section-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+  .section-title-row h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 26px;
+    line-height: 1.1;
+    letter-spacing: -.03em;
+    color: var(--ink);
+  }
+  .done-pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    transition: background-color .25s ease, color .25s ease;
+  }
+  .done-pill b { font-weight: 700; }
+  .section-desc {
+    margin: 5px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--muted);
+    max-width: 72ch;
+  }
+
+  .collapse-btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 9px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color .16s ease, color .16s ease;
+  }
+  .collapse-btn:hover { background: #E7E9E3; color: var(--ink); }
+  .collapse-btn svg { width: 16px; height: 16px; transition: transform .22s ease; transform: rotate(180deg); }
+  .collapse-btn[aria-expanded="false"] svg { transform: rotate(0deg); }
+
+  .exercise-list {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  /* Rows: compact (first section) by default; .is-featured for later sections */
+  .ex-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 26px 92px minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: 14px;
+    padding: 12px 16px 12px 12px;
+    border-top: 1px solid var(--line);
+    transition: background-color .2s ease;
+  }
+  .ex-row:first-child { border-top: 0; }
+  .ex-row.is-featured {
+    grid-template-columns: 26px 132px minmax(0, 1fr) auto auto;
+    column-gap: 16px;
+    padding: 16px 18px 16px 12px;
+  }
+  .ex-row.is-done { background: var(--done-bg); }
+  .ex-row.is-done::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 10px; bottom: 10px;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: var(--accent);
+  }
+  @media (hover: hover) {
+    .ex-row:hover { background: #FAFBF9; }
+    .ex-row.is-done:hover { background: var(--done-bg); }
+  }
+
+  .ex-index {
+    justify-self: end;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1;
+    color: #6D7771;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+  .is-featured .ex-index { font-size: 13px; }
+
+  /* Screenshot button: the image is never covered by icons, gradients or badges. */
+  .ex-thumb {
+    position: relative;
+    display: block;
+    width: 92px;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #E6E9E4;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 18, .12);
+  }
+  .is-featured .ex-thumb { width: 132px; border-radius: 12px; }
+  .ex-thumb img {
+    width: 100%; height: 100%;
+    display: block;
+    object-fit: cover;
+    pointer-events: none;
+    transition: transform .4s cubic-bezier(.22, .8, .24, 1);
+  }
+  .ex-thumb:hover img { transform: scale(1.04); }
+  .ex-thumb:hover { box-shadow: 0 0 0 2px var(--accent), 0 1px 2px rgba(15, 23, 18, .12); }
+
+  .row-info { min-width: 0; }
+
+  .row-title-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .play-btn {
+    flex: none;
+    width: 28px; height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    cursor: pointer;
+    transition: background-color .16s ease, color .16s ease, transform .12s ease;
+  }
+  .play-btn svg { width: 10px; height: 10px; margin-left: 1px; display: block; }
+  .play-btn:hover { background: var(--accent); color: #fff; }
+  .play-btn:active { transform: scale(.93); }
+  .is-featured .play-btn { width: 30px; height: 30px; }
+  .is-featured .play-btn svg { width: 11px; height: 11px; }
+
+  .row-title-line h3 {
+    margin: 0;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 15.5px;
+    line-height: 1.3;
+    letter-spacing: -.012em;
+    color: var(--ink);
+  }
+  .is-featured .row-title-line h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 19px;
+    line-height: 1.25;
+    letter-spacing: -.022em;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #F0F1ED;
+    color: #4E5852;
+    font-weight: 600;
+    font-size: 11.5px;
+    line-height: 1.45;
+    white-space: nowrap;
+  }
+  .tag-tip {
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    transition: background-color .25s ease, color .25s ease;
+  }
+
+  .row-meta {
+    margin: 4px 0 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .meta-sep { color: #ABB3AD; }
+  .meta-dot { color: #ABB3AD; margin: 0 4px; }
+  .meta-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .last-time { color: #45504A; font-weight: 500; }
+
+  .muscle-map-btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 7px 5px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: #F8F9F6;
+    cursor: pointer;
+    transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease, transform .12s ease;
+  }
+  .muscle-map-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: 0 4px 12px -6px var(--accent-ring);
+  }
+  .muscle-map-btn:active { transform: scale(.97); }
+
+  .muscle-svg { display: block; width: auto; height: 54px; flex: none; overflow: visible; }
+  .is-featured .muscle-svg { height: 68px; }
+  .muscle-svg polygon { stroke: #fff; stroke-width: 1.05; stroke-linejoin: round; }
+  .muscle-svg .h0 { fill: var(--heat-0); }
+  .muscle-svg .h1 { fill: var(--heat-1); }
+  .muscle-svg .h2 { fill: var(--heat-2); }
+  .muscle-svg .h3 { fill: var(--heat-3); }
+
+  .row-log {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    min-width: 0;
+  }
+
+  .field {
+    position: relative;
+    display: block;
+    height: 42px;
+    margin: 0;
+    min-width: 0;
+  }
+  .field-weight { width: 96px; }
+  .field-reps { width: 72px; }
+
+  .field input {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    padding: 0 11px;
+    border: 1px solid var(--field-border);
+    border-radius: 11px;
+    background: #F9FAF7;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+    appearance: textfield;
+    transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+  }
+  .field input::-webkit-outer-spin-button,
+  .field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .field input::placeholder {
+    color: #6F7973;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 13px;
+    opacity: 1;
+  }
+  .field input:hover { border-color: #7C8780; }
+  .field input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--accent-ring);
+  }
+  .field-weight input { padding-right: 31px; }
+  .field-unit {
+    position: absolute;
+    top: 50%; right: 10px;
+    transform: translateY(-50%);
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 1;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .check-btn {
+    flex: none;
+    width: 42px; height: 42px;
+    padding: 0;
+    border: 1.5px solid var(--field-border);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    color: transparent;
+    cursor: pointer;
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .12s ease;
+  }
+  .check-btn svg { width: 19px; height: 19px; display: block; }
+  .check-btn:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .check-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .check-btn[aria-pressed="true"]:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
+  .check-btn:active { transform: scale(.93); }
+
+  .foot {
+    margin-top: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+    text-align: center;
+  }
+  .foot .foot-dot { color: #AEB6B0; }
+  .foot-credit { flex: 1 0 100%; font-size: 12px; color: #7B857F; }
+
+  /* ---------- Entrance animation ---------- */
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  .day-panel.animate > * { animation: rise .42s cubic-bezier(.22, .8, .24, 1) both; }
+  .day-panel.animate > *:nth-child(2) { animation-delay: .05s; }
+  .day-panel.animate > *:nth-child(3) { animation-delay: .09s; }
+
+  /* ---------- Dialogs ---------- */
+
+  dialog {
+    padding: 0;
+    border: 0;
+    color: var(--ink);
+  }
+  dialog::backdrop {
+    background: rgba(11, 16, 13, .58);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  .modal {
+    width: 640px;
+    max-width: calc(100vw - 28px);
+    max-height: min(86vh, 820px);
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: 0 28px 80px -18px rgba(6, 12, 9, .55);
+    overflow: hidden;
+  }
+
+  /* Exercise preview dialog — screenshot + link to YouTube (never an iframe) */
+  .video-dialog {
+    width: min(840px, calc(100vw - 28px));
+    max-width: none;
+    border-radius: 22px;
+    background: #0F1412;
+    color: #fff;
+    box-shadow: 0 28px 90px -18px rgba(0, 0, 0, .7);
+    overflow: hidden;
+  }
+  .video-dialog[open] { display: block; }
+  .video-shell { position: relative; }
+  .video-shot-wrap {
+    aspect-ratio: 16 / 9;
+    background: #0F1412;
+  }
+  .video-shot-wrap img {
+    width: 100%; height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+  .video-close {
+    position: absolute;
+    top: 12px; right: 12px;
+    z-index: 2;
+    border-color: rgba(255, 255, 255, .22);
+    background: rgba(10, 14, 12, .72);
+    color: #fff;
+  }
+  .video-close:hover { background: #000; border-color: rgba(255, 255, 255, .45); color: #fff; }
+  .video-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 16px 20px 18px;
+  }
+  .video-info-copy { min-width: 0; }
+  .video-kicker {
+    margin: 0 0 4px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #FFB899;
+  }
+  .video-info h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 19px;
+    line-height: 1.3;
+    letter-spacing: -.015em;
+    color: #fff;
+  }
+  .video-meta {
+    margin: 4px 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #A6B0AA;
+  }
+  .video-extra {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin-top: 9px;
+  }
+  .video-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .1);
+    color: #E4EAE6;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    white-space: nowrap;
+  }
+  .video-tag.is-accent { background: rgba(255, 184, 153, .18); color: #FFC9B1; }
+  .video-source {
+    margin: 8px 0 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #808C85;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow: hidden;
+  }
+  .video-info .btn-secondary {
+    flex: none;
+    height: 46px;
+    padding: 0 18px;
+    background: #fff;
+    border-color: #fff;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .video-info .btn-secondary:hover { background: #E6E9E4; border-color: #E6E9E4; }
+
+  /* History dialog */
+  .history-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .dialog-head {
+    flex: none;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 24px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dialog-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 25px;
+    line-height: 1.15;
+    letter-spacing: -.03em;
+  }
+  .dialog-head p {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .dialog-body {
+    flex: 1;
+    min-height: 0;
+    padding: 16px 24px 18px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .dialog-foot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 24px 18px;
+    border-top: 1px solid var(--line);
+    background: var(--surface-soft);
+  }
+  .dialog-foot .btn { height: 38px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
+  .dialog-foot .link-danger { margin-left: auto; }
+
+  .history-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .hstat {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--surface-soft);
+    min-width: 0;
+  }
+  .hstat-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .hstat strong {
+    display: block;
+    margin-top: 3px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The split stat lists every session type ("2 Push · 1 Pull · 1 Legs"), so it
+     wraps instead of truncating when there are several sessions. */
+  .hstat-split strong {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+  }
+
+  .empty-history {
+    padding: 28px 16px 30px;
+    text-align: center;
+  }
+  .empty-icon {
+    width: 52px; height: 52px;
+    margin: 0 auto 12px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    transition: background-color .25s ease, color .25s ease;
+  }
+  .empty-icon svg { width: 25px; height: 25px; }
+  .empty-history h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -.02em;
+  }
+  .empty-history p {
+    margin: 6px auto 0;
+    max-width: 42ch;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .history-entry {
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    background: #fff;
+    transition: border-color .18s ease, background-color .18s ease;
+  }
+  .history-entry + .history-entry { margin-top: 10px; }
+  .history-entry[open] { border-color: var(--line-strong); background: var(--surface-soft); }
+
+  .history-entry summary {
+    list-style: none;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    cursor: pointer;
+    border-radius: 14px;
+  }
+  .history-entry summary::-webkit-details-marker { display: none; }
+  .history-entry summary:hover { background: rgba(19, 24, 22, .025); }
+  .h-dot {
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--accent);
+  }
+  .h-title { min-width: 0; }
+  .h-title strong {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15.5px;
+    line-height: 1.3;
+    letter-spacing: -.015em;
+    color: var(--ink);
+  }
+  .h-title span {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .h-stat { text-align: right; }
+  .h-stat strong {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .h-stat span {
+    display: block;
+    margin-top: 1px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .h-chev {
+    display: inline-grid;
+    place-items: center;
+    color: var(--muted);
+    transition: transform .22s ease;
+  }
+  .h-chev svg { width: 17px; height: 17px; }
+  .history-entry[open] .h-chev { transform: rotate(180deg); }
+
+  .h-body {
+    padding: 10px 14px 12px 37px;
+    border-top: 1px solid var(--line);
+  }
+  .h-group {
+    margin: 8px 0 4px;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .h-group:first-child { margin-top: 0; }
+  .h-body ul { list-style: none; margin: 0; padding: 0; }
+  .h-body li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 0;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .h-body li span:first-child { color: var(--ink-2); min-width: 0; }
+  .h-val {
+    flex: none;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .h-body-foot {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .h-delete { color: var(--danger); font-weight: 600; }
+  .h-delete svg { width: 15px; height: 15px; }
+  .h-delete:hover { color: var(--danger-deep); background: #FCEDEB; }
+
+  /* Muscle heat-map dialog */
+  .muscle-dialog {
+    width: 760px;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .muscle-dialog[open] { display: block; }
+  .muscle-shell {
+    position: relative;
+    max-height: min(90vh, 860px);
+    padding: 26px 26px 22px;
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: 0 28px 80px -18px rgba(6, 12, 9, .55);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .muscle-close { position: absolute; top: 16px; right: 16px; }
+  .muscle-head { padding-right: 48px; }
+  .muscle-kicker {
+    margin: 0 0 4px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+  }
+  .muscle-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 28px;
+    line-height: 1.12;
+    letter-spacing: -.03em;
+  }
+  .muscle-sub {
+    margin: 5px 0 0;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .muscle-grid {
+    display: grid;
+    grid-template-columns: 286px minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    margin-top: 18px;
+  }
+  .muscle-figure-card {
+    padding: 14px 18px 12px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface-soft);
+  }
+  .muscle-figure-card .muscle-svg { width: 100%; height: auto; max-height: 250px; margin: 0 auto; }
+  .muscle-figure-card .muscle-svg polygon { stroke-width: 1.1; }
+  .muscle-view-labels {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .muscle-scale {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .muscle-scale .heat-swatch { width: 10px; height: 10px; border-radius: 3px; }
+
+  .heat-levels { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .heat-level {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr);
+    gap: 10px;
+    padding: 11px 13px 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+  }
+  .heat-level.l3 { border-color: #F3C7B8; background: #FFF8F5; }
+  .heat-level.l2 { border-color: #F6D8BE; background: #FFFBF6; }
+  .heat-level.l1 { border-color: #EFE6C6; background: #FFFDF5; }
+  .heat-level-dot {
+    width: 11px; height: 11px;
+    margin-top: 4px;
+    border-radius: 4px;
+    flex: none;
+  }
+  .heat-level.l3 .heat-level-dot { background: var(--heat-3); }
+  .heat-level.l2 .heat-level-dot { background: var(--heat-2); }
+  .heat-level.l1 .heat-level-dot { background: var(--heat-1); }
+  .heat-level h3 {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 13.5px;
+    line-height: 1.3;
+    letter-spacing: -.01em;
+    color: var(--ink);
+  }
+  .heat-level h3 small {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .muscle-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+  }
+  .muscle-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .muscle-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .muscle-note {
+    margin: 0;
+    max-width: 52ch;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* Confirm dialog */
+  .confirm-dialog {
+    width: 420px;
+    max-width: calc(100vw - 28px);
+    border-radius: 22px;
+    background: var(--surface);
+    box-shadow: 0 28px 80px -18px rgba(6, 12, 9, .55);
+  }
+  .confirm-dialog[open] { display: block; }
+  .confirm-inner { padding: 24px; }
+  .confirm-inner h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 21px;
+    line-height: 1.2;
+    letter-spacing: -.025em;
+  }
+  .confirm-inner p {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    z-index: 120;
+    transform: translate(-50%, 16px);
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    max-width: min(520px, calc(100vw - 28px));
+    padding: 12px 14px 12px 16px;
+    border-radius: 14px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    box-shadow: 0 18px 44px -14px rgba(0, 0, 0, .55);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .24s cubic-bezier(.22, .8, .24, 1), visibility 0s linear .24s;
+  }
+  .toast.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+    transition: opacity .2s ease, transform .24s cubic-bezier(.22, .8, .24, 1), visibility 0s;
+  }
+  .toast-action {
+    flex: none;
+    height: 30px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .14);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color .16s ease;
+  }
+  .toast-action:hover { background: rgba(255, 255, 255, .26); }
+
+  /* ---------- Responsive ---------- */
+
+  @media (max-width: 1020px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: stretch;
+      gap: 22px;
+    }
+    .hero-copy { padding-bottom: 0; }
+    .session-card { max-width: none; }
+    .session-actions .text-btn { margin-left: auto; }
+  }
+
+  @media (max-width: 900px) {
+    .ex-row,
+    .ex-row.is-featured {
+      grid-template-columns: 76px minmax(0, 1fr) auto;
+      grid-template-areas:
+        "thumb info map"
+        "log log log";
+      align-items: start;
+      column-gap: 12px;
+      row-gap: 11px;
+      padding: 14px;
+    }
+    .ex-row.is-featured {
+      grid-template-columns: 96px minmax(0, 1fr) auto;
+      column-gap: 13px;
+    }
+    .ex-index { display: none; }
+    .ex-thumb,
+    .is-featured .ex-thumb {
+      grid-area: thumb;
+      width: 76px;
+      border-radius: 10px;
+    }
+    .is-featured .ex-thumb { width: 96px; }
+    .row-info { grid-area: info; align-self: center; }
+    .is-featured .row-info { align-self: start; padding-top: 1px; }
+    .is-featured .row-title-line h3 { font-size: 17.5px; }
+    .play-btn,
+    .is-featured .play-btn { width: 36px; height: 36px; }
+    .play-btn svg,
+    .is-featured .play-btn svg { width: 12px; height: 12px; }
+    .muscle-map-btn { grid-area: map; align-self: center; padding: 5px 6px 4px; }
+    .is-featured .muscle-map-btn { align-self: start; padding: 6px 7px 5px; }
+    .muscle-svg { height: 48px; }
+    .is-featured .muscle-svg { height: 62px; }
+
+    .row-log {
+      grid-area: log;
+      justify-content: flex-end;
+      padding-top: 11px;
+      border-top: 1px dashed var(--line);
+    }
+    .field { height: 44px; }
+    .field-weight { flex: 1 1 auto; width: auto; max-width: 160px; }
+    .field-reps { width: 88px; }
+    .check-btn { width: 44px; height: 44px; margin-left: auto; }
+    .ex-row.is-done::before { top: 8px; bottom: 8px; }
+  }
+
+  @media (max-width: 860px) {
+    .topbar { position: static; }
+    .topbar-inner {
+      height: auto;
+      padding: 12px 16px 14px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "brand actions"
+        "switch switch";
+      row-gap: 12px;
+      column-gap: 12px;
+    }
+    .brand { grid-area: brand; }
+    .top-actions { grid-area: actions; }
+    .day-switch { grid-area: switch; width: 100%; min-width: 0; }
+    .day-tab { height: 40px; padding: 0 8px; }
+    .tab-full { display: none; }
+    .tab-short { display: inline; }
+
+    .page { padding: 22px 16px 48px; }
+    .day-title { font-size: clamp(50px, 12vw, 72px); }
+    .day-desc { font-size: 16.5px; margin-top: 12px; }
+    .foot { margin-top: 34px; }
+  }
+
+  @media (max-width: 560px) {
+    .brand-name { font-size: 19px; }
+    .history-btn { padding: 0 10px; }
+
+    .day-title { font-size: clamp(46px, 14.5vw, 60px); }
+    .hero { gap: 18px; padding-top: 4px; }
+    .hero-kicker { margin-bottom: 10px; }
+    .hero-meta { margin-top: 14px; }
+    .playlist-link { margin-top: 0; }
+    .heat-legend { gap: 4px 10px; font-size: 12px; }
+
+    .session-card {
+      padding: 15px 16px 15px;
+      gap: 12px;
+      border-radius: 18px;
+    }
+    :root { --ring-size: 58px; }
+    .ring-label { padding-top: 19px; }
+    .session-info h2 { font-size: 18px; }
+
+    .row-meta { flex-direction: column; align-items: flex-start; gap: 1px 0; }
+    .meta-sep { display: none; }
+
+    .muscle-map-btn { padding: 5px 5px 4px; border-radius: 11px; }
+    .muscle-svg { height: 46px; }
+    .is-featured .muscle-svg { height: 54px; }
+
+    .block { margin-top: 28px; }
+    .section-head { align-items: flex-start; gap: 8px; margin-bottom: 10px; padding: 0 2px; }
+    .section-title-row h2 { font-size: 23px; }
+    .section-desc { font-size: 13.5px; margin-top: 4px; }
+    .collapse-btn { margin-top: 1px; padding: 7px 6px; }
+    .exercise-list { border-radius: 18px; }
+
+    .dialog-head { padding: 18px 16px 14px; }
+    .dialog-head h2 { font-size: 22px; }
+    .dialog-body { padding: 12px 16px 14px; }
+    .dialog-foot {
+      padding: 12px 16px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .dialog-foot .btn { width: 100%; }
+    .dialog-foot .link-danger { grid-column: 1 / -1; margin-left: 0; justify-self: start; }
+    .history-stats { grid-template-columns: 1fr 1fr; }
+
+    .history-entry summary {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 4px 10px;
+      padding: 12px;
+    }
+    .h-stat {
+      grid-column: 2 / 3;
+      grid-row: 2;
+      text-align: left;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 8px;
+    }
+    .h-stat span { margin-top: 0; }
+    .h-chev { grid-column: 3; grid-row: 1 / 3; }
+    .h-body { padding: 10px 12px 10px 31px; }
+
+    .video-info { flex-direction: column; align-items: flex-start; gap: 12px; padding: 14px 16px 16px; }
+    .video-info .btn-secondary { width: 100%; }
+    .video-close { top: 8px; right: 8px; }
+
+    .muscle-dialog { width: calc(100vw - 20px); }
+    .muscle-shell { padding: 18px 16px 16px; border-radius: 20px; }
+    .muscle-close { top: 12px; right: 12px; }
+    .muscle-head h2 { font-size: 22px; }
+    .muscle-grid { grid-template-columns: 1fr; gap: 16px; margin-top: 14px; }
+    .muscle-figure-card { width: 100%; max-width: 280px; margin: 0 auto; padding: 12px 16px 10px; }
+    .muscle-foot { flex-direction: column; align-items: stretch; gap: 12px; }
+    .muscle-foot .btn { width: 100%; }
+
+    .confirm-inner { padding: 20px; }
+    .confirm-actions { flex-direction: column-reverse; }
+    .confirm-actions .btn { width: 100%; }
+  }
+
+  @media (max-width: 430px) {
+    .history-btn { gap: 6px; padding: 0 9px; }
+    .top-actions { gap: 8px; }
+
+    .ex-row,
+    .ex-row.is-featured {
+      grid-template-columns: 76px minmax(0, 1fr);
+      grid-template-areas:
+        "thumb info"
+        "map info"
+        "log log";
+      column-gap: 10px;
+      row-gap: 8px;
+      padding: 13px 12px;
+    }
+    .ex-row.is-featured { grid-template-columns: 84px minmax(0, 1fr); }
+    .ex-row:not(.is-featured) .ex-thumb { width: 76px; }
+    .is-featured .ex-thumb { width: 84px; }
+    .row-info { align-self: center; }
+    .is-featured .row-info { align-self: center; padding-top: 0; }
+    .muscle-map-btn,
+    .is-featured .muscle-map-btn {
+      grid-area: map;
+      justify-self: start;
+      align-self: end;
+      padding: 4px 5px;
+      border-radius: 10px;
+    }
+    .muscle-svg,
+    .is-featured .muscle-svg { height: 44px; }
+    .row-title-line { gap: 4px 6px; }
+  }
+
+  @media (max-width: 380px) {
+    .page { padding-left: 12px; padding-right: 12px; }
+    .ex-row,
+    .ex-row.is-featured { column-gap: 9px; padding-left: 10px; padding-right: 10px; }
+    .row-log { gap: 6px; }
+  }
+
+  @media (max-width: 360px) {
+    .day-tab { font-size: 13px; padding: 0 4px; }
+    .field-reps { width: 72px; }
+    .field-weight { max-width: 132px; }
+    .check-btn { width: 42px; height: 42px; }
+    .tag { font-size: 11px; padding: 2px 7px; }
+    .is-featured .row-title-line h3 { font-size: 16.5px; }
+    .history-btn-label { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body data-day="upper">
+<a class="skip-link" href="#dayPanel">Skip to exercises</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" aria-label="__APP_NAME__">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M2.2 12h19.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <rect x="4.2" y="7.4" width="1.9" height="9.2" rx=".9" fill="currentColor"/>
+          <rect x="7.2" y="4.6" width="2.4" height="14.8" rx="1.1" fill="currentColor"/>
+          <rect x="14.4" y="4.6" width="2.4" height="14.8" rx="1.1" fill="currentColor"/>
+          <rect x="17.9" y="7.4" width="1.9" height="9.2" rx=".9" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-name">__APP_NAME__</span>
+    </div>
+
+    <div class="day-switch" id="daySwitch" role="tablist" aria-label="Choose training day"></div>
+
+    <div class="top-actions">
+      <div class="unit-toggle" role="group" aria-label="Weight unit">
+        <button type="button" data-unit="kg" aria-pressed="true">kg</button>
+        <button type="button" data-unit="lb" aria-pressed="false">lb</button>
+      </div>
+      <button type="button" class="history-btn" id="openHistoryBtn" aria-haspopup="dialog" title="Workout history and backup">
+        <svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3L3.5 8"/>
+          <path d="M3.5 4v4h4"/>
+          <path d="M12 7.8V12l2.8 1.8"/>
+        </svg>
+        <span class="history-btn-label">History</span>
+        <span class="history-count" id="historyCount" hidden>0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <div id="dayPanel" class="day-panel" role="tabpanel" tabindex="-1"></div>
+  <footer class="foot">
+    <span>__FOOTER_NOTE__</span>
+    <span class="foot-credit">__CREDIT__</span>
+  </footer>
+</main>
+
+<!-- Exercise preview: embedded screenshot + external YouTube link (never an iframe) -->
+<dialog id="videoDialog" class="video-dialog" aria-labelledby="videoTitle" aria-describedby="videoMeta">
+  <div class="video-shell">
+    <button type="button" class="icon-btn video-close" id="videoCloseBtn" aria-label="Close exercise preview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="video-shot-wrap">
+      <img id="videoShot" alt="" width="480" height="270" decoding="async" draggable="false">
+    </div>
+    <div class="video-info">
+      <div class="video-info-copy">
+        <p class="video-kicker">Form video preview</p>
+        <h2 id="videoTitle"></h2>
+        <p class="video-meta" id="videoMeta"></p>
+        <div class="video-extra" id="videoExtra"></div>
+        <p class="video-source" id="videoSource"></p>
+      </div>
+      <a class="btn btn-secondary" id="videoYoutubeLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">
+        Open on YouTube
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M10 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
+      </a>
+    </div>
+  </div>
+</dialog>
+
+<!-- Workout history + backup -->
+<dialog id="historyDialog" class="modal history-dialog" aria-labelledby="historyHeading">
+  <div class="dialog-head">
+    <div>
+      <h2 id="historyHeading">Workout history</h2>
+      <p id="historySummary">No sessions logged yet</p>
+    </div>
+    <button type="button" class="icon-btn" id="historyCloseBtn" aria-label="Close history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="dialog-body" id="historyBody"></div>
+  <div class="dialog-foot">
+    <button type="button" class="btn btn-secondary" id="exportBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></svg>
+      Export backup
+    </button>
+    <button type="button" class="btn btn-secondary" id="importBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5v-11M7.5 8.5 12 4l4.5 4.5M4.5 19.5h15"/></svg>
+      Import backup
+    </button>
+    <button type="button" class="link-danger" id="resetAllBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5.5M14 11v5.5"/></svg>
+      Reset all data
+    </button>
+    <input type="file" id="importFile" accept="application/json,.json" aria-label="Choose backup file" hidden>
+  </div>
+</dialog>
+
+<!-- Muscle heat map -->
+<dialog id="muscleDialog" class="modal muscle-dialog" aria-labelledby="muscleTitle" aria-describedby="muscleSub">
+  <div class="muscle-shell">
+    <button type="button" class="icon-btn muscle-close" id="muscleCloseBtn" aria-label="Close muscle heat map">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="muscle-head">
+      <p class="muscle-kicker">Muscle heat map</p>
+      <h2 id="muscleTitle"></h2>
+      <p class="muscle-sub" id="muscleSub"></p>
+    </div>
+    <div class="muscle-grid">
+      <div class="muscle-figure-card">
+        <div id="muscleFigure" aria-hidden="true"></div>
+        <div class="muscle-view-labels" aria-hidden="true"><span>Front</span><span>Back</span></div>
+        <div class="muscle-scale" aria-hidden="true">
+          <span class="legend-item"><i class="heat-swatch low"></i>Low</span>
+          <span class="legend-item"><i class="heat-swatch medium"></i>Medium</span>
+          <span class="legend-item"><i class="heat-swatch high"></i>High</span>
+        </div>
+      </div>
+      <div class="heat-levels" id="muscleLevels"></div>
+    </div>
+    <div class="muscle-foot">
+      <p class="muscle-note">Heat levels are general estimates of muscle involvement, not measurements. How much each muscle works depends on your form, load and anatomy.</p>
+      <a class="btn btn-secondary" id="muscleYoutubeLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">
+        Watch form video
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M10 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
+      </a>
+    </div>
+  </div>
+</dialog>
+
+<!-- Confirmation dialog -->
+<dialog id="confirmDialog" class="confirm-dialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+  <div class="confirm-inner">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmText"></p>
+    <div class="confirm-actions">
+      <button type="button" class="btn btn-secondary" id="confirmCancelBtn">Cancel</button>
+      <button type="button" class="btn btn-accent" id="confirmOkBtn">Confirm</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------
+     Boot data is injected by scripts/build_app.py from config.json and
+     the processed screenshots. Do not edit inside the generated HTML;
+     edit config.json and rebuild instead.
+     ------------------------------------------------------------------ */
+  const BOOT = /*__BOOT_JSON__*/;
+  const SHOTS = /*__SHOTS_JSON__*/;
+
+  /* Muscle-map geometry adapted from react-body-highlighter (MIT, Copyright (c) 2020 GV79),
+     extended with separate shins (tibialis anterior) and soleus regions for lower-leg work.
+     Front figure occupies x 0-100, back figure x 106-206 of a 206x202 viewBox. */
+  const MUSCLE_FRONT = [["chest",["51.8 41.6 51 55.1 58 58 67.8 55.5 70.6 47.3 62 41.6","29.8 46.5 31.4 55.5 40.8 58 48.2 55.1 47.8 42 37.6 42"]],["obliques",["68.6 63.3 67.3 57.1 58.8 59.6 60 64.1 60.4 83.3 65.7 78.8 66.5 69.8","33.9 78.4 33.1 71.8 31 63.3 32.2 57.1 40.8 59.2 39.2 63.3 39.2 83.7"]],["abs",["56.3 59.2 58 64.1 58.4 78 58.4 92.7 56.3 98.4 55.1 104.1 51.4 107.8 51 84.5 50.6 67.3 51 57.1","43.7 58.8 48.6 57.1 49 67.3 48.6 84.5 48.2 107.3 44.5 103.7 40.8 91.4 40.8 78.4 41.2 64.5"]],["biceps",["16.7 68.2 18 71.4 22.9 66.1 29 53.9 27.8 49.4 20.4 55.9","71.4 49.4 70.2 54.7 76.3 66.1 81.6 71.8 82.9 69 78.8 55.5"]],["triceps",["69.4 55.5 69.4 61.6 75.9 72.7 77.6 70.2 75.5 67.3","22.4 69.4 29.8 55.5 29.8 60.8 22.9 73.1"]],["front-deltoids",["78.4 53.1 79.6 47.8 79.2 41.2 75.9 38 71 36.3 72.2 42.9 71.4 47.3","28.2 47.3 21.2 53.1 20 47.8 20.4 40.8 24.5 37.1 28.6 37.1 26.9 43.3"]],["neck",["55.5 23.7 50.6 33.5 50.6 39.2 61.6 40 70.6 44.9 69.4 36.7 63.3 35.1 58.4 30.6","29 44.9 30.2 37.1 36.3 35.1 41.2 30.2 44.5 24.5 49 33.9 48.6 39.2 38 39.6"]],["head",["42.4 2.9 40 11.8 42 19.6 46.1 23.3 49.8 25.3 54.7 22.4 57.6 19.2 59.2 10.2 57.1 2.4 49.8 0"]],["abductors",["52.7 110.2 54.3 124.9 60 110.2 62 100 64.9 94.3 60 92.7 56.7 104.5","47.8 110.6 44.9 125.3 42 115.9 40.4 113.1 39.6 107.3 38 102.4 34.7 93.9 39.6 92.2 41.6 99.2 43.7 105.3"]],["quadriceps",["34.7 98.8 37.1 108.2 37.1 127.8 34.3 137.1 31 132.7 29.4 120 28.2 111.4 29.4 100.8 32.2 94.7","63.3 105.7 64.5 100 66.9 94.7 70.2 101.2 71 111.8 68.2 133.1 65.3 137.6 62.4 128.6 62 111.4","38.8 129.4 38.4 112.2 41.2 118.4 44.5 129.4 42.9 135.1 40 146.1 36.3 146.5 35.5 140","59.6 145.7 55.5 129 60.8 113.9 61.2 130.2 64.1 139.6 62.9 146.5","32.7 138.4 26.5 145.7 25.7 136.7 25.7 127.3 26.9 114.3 29.4 133.5","71.8 113.1 73.9 124.1 73.9 140.4 72.7 145.7 66.5 138.4 70.2 133.5"]],["knees",["33.9 140 34.7 143.3 35.5 147.3 36.3 151 35.1 156.7 29.8 156.7 27.3 152.7 27.3 147.3 30.2 144.1","65.7 140 72.2 147.8 72.2 152.2 69.8 157.1 64.9 156.7 62.9 151"]],["forearm",["6.1 88.6 10.2 75.1 14.7 70.2 16.3 74.3 19.2 73.5 4.5 97.6 0 100","84.5 69.8 83.3 73.5 80 73.1 95.1 98.4 100 100.4 93.5 89.4 89.8 76.3","77.6 72.2 77.6 77.6 80.4 84.1 85.3 89.8 92.2 101.2 94.7 99.6","6.9 101.2 13.5 90.6 18.8 84.1 21.6 77.1 21.2 71.8 4.9 98.8"]],["calves",["71.4 160.4 73.5 153.5 76.7 161.2 79.6 167.8 78.4 187.8 79.6 195.5 74.7 195.5","24.9 194.7 27.8 164.9 28.2 160.4 26.1 154.3 24.9 157.6 22.4 161.6 20.8 167.8 22 188.2 20.8 195.5"]],["shins",["72.7 195.1 69.8 159.2 65.3 158.4 64.1 162.4 64.1 165.3 65.7 177.1","35.5 158.4 35.9 162.4 35.9 166.9 35.1 172.2 35.1 176.7 32.2 182 30.6 187.3 26.9 194.7 27.3 187.8 28.2 180.4 28.6 175.5 29 169.8 29.8 164.1 30.2 158.8"]]];
+  const MUSCLE_BACK = [["head",["50.6 0 46 0.9 40.9 5.5 40.4 12.8 45.1 20 55.7 20 59.1 13.6 59.6 4.7 55.7 1.3"]],["trapezius",["44.7 21.7 47.7 21.7 47.2 38.3 47.7 64.7 38.3 53.2 35.3 40.9 31.1 36.6 39.1 33.2 43.8 27.2","52.3 21.7 55.7 21.7 56.6 27.2 60.9 32.8 68.9 36.6 64.7 40.4 61.7 53.2 52.3 64.7 53.2 38.3"]],["back-deltoids",["29.4 37 23 39.1 17.4 44.3 18.3 53.6 24.3 49.4 27.2 46.4","71.1 37 78.3 39.6 82.6 44.7 81.7 53.6 74.9 48.9 72.3 45.1"]],["upper-back",["31.1 38.7 28.1 48.9 28.5 55.3 34 75.3 47.2 71.1 47.2 66.4 36.6 54 33.6 41.3","68.9 38.7 71.9 49.4 71.5 56.2 66 75.3 52.8 71.1 52.8 66.4 63.4 54.5 66.4 41.7"]],["triceps",["26.8 49.8 17.9 55.7 14.5 72.3 16.6 81.7 21.7 63.8 26.8 55.7","73.6 50.2 82.1 55.7 86 73.2 83.4 82.1 77.9 63 73.2 55.7","26.8 58.3 26.8 68.5 23 75.3 19.1 77.4 22.6 65.5","72.8 58.3 77 64.7 80.4 77.4 76.6 75.3 72.8 68.9"]],["lower-back",["47.7 72.8 34.5 77 35.3 83.4 49.4 102.1 46.8 83","52.3 72.8 65.5 77 64.7 83.4 50.6 102.1 53.2 83.8"]],["forearm",["86.4 75.7 91.1 83.4 93.2 94 100 106.4 96.2 104.3 88.1 89.4 84.3 83.8","13.6 75.7 8.9 83.8 6.8 93.6 0 106.4 3.8 104.3 12.3 88.5 15.7 83","81.3 79.6 77.4 77.9 79.1 84.7 91.1 103.8 93.2 108.9 94.5 104.7","18.7 79.6 22.1 77.9 20.9 84.3 9.4 103 6.8 108.5 5.1 104.7"]],["gluteal",["44.7 99.6 30.2 108.5 29.8 118.7 31.5 126 47.2 121.3 49.4 114.9","55.3 99.1 51.1 114.5 52.3 120.9 68.1 126 69.8 119.1 69.4 108.5"]],["adductor",["48.1 123 44.7 123 41.3 125.5 45.1 144.3 48.5 135.7 48.9 129.4","51.9 122.6 55.7 123.4 59.1 126 54.9 144.3 51.9 136.2 51.1 129.4"]],["hamstring",["28.9 122.1 31.1 129.4 36.6 126 35.3 135.3 34.5 150.2 29.4 158.3 28.9 146.8 27.7 141.3 27.2 131.5","71.5 121.7 69.4 128.9 63.8 126 65.5 136.6 66.4 150.2 71.1 158.3 71.5 147.7 72.8 142.1 73.6 131.9","38.7 125.5 44.3 146 40.4 166.8 36.2 152.8 37 135.3","61.7 125.5 63.4 136.2 64.3 153.2 60 166.8 56.2 146.4"]],["knees",["34.5 153.2 31.1 159.1 33.6 166.4 37.4 162.6","66.4 153.6 63 163 66.8 166.4 69.4 159.1"]],["calves",["29.4 160.4 28.5 167.2 24.7 179.6 23.8 192.8 25.5 197 28.5 193.2 29.8 180 31.9 171.1 31.9 166.8","37.4 165.1 35.3 167.7 33.2 171.9 31.1 180.4 30.2 191.9 34 200 38.7 190.6 39.1 168.9","63 165.1 61.3 168.5 61.7 190.6 66.4 199.6 70.6 191.9 68.9 179.6 66.8 170.2","70.6 160.4 72.3 168.5 75.7 179.1 76.6 192.8 74.5 196.6 72.3 193.6 70.6 179.6 68.1 168.1"]],["soleus",["28.5 195.7 30.2 195.7 33.6 201.7 30.6 220 28.5 213.6 26.8 198.3","69.8 195.7 71.9 195.7 73.6 198.3 71.9 213.2 70.2 219.6 67.2 202.1"]]];
+
+  const MUSCLE_LABELS = {
+    chest: 'Chest (pectorals)',
+    'front-deltoids': 'Front shoulders (anterior delts)',
+    'back-deltoids': 'Rear shoulders (posterior delts)',
+    triceps: 'Triceps',
+    biceps: 'Biceps & brachialis',
+    forearm: 'Forearms & grip',
+    trapezius: 'Trapezius & rhomboids',
+    'upper-back': 'Lats & upper back',
+    'lower-back': 'Lower back (erectors)',
+    abs: 'Core (abdominals)',
+    obliques: 'Obliques',
+    abductors: 'Hip abductors',
+    adductor: 'Adductors (inner thigh)',
+    quadriceps: 'Quadriceps',
+    hamstring: 'Hamstrings',
+    gluteal: 'Glutes',
+    calves: 'Calves (gastrocnemius)',
+    soleus: 'Soleus (deep calf)',
+    shins: 'Tibialis anterior (shins)',
+    neck: 'Neck',
+    head: 'Head',
+    knees: 'Knees'
+  };
+
+  const ICONS = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.2 5.5v13c0 .8.9 1.3 1.6.9l10-6.5c.6-.4.6-1.3 0-1.7l-10-6.5c-.7-.4-1.6.1-1.6.8Z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.6 4.5L19 7.5"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+    external: '<svg class="ext-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M10 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>',
+    youtube: '<svg class="yt-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" stroke="currentColor" stroke-width="1.8"/><path d="M10.2 9.3v5.4l4.8-2.7-4.8-2.7Z" fill="currentColor"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5.5M14 11v5.5"/></svg>',
+    emptyHistory: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3L3.5 8"/><path d="M3.5 4v4h4"/><path d="M12 7.8V12l2.8 1.8"/></svg>'
+  };
+
+  const $ = function (id) { return document.getElementById(id); };
+  const KG_PER_LB = 0.45359237;
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 26; // r = 26 in the 64x64 SVG
+  const DEFAULT_KICKER = 'Training log';
+
+  /* ---------- Catalog index (any number of sessions, any labels) ---------- */
+
+  const DAYS = Array.isArray(BOOT.days) ? BOOT.days : [];
+  const DAY_BY_ID = {};
+  const EX_BY_ID = {};
+
+  DAYS.forEach(function (day) {
+    DAY_BY_ID[day.id] = day;
+    day.sections.forEach(function (section, sectionIndex) {
+      section.metaLabel = section.metaLabel || (sectionIndex === 0 ? 'Warm-up' : (section.id === 'main' ? 'Workout' : section.title));
+      section.exercises.forEach(function (ex, i) {
+        ex.watchUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(ex.id) +
+          (day.playlistId ? '&list=' + encodeURIComponent(day.playlistId) : '');
+        EX_BY_ID[ex.id] = { ex: ex, day: day, section: section, sectionIndex: sectionIndex, index: i + 1 };
+      });
+    });
+  });
+
+  /* ---------- DOM shortcuts ---------- */
+
+  const daySwitch = $('daySwitch');
+  const dayPanel = $('dayPanel');
+  const historyDialog = $('historyDialog');
+  const historyBody = $('historyBody');
+  const historySummary = $('historySummary');
+  const videoDialog = $('videoDialog');
+  const confirmDialog = $('confirmDialog');
+  const muscleDialog = $('muscleDialog');
+  const toastEl = $('toast');
+
+  /* ---------- Formatting + parsing ---------- */
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  function roundTo(n, places) {
+    const f = Math.pow(10, places);
+    return Math.round((n + Number.EPSILON) * f) / f;
+  }
+
+  function cleanWeight(v) {
+    if (typeof v !== 'number' || !isFinite(v) || v <= 0) return null;
+    return roundTo(v, 5);
+  }
+
+  function cleanReps(v) {
+    if (typeof v !== 'number' || !isFinite(v) || v <= 0) return null;
+    return Math.round(v);
+  }
+
+  function displayWeight(weightKg, unit) {
+    if (weightKg == null) return '';
+    const value = unit === 'lb' ? weightKg / KG_PER_LB : weightKg;
+    return String(roundTo(value, unit === 'lb' ? 1 : 2));
+  }
+
+  function toKg(value, unit) {
+    return unit === 'lb' ? roundTo(value * KG_PER_LB, 5) : roundTo(value, 5);
+  }
+
+  function parsePositive(raw, integer) {
+    if (raw == null) return null;
+    const text = String(raw).trim().replace(',', '.');
+    if (!text) return null;
+    let n = Number(text);
+    if (!isFinite(n) || n <= 0) return null;
+    if (integer) n = Math.round(n);
+    return n > 0 ? n : null;
+  }
+
+  function formatLoggedValue(weightKg, reps, unit) {
+    const hasWeight = weightKg != null && weightKg > 0;
+    const hasReps = reps != null && reps > 0;
+    const w = hasWeight ? displayWeight(weightKg, unit) + ' ' + unit : '';
+    const r = hasReps ? reps + (reps === 1 ? ' rep' : ' reps') : '';
+    if (w && r) return w + ' × ' + reps;
+    if (w) return w;
+    if (r) return r;
+    return 'Done';
+  }
+
+  function formatDate(iso) {
+    const d = new Date(iso);
+    return {
+      date: d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
+      time: d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+    };
+  }
+
+  function formatVolume(volumeKg, unit) {
+    const value = unit === 'lb' ? volumeKg / KG_PER_LB : volumeKg;
+    return Math.round(value).toLocaleString(undefined) + ' ' + unit;
+  }
+
+  function formatNumber(n) {
+    return Math.round(n).toLocaleString(undefined);
+  }
+
+  /* ---------- State ---------- */
+
+  function defaultState() {
+    return { version: 1, activeDay: DAYS[0] ? DAYS[0].id : '', unit: BOOT.defaultUnit === 'lb' ? 'lb' : 'kg', logs: {}, history: [] };
+  }
+
+  function makeId(prefix) {
+    return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function normalizeState(raw) {
+    const clean = defaultState();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+
+    clean.unit = raw.unit === 'lb' ? 'lb' : (raw.unit === 'kg' ? 'kg' : clean.unit);
+    if (typeof raw.activeDay === 'string' && DAY_BY_ID[raw.activeDay]) clean.activeDay = raw.activeDay;
+
+    if (raw.logs && typeof raw.logs === 'object' && !Array.isArray(raw.logs)) {
+      Object.keys(EX_BY_ID).forEach(function (id) {
+        const item = raw.logs[id];
+        if (!item || typeof item !== 'object') return;
+        const weightKg = cleanWeight(item.weightKg);
+        const reps = cleanReps(item.reps);
+        const done = item.done === true;
+        if (weightKg != null || reps != null || done) clean.logs[id] = { weightKg: weightKg, reps: reps, done: done };
+      });
+    }
+
+    if (Array.isArray(raw.history)) {
+      const seen = {};
+      raw.history.slice(0, 500).forEach(function (entry) {
+        if (!entry || typeof entry !== 'object') return;
+        const day = typeof entry.day === 'string' && DAY_BY_ID[entry.day] ? entry.day : null;
+        if (!day) return;
+        const time = Date.parse(entry.date);
+        if (!isFinite(time)) return;
+        const items = [];
+        const itemSeen = {};
+        if (Array.isArray(entry.items)) {
+          entry.items.forEach(function (it) {
+            if (!it || typeof it !== 'object') return;
+            const meta = EX_BY_ID[it.id];
+            if (!meta || meta.day.id !== day || itemSeen[it.id]) return;
+            itemSeen[it.id] = true;
+            items.push({ id: it.id, weightKg: cleanWeight(it.weightKg), reps: cleanReps(it.reps) });
+          });
+        }
+        if (!items.length) return;
+        let id = typeof entry.id === 'string' && entry.id ? entry.id.slice(0, 80) : makeId('s');
+        if (seen[id]) id = makeId('s');
+        seen[id] = true;
+        clean.history.push({ id: id, day: day, date: new Date(time).toISOString(), items: items });
+      });
+      clean.history.sort(function (a, b) { return Date.parse(b.date) - Date.parse(a.date); });
+    }
+
+    return clean;
+  }
+
+  let state = defaultState();
+  let storageAvailable = true;
+  const collapsed = new Set();
+  let lastDeleted = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(BOOT.storageKey);
+      if (!raw) return null;
+      return normalizeState(JSON.parse(raw));
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(BOOT.storageKey, JSON.stringify(state));
+    } catch (err) {
+      if (storageAvailable) {
+        storageAvailable = false;
+        showToast('Browser storage is unavailable, so changes will last only until this tab closes.', { duration: 6500 });
+      }
+    }
+  }
+
+  function getLog(id) {
+    if (!state.logs[id]) state.logs[id] = { weightKg: null, reps: null, done: false };
+    return state.logs[id];
+  }
+
+  function getLastItem(exId) {
+    for (let i = 0; i < state.history.length; i++) {
+      const items = state.history[i].items;
+      for (let j = 0; j < items.length; j++) {
+        if (items[j].id === exId) return items[j];
+      }
+    }
+    return null;
+  }
+
+  /* ---------- Heat maps ---------- */
+
+  // Front + back silhouette in one SVG (viewBox 206x202: front 0-100, back 106-206).
+  function buildMuscleSvg(heat, extraClass) {
+    const group = function (list, transform) {
+      const inner = list.map(function (entry) {
+        const level = heat[entry[0]] || 0;
+        return '<g class="h' + level + '">' + entry[1].map(function (points) {
+          return '<polygon points="' + points + '"/>';
+        }).join('') + '</g>';
+      }).join('');
+      return '<g' + (transform ? ' transform="' + transform + '"' : '') + '>' + inner + '</g>';
+    };
+    return '<svg class="muscle-svg' + (extraClass ? ' ' + extraClass : '') + '" viewBox="0 0 206 202" aria-hidden="true" focusable="false">' +
+      group(MUSCLE_FRONT, '') + group(MUSCLE_BACK, 'translate(106 0)') + '</svg>';
+  }
+
+  function getHeatItems(ex) {
+    const items = [];
+    Object.keys(ex.heat || {}).forEach(function (key) {
+      items.push({
+        key: key,
+        level: ex.heat[key],
+        label: (ex.heatLabels && ex.heatLabels[key]) || MUSCLE_LABELS[key] || key
+      });
+    });
+    return items;
+  }
+
+  function heatSummaryText(ex) {
+    const items = getHeatItems(ex);
+    const pick = function (level) {
+      return items.filter(function (i) { return i.level === level; }).map(function (i) { return i.label; }).join(', ');
+    };
+    const parts = [];
+    if (pick(3)) parts.push('high: ' + pick(3));
+    if (pick(2)) parts.push('medium: ' + pick(2));
+    if (pick(1)) parts.push('low: ' + pick(1));
+    return parts.join('; ') || 'no muscles mapped';
+  }
+
+  /* ---------- Rendering ---------- */
+
+  function checkLabel(ex, done) {
+    return done ? 'Mark ' + ex.name + ' as not done' : 'Mark ' + ex.name + ' as done';
+  }
+
+  function rowHtml(meta, index, featured) {
+    const ex = meta.ex;
+    const log = getLog(ex.id);
+    const last = getLastItem(ex.id);
+    const titleId = 'ex-title-' + ex.id;
+    const unit = state.unit;
+    const weightValue = log.weightKg != null ? displayWeight(log.weightKg, unit) : '';
+    const repsValue = log.reps != null ? String(log.reps) : '';
+    const lastHtml = last
+      ? '<span class="meta-sep" aria-hidden="true">·</span><span class="last-time" data-last-time>Last time: ' + esc(formatLoggedValue(last.weightKg, last.reps, unit)) + '</span>'
+      : '';
+
+    return (
+      '<article class="ex-row' + (featured ? ' is-featured' : '') + (log.done ? ' is-done' : '') + '" data-ex="' + esc(ex.id) + '" aria-labelledby="' + esc(titleId) + '">' +
+        '<span class="ex-index" aria-hidden="true">' + pad2(index) + '</span>' +
+        '<button type="button" class="ex-thumb" data-play="' + esc(ex.id) + '" tabindex="-1" aria-hidden="true" title="Open exercise preview">' +
+          '<img src="' + (SHOTS[ex.id] || '') + '" alt="" width="480" height="270" decoding="async" draggable="false">' +
+        '</button>' +
+        '<div class="row-info">' +
+          '<div class="row-title-line">' +
+            '<button type="button" class="play-btn" data-play="' + esc(ex.id) + '" aria-haspopup="dialog" aria-label="Preview form video for ' + esc(ex.name) + ' — ' + esc(ex.sourceTitle || ex.name) + ' (' + esc(ex.duration) + ')" title="Preview form video (' + esc(ex.duration) + ')">' + ICONS.play + '</button>' +
+            '<h3 id="' + esc(titleId) + '">' + esc(ex.name) + '</h3>' +
+            (ex.tip ? '<span class="tag tag-tip">Form tips</span>' : '') +
+            '<span class="tag">' + esc(ex.tag) + '</span>' +
+          '</div>' +
+          '<p class="row-meta">' +
+            '<span class="meta-source">' + esc(ex.channel) + '<span class="meta-dot" aria-hidden="true">·</span><span class="meta-time">' + esc(ex.duration) + '</span></span>' +
+            lastHtml +
+          '</p>' +
+        '</div>' +
+        '<button type="button" class="muscle-map-btn" data-muscles="' + esc(ex.id) + '" aria-haspopup="dialog" aria-label="Open muscle heat map for ' + esc(ex.name) + ' — ' + esc(heatSummaryText(ex)) + '" title="Muscles worked — open the heat map">' +
+          buildMuscleSvg(ex.heat) +
+        '</button>' +
+        '<div class="row-log">' +
+          '<label class="field field-weight">' +
+            '<span class="sr-only">Weight in ' + unit + ' for ' + esc(ex.name) + '</span>' +
+            '<input type="number" data-field="weight" inputmode="decimal" min="0" step="any" autocomplete="off" placeholder="Weight" value="' + weightValue + '">' +
+            '<span class="field-unit" aria-hidden="true">' + unit + '</span>' +
+          '</label>' +
+          '<label class="field field-reps">' +
+            '<span class="sr-only">Reps for ' + esc(ex.name) + '</span>' +
+            '<input type="number" data-field="reps" inputmode="numeric" min="0" step="1" autocomplete="off" placeholder="Reps" value="' + repsValue + '">' +
+          '</label>' +
+          '<button type="button" class="check-btn" data-check aria-pressed="' + (log.done ? 'true' : 'false') + '" aria-label="' + esc(checkLabel(ex, log.done)) + '" title="' + (log.done ? 'Done — click to undo' : 'Mark as done') + '">' +
+            ICONS.check +
+          '</button>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  function sectionHtml(section, sectionIndex) {
+    const featured = sectionIndex > 0;
+    const sid = esc(section.id);
+    const rows = section.exercises.map(function (ex, i) { return rowHtml(EX_BY_ID[ex.id], i + 1, featured); }).join('');
+    return (
+      '<section class="block" data-section="' + sid + '" data-section-index="' + sectionIndex + '" aria-labelledby="section-title-' + sid + '">' +
+        '<div class="section-head">' +
+          '<div class="section-copy">' +
+            '<div class="section-title-row">' +
+              '<h2 id="section-title-' + sid + '">' + esc(section.title) + '</h2>' +
+              '<span class="done-pill" id="pill-' + sid + '"><b>0</b> / ' + section.exercises.length + ' done</span>' +
+            '</div>' +
+            (section.blurb ? '<p class="section-desc">' + esc(section.blurb) + '</p>' : '') +
+          '</div>' +
+          '<button type="button" class="collapse-btn" data-collapse="' + sid + '" aria-expanded="true" aria-controls="list-' + sid + '">' +
+            '<span data-collapse-label>Hide</span>' + ICONS.chevron +
+          '</button>' +
+        '</div>' +
+        '<div class="exercise-list" id="list-' + sid + '">' + rows + '</div>' +
+      '</section>'
+    );
+  }
+
+  function heroHtml(day) {
+    return (
+      '<section class="hero" aria-labelledby="dayTitle">' +
+        '<div class="hero-copy">' +
+          '<p class="hero-kicker"><i aria-hidden="true"></i>' + esc(BOOT.kicker || DEFAULT_KICKER) + '</p>' +
+          '<h1 class="day-title" id="dayTitle">' + esc(day.heroWord) + (day.heroSuffix ? ' <span class="day-suffix">' + esc(day.heroSuffix) + '</span>' : '') + '</h1>' +
+          (day.description ? '<p class="day-desc">' + esc(day.description) + '</p>' : '') +
+          '<div class="hero-meta">' +
+            (day.playlistUrl
+              ? '<a class="playlist-link" href="' + esc(day.playlistUrl) + '" target="_blank" rel="noopener noreferrer" title="Open the ' + esc(day.playlistName) + ' playlist on YouTube">' +
+                  ICONS.youtube + '<span>Playlist: <strong>' + esc(day.playlistName) + '</strong></span>' + ICONS.external +
+                '</a>'
+              : '') +
+            '<div class="heat-legend" aria-label="Muscle heat map scale">' +
+              '<span class="heat-legend-title">Muscle heat</span>' +
+              '<span class="legend-item"><i class="heat-swatch low" aria-hidden="true"></i>Low</span>' +
+              '<span class="legend-item"><i class="heat-swatch medium" aria-hidden="true"></i>Medium</span>' +
+              '<span class="legend-item"><i class="heat-swatch high" aria-hidden="true"></i>High</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="session-card" role="group" aria-label="Session progress">' +
+          '<div class="ring" id="progressRing" role="img" aria-label="0 of 0 exercises done">' +
+            '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+              '<circle class="ring-track" cx="32" cy="32" r="26"></circle>' +
+              '<circle class="ring-fill" id="ringFill" cx="32" cy="32" r="26"></circle>' +
+            '</svg>' +
+            '<span class="ring-label" aria-hidden="true"><b id="ringDone">0</b><i id="ringTotal">/0</i></span>' +
+          '</div>' +
+          '<div class="session-info">' +
+            '<p class="session-kicker">Session progress</p>' +
+            '<h2 id="sessionHeadline">Ready when you are</h2>' +
+            '<p class="session-sub" id="sessionSub" aria-live="polite" aria-atomic="true"></p>' +
+          '</div>' +
+          '<div class="session-actions">' +
+            '<button type="button" class="btn btn-accent" id="logWorkoutBtn" disabled>' + ICONS.check + 'Log workout</button>' +
+            '<button type="button" class="text-btn" id="resetChecksBtn" title="Uncheck everything for this session. Your weights stay." hidden>Reset checks</button>' +
+          '</div>' +
+        '</div>' +
+      '</section>'
+    );
+  }
+
+  function renderTabs() {
+    daySwitch.style.setProperty('--tab-count', String(Math.max(1, DAYS.length)));
+    daySwitch.innerHTML = '<span class="switch-thumb" aria-hidden="true"></span>' + DAYS.map(function (day) {
+      const short = day.tabShort || day.heroWord || day.tabLabel;
+      return '<button type="button" class="day-tab" id="tab-' + esc(day.id) + '" role="tab" aria-selected="false" aria-controls="dayPanel" tabindex="-1" data-day-tab="' + esc(day.id) + '">' +
+        '<span class="tab-full">' + esc(day.tabLabel) + '</span><span class="tab-short">' + esc(short) + '</span></button>';
+    }).join('');
+  }
+
+  function applyCollapseUi() {
+    dayPanel.querySelectorAll('[data-section]').forEach(function (section) {
+      const sid = section.dataset.section;
+      const isCollapsed = collapsed.has(state.activeDay + ':' + sid);
+      const list = section.querySelector('.exercise-list');
+      const btn = section.querySelector('[data-collapse]');
+      const label = section.querySelector('[data-collapse-label]');
+      if (!list || !btn) return;
+      list.hidden = isCollapsed;
+      btn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+      if (label) label.textContent = isCollapsed ? 'Show' : 'Hide';
+    });
+  }
+
+  function getDayCounts(day) {
+    const perSection = day.sections.map(function (section) {
+      let d = 0;
+      section.exercises.forEach(function (ex) { if (getLog(ex.id).done) d++; });
+      return { section: section, done: d, total: section.exercises.length };
+    });
+    const done = perSection.reduce(function (n, p) { return n + p.done; }, 0);
+    const total = perSection.reduce(function (n, p) { return n + p.total; }, 0);
+    return { perSection: perSection, done: done, total: total };
+  }
+
+  function updateSessionUi() {
+    const day = DAY_BY_ID[state.activeDay];
+    if (!day) return;
+    const c = getDayCounts(day);
+    const ringFill = $('ringFill');
+    const progressRing = $('progressRing');
+    if (!ringFill || !progressRing) return;
+
+    $('ringDone').textContent = String(c.done);
+    $('ringTotal').textContent = '/' + c.total;
+    const pct = c.total > 0 ? c.done / c.total : 0;
+    ringFill.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+    ringFill.style.strokeDashoffset = String(roundTo(RING_CIRCUMFERENCE * (1 - pct), 3));
+    progressRing.setAttribute('aria-label', c.done + ' of ' + c.total + ' exercises done');
+
+    const headline = $('sessionHeadline');
+    const sub = $('sessionSub');
+    if (c.done === 0) {
+      headline.textContent = 'Ready when you are';
+      sub.textContent = '0 of ' + c.total + ' done · ' + day.sections.map(function (s) {
+        return s.exercises.length + ' ' + s.title.toLowerCase();
+      }).join(' · ');
+    } else if (c.total > 0 && c.done === c.total) {
+      headline.textContent = 'Session complete';
+      sub.textContent = 'All ' + c.total + ' done. Log it to save your weights.';
+    } else {
+      headline.textContent = c.done + ' of ' + c.total + ' done';
+      sub.textContent = c.perSection.map(function (p) {
+        return p.section.title + ' ' + p.done + '/' + p.total;
+      }).join(' · ');
+    }
+
+    c.perSection.forEach(function (p) {
+      const pill = $('pill-' + p.section.id);
+      if (!pill) return;
+      pill.innerHTML = '<b>' + p.done + '</b> / ' + p.total + ' done';
+    });
+
+    const logBtn = $('logWorkoutBtn');
+    const resetBtn = $('resetChecksBtn');
+    if (logBtn) logBtn.disabled = c.done === 0;
+    if (resetBtn) resetBtn.hidden = c.done === 0;
+  }
+
+  function updateHistoryCount() {
+    const count = $('historyCount');
+    if (!count) return;
+    if (state.history.length > 0) {
+      count.textContent = state.history.length > 99 ? '99+' : String(state.history.length);
+      count.hidden = false;
+    } else {
+      count.hidden = true;
+    }
+  }
+
+  function renderDay(animate) {
+    const day = DAY_BY_ID[state.activeDay] || DAYS[0];
+    if (!day) return;
+    state.activeDay = day.id;
+    const idx = Math.max(0, DAYS.findIndex(function (d) { return d.id === day.id; }));
+
+    document.body.dataset.day = day.id;
+    document.title = day.title + ' · ' + BOOT.appName;
+    daySwitch.style.setProperty('--active-index', String(idx));
+    daySwitch.querySelectorAll('[data-day-tab]').forEach(function (tab) {
+      const active = tab.dataset.dayTab === day.id;
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.tabIndex = active ? 0 : -1;
+    });
+    document.querySelectorAll('.unit-toggle [data-unit]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.dataset.unit === state.unit ? 'true' : 'false');
+    });
+    dayPanel.setAttribute('aria-labelledby', 'tab-' + day.id);
+
+    dayPanel.classList.toggle('animate', !!animate);
+    dayPanel.innerHTML = heroHtml(day) + day.sections.map(function (section, si) { return sectionHtml(section, si); }).join('');
+
+    applyCollapseUi();
+    updateSessionUi();
+    updateHistoryCount();
+    renderHistory();
+
+    if (animate && window.scrollY > 24) {
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    }
+  }
+
+  /* ---------- Toast (kept inside the top-most open dialog so it is never inert) ---------- */
+
+  let toastTimer = null;
+
+  function topDialog() {
+    const open = document.querySelectorAll('dialog[open]');
+    return open.length ? open[open.length - 1] : null;
+  }
+
+  function placeToast() {
+    const parent = topDialog() || document.body;
+    if (toastEl.parentElement !== parent) parent.appendChild(toastEl);
+  }
+
+  function hideToast() {
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    toastEl.classList.remove('is-visible');
+  }
+
+  function showToast(message, options) {
+    const opts = options || {};
+    hideToast();
+    toastEl.innerHTML = '';
+    const text = document.createElement('span');
+    text.textContent = message;
+    toastEl.appendChild(text);
+
+    if (opts.actionLabel && typeof opts.onAction === 'function') {
+      const action = document.createElement('button');
+      action.type = 'button';
+      action.className = 'toast-action';
+      action.textContent = opts.actionLabel;
+      action.addEventListener('click', function () {
+        hideToast();
+        opts.onAction();
+      });
+      toastEl.appendChild(action);
+    }
+
+    placeToast();
+    void toastEl.offsetWidth; // let the entrance transition run from its hidden state
+    toastEl.classList.add('is-visible');
+    toastTimer = setTimeout(hideToast, opts.duration || 4500);
+  }
+
+  /* ---------- Day switching ---------- */
+
+  function syncHash(day) {
+    try {
+      history.replaceState(null, '', '#' + day);
+    } catch (err) {
+      try { location.hash = day; } catch (e2) { /* file:// restrictions */ }
+    }
+  }
+
+  function setDay(day, options) {
+    const opts = options || {};
+    if (!DAY_BY_ID[day] || day === state.activeDay) return;
+    state.activeDay = day;
+    saveState();
+    syncHash(day);
+    renderDay(opts.animate !== false);
+  }
+
+  daySwitch.addEventListener('click', function (e) {
+    const tab = e.target.closest('[data-day-tab]');
+    if (tab) setDay(tab.dataset.dayTab);
+  });
+
+  daySwitch.addEventListener('keydown', function (e) {
+    const tabs = Array.prototype.slice.call(daySwitch.querySelectorAll('[data-day-tab]'));
+    const current = tabs.indexOf(document.activeElement);
+    if (current < 0) return;
+    let next = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (current + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (current - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = tabs.length - 1;
+    if (next == null) return;
+    e.preventDefault();
+    const tab = tabs[next];
+    setDay(tab.dataset.dayTab);
+    tab.focus();
+  });
+
+  window.addEventListener('hashchange', function () {
+    const hash = location.hash.replace('#', '').toLowerCase();
+    if (DAY_BY_ID[hash] && hash !== state.activeDay) {
+      state.activeDay = hash;
+      saveState();
+      renderDay(true);
+    }
+  });
+
+  /* ---------- Unit toggle ---------- */
+
+  document.querySelectorAll('.unit-toggle [data-unit]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const unit = btn.dataset.unit;
+      if (unit === state.unit) return;
+      state.unit = unit;
+      saveState();
+      renderDay(false);
+      showToast('Weights now shown in ' + (unit === 'kg' ? 'kilograms' : 'pounds') + '.');
+    });
+  });
+
+  /* ---------- Panel interactions ---------- */
+
+  function focusDayPanel() {
+    try { dayPanel.focus({ preventScroll: true }); } catch (err) { /* older browsers */ }
+  }
+
+  function toggleDone(btn) {
+    const row = btn.closest('[data-ex]');
+    if (!row) return;
+    const id = row.dataset.ex;
+    const meta = EX_BY_ID[id];
+    if (!meta) return;
+    const log = getLog(id);
+    log.done = !log.done;
+    saveState();
+    row.classList.toggle('is-done', log.done);
+    btn.setAttribute('aria-pressed', log.done ? 'true' : 'false');
+    btn.setAttribute('aria-label', checkLabel(meta.ex, log.done));
+    btn.title = log.done ? 'Done — click to undo' : 'Mark as done';
+    updateSessionUi();
+  }
+
+  dayPanel.addEventListener('click', function (e) {
+    const play = e.target.closest('[data-play]');
+    if (play) { openVideo(play.dataset.play); return; }
+
+    const muscles = e.target.closest('[data-muscles]');
+    if (muscles) { openMuscleDialog(muscles.dataset.muscles); return; }
+
+    const check = e.target.closest('[data-check]');
+    if (check) { toggleDone(check); return; }
+
+    const collapseBtn = e.target.closest('[data-collapse]');
+    if (collapseBtn) {
+      const key = state.activeDay + ':' + collapseBtn.dataset.collapse;
+      if (collapsed.has(key)) collapsed.delete(key); else collapsed.add(key);
+      applyCollapseUi();
+      return;
+    }
+
+    if (e.target.closest('#logWorkoutBtn')) { logWorkout(); return; }
+    if (e.target.closest('#resetChecksBtn')) { resetChecks(); return; }
+  });
+
+  dayPanel.addEventListener('input', function (e) {
+    const input = e.target.closest('input[data-field]');
+    if (!input) return;
+    const row = input.closest('[data-ex]');
+    if (!row) return;
+    const log = getLog(row.dataset.ex);
+    const n = parsePositive(input.value, input.dataset.field === 'reps');
+    if (input.dataset.field === 'weight') log.weightKg = n == null ? null : toKg(n, state.unit);
+    else log.reps = n == null ? null : Math.round(n);
+    saveState();
+  });
+
+  dayPanel.addEventListener('focusout', function (e) {
+    const input = e.target.closest('input[data-field]');
+    if (!input) return;
+    const row = input.closest('[data-ex]');
+    if (!row) return;
+    const log = getLog(row.dataset.ex);
+    if (input.dataset.field === 'weight') {
+      input.value = log.weightKg != null ? displayWeight(log.weightKg, state.unit) : '';
+    } else {
+      input.value = log.reps != null ? String(log.reps) : '';
+    }
+  });
+
+  /* ---------- Logging / resetting ---------- */
+
+  function logWorkout() {
+    const day = DAY_BY_ID[state.activeDay];
+    if (!day) return;
+    const items = [];
+    day.sections.forEach(function (section) {
+      section.exercises.forEach(function (ex) {
+        const log = getLog(ex.id);
+        if (log.done) items.push({ id: ex.id, weightKg: log.weightKg, reps: log.reps });
+      });
+    });
+    if (!items.length) {
+      showToast('Check at least one exercise as done before logging.');
+      return;
+    }
+
+    const entry = { id: makeId('s'), day: day.id, date: new Date().toISOString(), items: items };
+    state.history.unshift(entry);
+    state.history.sort(function (a, b) { return Date.parse(b.date) - Date.parse(a.date); });
+    items.forEach(function (it) { getLog(it.id).done = false; });
+    lastDeleted = null;
+    saveState();
+    renderDay(false);
+    focusDayPanel();
+    showToast(day.title + ' logged — ' + items.length + (items.length === 1 ? ' exercise' : ' exercises') + ' saved.');
+  }
+
+  function resetChecks() {
+    const day = DAY_BY_ID[state.activeDay];
+    if (!day) return;
+    day.sections.forEach(function (section) {
+      section.exercises.forEach(function (ex) {
+        const log = getLog(ex.id);
+        if (log.done) log.done = false;
+      });
+    });
+    saveState();
+    renderDay(false);
+    focusDayPanel();
+    showToast('Checkmarks cleared. Your weights are still here.');
+  }
+
+  /* ---------- Dialog helpers ---------- */
+
+  function syncScrollLock() {
+    const anyOpen = Array.prototype.some.call(document.querySelectorAll('dialog'), function (d) { return d.open; });
+    document.documentElement.classList.toggle('modal-open', anyOpen);
+  }
+
+  function openDialog(dialog) {
+    if (!dialog.open) dialog.showModal();
+    syncScrollLock();
+    placeToast();
+  }
+
+  function closeDialog(dialog) {
+    if (dialog.open) dialog.close();
+    syncScrollLock();
+    placeToast();
+  }
+
+  [historyDialog, confirmDialog, muscleDialog, videoDialog].forEach(function (dialog) {
+    dialog.addEventListener('click', function (e) {
+      if (e.target === dialog) closeDialog(dialog);
+    });
+    dialog.addEventListener('close', function () {
+      syncScrollLock();
+      placeToast();
+    });
+  });
+
+  /* ---------- Exercise preview dialog ---------- */
+
+  function openVideo(id) {
+    const meta = EX_BY_ID[id];
+    if (!meta) return;
+    const ex = meta.ex;
+    const shot = $('videoShot');
+
+    // Always show the embedded representative screenshot here. YouTube rejects
+    // embedded players on file:// pages (error 153), so the actual playback is
+    // one click away via the external YouTube link.
+    shot.src = SHOTS[id] || '';
+    shot.alt = 'Screenshot from the form video for ' + ex.name;
+    $('videoTitle').textContent = ex.name;
+    $('videoTitle').title = ex.sourceTitle || '';
+    $('videoMeta').textContent = [ex.channel, ex.duration, meta.section.metaLabel, meta.day.title].filter(Boolean).join(' · ');
+    $('videoExtra').innerHTML = '<span class="video-tag is-accent">' + esc(ex.tag) + '</span>' +
+      (ex.tip ? '<span class="video-tag">Form tips</span>' : '') +
+      '<span class="video-tag">' + esc(meta.day.playlistName || meta.day.tabLabel) + '</span>';
+    $('videoSource').textContent = ex.sourceTitle
+      ? 'Still frame from “' + ex.sourceTitle + '” on YouTube'
+      : 'Still frame from the linked YouTube video';
+    $('videoSource').title = $('videoSource').textContent;
+    $('videoYoutubeLink').href = ex.watchUrl;
+    openDialog(videoDialog);
+  }
+
+  $('videoCloseBtn').addEventListener('click', function () { closeDialog(videoDialog); });
+
+  /* ---------- Muscle heat-map dialog ---------- */
+
+  function openMuscleDialog(id) {
+    const meta = EX_BY_ID[id];
+    if (!meta) return;
+    const ex = meta.ex;
+    const items = getHeatItems(ex);
+    const levels = [
+      { level: 3, title: 'Primary movers', hint: 'High' },
+      { level: 2, title: 'Secondary movers', hint: 'Medium' },
+      { level: 1, title: 'Also worked', hint: 'Low' }
+    ];
+
+    $('muscleTitle').textContent = ex.name;
+    $('muscleSub').textContent = [meta.section.metaLabel, meta.day.title, ex.channel, ex.duration].filter(Boolean).join(' · ');
+    $('muscleFigure').innerHTML = buildMuscleSvg(ex.heat, 'large');
+    $('muscleLevels').innerHTML = levels.map(function (lv) {
+      const labels = items.filter(function (i) { return i.level === lv.level; }).map(function (i) { return i.label; });
+      if (!labels.length) return '';
+      return '<div class="heat-level l' + lv.level + '">' +
+        '<span class="heat-level-dot" aria-hidden="true"></span>' +
+        '<div>' +
+          '<h3>' + lv.title + '<small>' + labels.length + (labels.length === 1 ? ' region' : ' regions') + ' · ' + lv.hint + '</small></h3>' +
+          '<div class="muscle-chips">' + labels.map(function (label) { return '<span class="muscle-chip">' + esc(label) + '</span>'; }).join('') + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('') || '<p class="muscle-note">No muscle mapping has been added for this exercise yet.</p>';
+    $('muscleYoutubeLink').href = ex.watchUrl;
+    openDialog(muscleDialog);
+  }
+
+  $('muscleCloseBtn').addEventListener('click', function () { closeDialog(muscleDialog); });
+
+  /* ---------- History, backup, reset ---------- */
+
+  function itemValueLabel(it) {
+    return esc(formatLoggedValue(it.weightKg, it.reps, state.unit));
+  }
+
+  function renderHistory() {
+    if (!historyBody || !historySummary) return;
+    const sessions = state.history;
+    historySummary.textContent = sessions.length === 0
+      ? 'No sessions logged yet'
+      : (sessions.length === 1 ? '1 session logged' : sessions.length + ' sessions logged');
+
+    if (!sessions.length) {
+      historyBody.innerHTML =
+        '<div class="empty-history">' +
+          '<div class="empty-icon" aria-hidden="true">' + ICONS.emptyHistory + '</div>' +
+          '<h3>Nothing logged yet</h3>' +
+          '<p>Check off the exercises you finish, then press “Log workout”. Your weights and completed exercises are saved here as a session.</p>' +
+        '</div>';
+      return;
+    }
+
+    let totalItems = 0;
+    let totalVolumeKg = 0;
+    const perDay = {};
+    sessions.forEach(function (entry) {
+      totalItems += entry.items.length;
+      perDay[entry.day] = (perDay[entry.day] || 0) + 1;
+      entry.items.forEach(function (it) {
+        if (it.weightKg != null && it.reps != null) totalVolumeKg += it.weightKg * it.reps;
+      });
+    });
+    const splitText = DAYS.filter(function (d) { return perDay[d.id]; }).map(function (d) {
+      return perDay[d.id] + ' ' + (d.tabShort || d.heroWord || d.tabLabel);
+    }).join(' · ');
+
+    const statsHtml =
+      '<div class="history-stats" role="group" aria-label="History summary">' +
+        '<div class="hstat"><span class="hstat-label">Sessions</span><strong>' + sessions.length + '</strong></div>' +
+        '<div class="hstat"><span class="hstat-label">Exercises</span><strong>' + formatNumber(totalItems) + '</strong></div>' +
+        '<div class="hstat"><span class="hstat-label">Total volume</span><strong>' + (totalVolumeKg > 0 ? esc(formatVolume(totalVolumeKg, state.unit)) : '—') + '</strong></div>' +
+        '<div class="hstat hstat-split"><span class="hstat-label">Split</span><strong>' + esc(splitText) + '</strong></div>' +
+      '</div>';
+
+    const entriesHtml = sessions.map(function (entry, idx) {
+      const when = formatDate(entry.date);
+      const dayData = DAY_BY_ID[entry.day];
+      let volumeKg = 0;
+      const groups = {};
+      entry.items.forEach(function (it) {
+        const meta = EX_BY_ID[it.id];
+        if (!meta) return;
+        if (!groups[meta.section.id]) groups[meta.section.id] = [];
+        groups[meta.section.id].push(it);
+        if (it.weightKg != null && it.reps != null) volumeKg += it.weightKg * it.reps;
+      });
+      const volumeLabel = volumeKg > 0 ? formatVolume(volumeKg, state.unit) + ' volume' : '';
+      const countLabel = entry.items.length + (entry.items.length === 1 ? ' exercise' : ' exercises');
+      const listHtml = function (items) {
+        return '<ul>' + items.map(function (it) {
+          const meta = EX_BY_ID[it.id];
+          return '<li><span>' + esc(meta.ex.name) + '</span><span class="h-val">' + itemValueLabel(it) + '</span></li>';
+        }).join('') + '</ul>';
+      };
+      const groupsHtml = dayData.sections.filter(function (s) { return groups[s.id] && groups[s.id].length; }).map(function (s) {
+        return '<p class="h-group">' + esc(s.title) + '</p>' + listHtml(groups[s.id]);
+      }).join('');
+
+      return (
+        '<details class="history-entry" data-session="' + esc(entry.id) + '"' + (idx === 0 ? ' open' : '') + '>' +
+          '<summary>' +
+            '<span class="h-dot" aria-hidden="true"></span>' +
+            '<span class="h-title"><strong>' + esc(dayData.title) + '</strong><span>' + esc(when.date) + ' · ' + esc(when.time) + '</span></span>' +
+            '<span class="h-stat"><strong>' + countLabel + '</strong>' + (volumeLabel ? '<span>' + esc(volumeLabel) + '</span>' : '') + '</span>' +
+            '<span class="h-chev" aria-hidden="true">' + ICONS.chevron + '</span>' +
+          '</summary>' +
+          '<div class="h-body">' +
+            groupsHtml +
+            '<div class="h-body-foot"><button type="button" class="text-btn h-delete" data-delete-session="' + esc(entry.id) + '">' + ICONS.trash + 'Delete entry</button></div>' +
+          '</div>' +
+        '</details>'
+      );
+    }).join('');
+
+    historyBody.innerHTML = statsHtml + entriesHtml;
+  }
+
+  $('openHistoryBtn').addEventListener('click', function () {
+    renderHistory();
+    openDialog(historyDialog);
+  });
+  $('historyCloseBtn').addEventListener('click', function () { closeDialog(historyDialog); });
+
+  historyBody.addEventListener('click', function (e) {
+    const del = e.target.closest('[data-delete-session]');
+    if (del) deleteSession(del.dataset.deleteSession);
+  });
+
+  function deleteSession(id) {
+    const idx = state.history.findIndex(function (entry) { return entry.id === id; });
+    if (idx < 0) return;
+    const removed = state.history.splice(idx, 1)[0];
+    lastDeleted = { entry: removed, index: idx };
+    saveState();
+    renderHistory();
+    updateHistoryCount();
+    updateSessionUi();
+    showToast('Workout entry deleted.', {
+      actionLabel: 'Undo',
+      duration: 8000,
+      onAction: function () {
+        if (!lastDeleted) return;
+        state.history.push(lastDeleted.entry);
+        state.history.sort(function (a, b) { return Date.parse(b.date) - Date.parse(a.date); });
+        lastDeleted = null;
+        saveState();
+        renderHistory();
+        updateHistoryCount();
+        updateSessionUi();
+        showToast('Workout entry restored.');
+      }
+    });
+  }
+
+  let confirmAction = null;
+
+  function openConfirm(options) {
+    $('confirmTitle').textContent = options.title;
+    $('confirmText').textContent = options.text;
+    const ok = $('confirmOkBtn');
+    ok.textContent = options.confirmLabel || 'Confirm';
+    ok.classList.toggle('btn-danger', !!options.danger);
+    ok.classList.toggle('btn-accent', !options.danger);
+    confirmAction = options.action || null;
+    openDialog(confirmDialog);
+  }
+
+  $('confirmCancelBtn').addEventListener('click', function () {
+    confirmAction = null;
+    closeDialog(confirmDialog);
+  });
+  $('confirmOkBtn').addEventListener('click', function () {
+    const action = confirmAction;
+    confirmAction = null;
+    closeDialog(confirmDialog);
+    if (action) action();
+  });
+  confirmDialog.addEventListener('close', function () { confirmAction = null; });
+
+  $('resetAllBtn').addEventListener('click', function () {
+    openConfirm({
+      title: 'Reset all data?',
+      text: 'This removes every weight, checkmark and workout history entry from this browser. It can’t be undone.',
+      confirmLabel: 'Reset everything',
+      danger: true,
+      action: function () {
+        closeDialog(historyDialog);
+        state = defaultState();
+        collapsed.clear();
+        lastDeleted = null;
+        hideToast();
+        saveState();
+        syncHash(state.activeDay);
+        renderDay(true);
+        focusDayPanel();
+        showToast('All data reset.');
+      }
+    });
+  });
+
+  $('exportBtn').addEventListener('click', function () {
+    const payload = {
+      app: BOOT.exportApp,
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      activeDay: state.activeDay,
+      unit: state.unit,
+      logs: state.logs,
+      history: state.history
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const d = new Date();
+    a.href = url;
+    a.download = BOOT.exportPrefix + '-' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    showToast('Backup downloaded.');
+  });
+
+  const importFile = $('importFile');
+
+  $('importBtn').addEventListener('click', function () {
+    importFile.value = '';
+    importFile.click();
+  });
+
+  function validateImport(text) {
+    let parsed = null;
+    try {
+      parsed = JSON.parse(String(text));
+    } catch (err) {
+      return { ok: false, error: 'That file isn’t valid JSON. Choose a JSON backup exported from History.' };
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ok: false, error: 'That file isn’t a backup — a backup is a JSON object with logs and history.' };
+    }
+    if (parsed.app && BOOT.exportApp && parsed.app !== BOOT.exportApp) {
+      return { ok: false, error: 'That backup belongs to a different tracker (' + String(parsed.app).slice(0, 40) + ').' };
+    }
+    const hasShape = (parsed.logs && typeof parsed.logs === 'object' && !Array.isArray(parsed.logs)) || Array.isArray(parsed.history);
+    if (!hasShape) {
+      return { ok: false, error: 'No logs or history found in that file, so there is nothing to import.' };
+    }
+    const imported = normalizeState(parsed);
+    if (!imported) return { ok: false, error: 'That backup could not be read.' };
+    return { ok: true, state: imported };
+  }
+
+  importFile.addEventListener('change', function () {
+    const file = importFile.files && importFile.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      const result = validateImport(reader.result);
+      if (!result.ok) {
+        showToast(result.error, { duration: 6500 });
+        return;
+      }
+      const imported = result.state;
+      const count = imported.history.length;
+      const currentLogs = Object.keys(imported.logs).length;
+      openConfirm({
+        title: 'Replace your data with this backup?',
+        text: 'The backup has ' + count + (count === 1 ? ' logged session' : ' logged sessions') + ' and ' + currentLogs +
+          (currentLogs === 1 ? ' current exercise entry' : ' current exercise entries') + '. Your existing data in this browser will be replaced.',
+        confirmLabel: 'Import backup',
+        action: function () {
+          closeDialog(historyDialog);
+          state = imported;
+          lastDeleted = null;
+          collapsed.clear();
+          hideToast();
+          saveState();
+          syncHash(state.activeDay);
+          renderDay(true);
+          focusDayPanel();
+          showToast('Backup restored — ' + count + (count === 1 ? ' session' : ' sessions') + ' loaded.');
+        }
+      });
+    };
+    reader.onerror = function () { showToast('Could not read that file. Try again.'); };
+    reader.readAsText(file);
+  });
+
+  /* ---------- Init ---------- */
+
+  function init() {
+    renderTabs();
+    const stored = loadState();
+    state = stored || defaultState();
+    const hash = location.hash.replace('#', '').toLowerCase();
+    if (DAY_BY_ID[hash]) state.activeDay = hash;
+    if (!DAY_BY_ID[state.activeDay]) state.activeDay = DAYS[0].id;
+    syncHash(state.activeDay);
+    renderDay(true);
+    syncScrollLock();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
