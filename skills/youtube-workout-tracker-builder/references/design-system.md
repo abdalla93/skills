@@ -63,8 +63,21 @@ Grid columns, desktop (>900px):
 
 Cells: index (Archivo 700, tabular, hidden ≤900px) · still button (16:9, radius 10/12px) · info
 (title line: 28px play button — 30px featured, `h3`, optional `Form tips` pill, tag pill; meta line:
-channel · duration · `Last time: …`) · muscle-map button (54px silhouette, 68px featured) · log bar
-(weight field 96px with in-field unit suffix, reps 72px, 42px round check button).
+channel · duration · grouped `Last time: …`) · muscle-map button (54px silhouette, 68px featured) · log cell
+(a set strip + the 42px round Done check button).
+
+**Set strip (multi-set logging).** `.row-log` holds `.set-strip` + `.check-btn`. The strip shows one
+`.set-chip` per set, never collapsed: weight + reps `60×10` (`.x` = muted `×`), reps-only `15 reps`
+and load-only `60 kg` (smaller DM Sans `.u` suffix). Archivo 600 13px tabular, 42px high (44px
+≤900px), padding `0 8px`, radius 11px, `#EFF2ED` fill with a `#D7DCD5` hairline; hover turns
+`--accent-soft` / `--accent-deep`. Done rows use white chips with a `--accent-ring` border.
+Trailing `.set-chip.is-add` is a 42px dashed `+` chip that opens the dialog with a cloned set; an
+exercise with no sets shows one dashed `.is-ghost` `+ Add set` chip instead. Strip max-width 316px,
+right-aligned on desktop; flexible and left-aligned ≤900px. Chips wrap inside the log cell so the
+card never widens and the 42/44px check stays on the right (4 sets fit one line on desktop in kg,
+3 in lb; 3 fit at 390px, 2 at 320px). At 20 sets the `+` chip disables with a title. Each chip is a
+button with `data-edit-set` / `data-set-index` and an aria-label like "Set 2 of Hammer Strength
+incline press: 60 kg for 10 reps. Edit sets".
 
 **Still rule:** `.ex-thumb` contains exactly one `<img>`; hover scales the image 1.04 and moves the
 ring to the *button's own* `box-shadow` (`0 0 0 2px var(--accent)`). No `::before`/`::after`, badge,
@@ -78,16 +91,17 @@ check button filled with accent and white tick.
 | Breakpoint | Behaviour |
 |---|---|
 | ≤1020px | hero stacks to one column; session card spans width, Reset checks pushed right |
-| ≤900px | rows become two-line cards: `"thumb info map" / "log log log"` (76px thumbs compact, 96px featured); log bar right-aligned above a dashed divider; play buttons 36px; fields 44px high; weight field flexes to max 160px; muscle silhouettes 48/62px |
+| ≤900px | rows become two-line cards: `"thumb info map" / "log log log"` (76px thumbs compact, 96px featured); log cell right-aligned above a dashed divider — set strip flexes across the width left-aligned with 44px chips, `+` chip 44px wide, check 44px pushed right; play buttons 36px; muscle silhouettes 48/62px |
 | ≤860px | top bar un-sticks and wraps; day tabs show `tabShort`; page padding shrinks; hero title clamps |
-| ≤560px | mobile spacing, session card tighter, row meta stacked vertically (channel line then Last time), dialog footers become 2-col grids, history stats 2×2, muscle dialog single column (figure max 280px), preview info stacks with full-width YouTube button |
+| ≤560px | mobile spacing, session card tighter, row meta stacked vertically (channel line then Last time), dialog footers become 2-col grids, history stats 2×2, muscle dialog single column (figure max 280px), preview info stacks with full-width YouTube button, set dialog goes `max-width: calc(100vw - 20px)` with `38px 1fr 64px 42px` rows and 44px Done |
 | ≤430px | **all** rows use `"thumb info" / "map info" / "log log"` (84px featured / 76px compact thumbs, map under the thumb, info spans both rows); silhouettes 44px |
 | ≤380px | page padding 12px, tighter row padding/gaps |
-| ≤360px | reps field 72px, weight max 132px, check 42px, smaller tags/titles; History label hides (icon + badge only) |
+| ≤360px | set chip padding 0 7px, check 42px, smaller tags/titles; History label hides (icon + badge only) |
 
 Verification targets (enforced by QA): no horizontal overflow at 1440/1024/768/390/360/320 px; play
-button never intersects the still (min gap 14 / 12 / 10 / 9 px); touch targets on ≤900px: play
-36×36, check 42–44, inputs ≥42 high, muscle button ≥36×36.
+button never intersects the still (min gap 14 / 12 / 10 / 9 px); tap targets on ≤900px: play
+36×36, check 42–44, set chips ≥42px high and ≥40px wide, muscle button ≥36×36. The set dialog fits
+at 320px (weight input ≥ 60px wide).
 
 ## Dialogs, toast, states
 
@@ -106,8 +120,20 @@ button never intersects the still (min gap 14 / 12 / 10 / 9 px); touch targets o
 - **History** (`#historyDialog`): 640px flex column, header + summary, scroll body, footer
   (Export backup · Import backup · Reset all data pushed right). Stats strip: 4 `.hstat` cards in
   `repeat(3, 1fr) minmax(0, 1.5fr)`; the 4th (`Split`, e.g. `2 Push · 1 Pull · 1 Legs`) wraps via
-  `.hstat-split strong` instead of ellipsizing — other values stay single-line. Empty state with
-  accent icon tile.
+  `.hstat-split strong` instead of ellipsizing — other values stay single-line. Item values use the
+  grouped set formatter (`60 kg × 10, 10 · 62.5 kg × 8`; `15, 12 reps`; `60 kg`; `Done`); volume sums
+  every set. Empty state with accent icon tile.
+- **Set editor** (`#setDialog`, `.sets-dialog`): 580px modal in the same family, radius 24px,
+  `max-height: min(86vh, 760px)`. Header: accent-dash kicker `Sets`, exercise name (25px Archivo
+  800), meta `section · day`, X. Scrollable `.sets-body` holds one `.set-row` grid per set —
+  `46px minmax(0,1fr) 108px 42px`: `Set N` label, weight field with in-field unit suffix, reps
+  field, 42px ghost trash button (`.remove-set`); inputs 44px high. Below: dashed `.sets-add`
+  `+ Add set` button (42px) plus `.sets-cap` note at 20 sets. Footer `.sets-foot`: live
+  `.sets-total` (`3 sets · 1,700 kg volume`, bold count; volume only when a set has weight + reps)
+  and the accent `Done` button. Live autosave on input; new rows clone the previous set; Enter
+  walks weight → reps → new cloned row; removing a row shows the shared Undo toast inside the
+  dialog; blank rows are dropped on close; focus returns to the originating chip (or `+ Add set` /
+  check). ≤560px: rows `38px minmax(0,1fr) 64px 42px`, 15px inputs, 44px Done.
 - **Confirm** (`#confirmDialog`): 420px; Cancel + confirm button (`.btn-accent` or `.btn-danger`).
 - **Toast** (`#toast`): dark pill, bottom-centre, `role=status aria-live=polite`; optional action
   button (Undo, 8 s); re-parented on every dialog open/close.
@@ -123,8 +149,10 @@ button never intersects the still (min gap 14 / 12 / 10 / 9 px); touch targets o
   `role=tabpanel` + `aria-labelledby="tab-<id>"` updated on switch; Arrow keys/Home/End work for any
   number of tabs.
 - The clickable still is a pointer convenience with `aria-hidden="true" tabindex="-1"`; the labelled
-  play button beside the title is the keyboard/AT path to the same preview. Every other control
-  (play, muscle map, check, inputs, dialogs, file input) has an accessible name.
+  play button beside the title is the keyboard/AT path to the same preview. Play, muscle map, set
+  chips, check, dialog controls and the file input each have an accessible name. Set chips read
+  "Set N of <exercise>: <weight> for <reps> reps. Edit sets"; set-dialog inputs read "Set N weight in
+  <unit> for <exercise>" / "Set N reps for <exercise>" and trashes "Remove set N".
 - Ring: `role=img` with `aria-label="N of M exercises done"`; session sub-line is an `aria-live`
   region; toasts are polite live regions.
 - Avoid duplicate ids: only one day renders at a time; ids are namespaced (`ex-title-<videoId>`,

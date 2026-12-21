@@ -215,11 +215,65 @@ async function tableRows(page) {
     title: (r.querySelector('h3') || {}).textContent || '',
     thumbSrc: (r.querySelector('.ex-thumb img') || {}).src || '',
     lastTime: (r.querySelector('[data-last-time]') || {}).textContent || '',
-    weight: (r.querySelector('input[data-field="weight"]') || {}).value || '',
-    reps: (r.querySelector('input[data-field="reps"]') || {}).value || '',
+    chips: Array.from(r.querySelectorAll('.set-chip[data-edit-set]')).map((c) => c.textContent.replace(/\s+/g, ' ').trim()),
+    chipAria: Array.from(r.querySelectorAll('.set-chip[data-edit-set]')).map((c) => c.getAttribute('aria-label') || ''),
+    ghost: !!r.querySelector('.set-chip.is-ghost'),
+    addChip: !!r.querySelector('.set-chip.is-add'),
+    addDisabled: !!(r.querySelector('.set-chip.is-add') || {}).disabled,
     done: (r.querySelector('[data-check]') || {}).getAttribute ? r.querySelector('[data-check]').getAttribute('aria-pressed') : '',
     section: (r.closest('[data-section]') || { dataset: {} }).dataset.section || '',
   })));
+}
+
+async function dialogState(page) {
+  return page.evaluate(() => ({
+    open: document.getElementById('setDialog').open,
+    title: document.getElementById('setsTitle').textContent,
+    meta: document.getElementById('setsMeta').textContent,
+    rows: Array.from(document.querySelectorAll('#setsBody .set-row')).map((r) => ({
+      weight: r.querySelector('[data-set-input="weight"]').value,
+      reps: r.querySelector('[data-set-input="reps"]').value,
+      weightSr: (r.querySelector('.field-weight .sr-only') || {}).textContent || '',
+      repsSr: (r.querySelector('.field-reps .sr-only') || {}).textContent || '',
+      removeLabel: (r.querySelector('[data-remove-set]') || {}).getAttribute ? r.querySelector('[data-remove-set]').getAttribute('aria-label') : '',
+    })),
+    total: document.getElementById('setsTotal').textContent,
+    addDisabled: document.querySelector('#setsBody .sets-add').disabled,
+    capNote: (document.querySelector('#setsBody .sets-cap') || {}).textContent || '',
+    active: document.activeElement && document.activeElement.dataset && document.activeElement.dataset.setInput
+      ? document.activeElement.dataset.setInput + ':' + document.activeElement.dataset.index : '',
+    focusInDialog: !!(document.activeElement && document.activeElement.closest && document.activeElement.closest('#setDialog')),
+    details: Array.from(document.querySelectorAll('#setsBody .sets-details, #setsBody .set-row')).length,
+  }));
+}
+
+async function fillSetRow(page, rowIndex, weight, reps) {
+  const row = page.locator(`#setsBody .set-row[data-set-row="${rowIndex}"]`);
+  await row.locator('[data-set-input="weight"]').fill(weight == null ? '' : String(weight));
+  await row.locator('[data-set-input="reps"]').fill(reps == null ? '' : String(reps));
+}
+
+async function addSetInDialog(page, count = 1) {
+  for (let i = 0; i < count; i++) {
+    await page.locator('#setsBody .sets-add').click();
+    await page.waitForTimeout(60);
+  }
+}
+
+async function doneSetDialog(page) {
+  await page.locator('#setsDoneBtn').click();
+  await page.waitForTimeout(240);
+}
+
+/* Opens the set dialog from the row's +/Add set chip, fills the given sets and closes. */
+async function enterSets(page, exId, sets) {
+  await page.locator(`[data-ex="${exId}"] [data-add-set]`).click();
+  await page.waitForTimeout(140);
+  for (let i = 0; i < sets.length; i++) {
+    if (i > 0) { await addSetInDialog(page); }
+    await fillSetRow(page, i, sets[i][0], sets[i][1]);
+  }
+  await doneSetDialog(page);
 }
 
 /* ------------------------------------------------------------------ */
@@ -237,28 +291,26 @@ function buildDemoState() {
   const warm0 = d0s[0].exercises;
   const main1 = d1.sections[Math.min(1, d1.sections.length - 1)].exercises;
   const warm1 = d1s[0].exercises;
-  if (main0[0]) logs[main0[0].id] = { weightKg: 40, reps: 10, done: false };
-  if (main0[1]) logs[main0[1].id] = { weightKg: 25, reps: 12, done: true };
-  if (warm0[0]) logs[warm0[0].id] = { weightKg: 4, reps: 15, done: false };
+  if (main0[0]) logs[main0[0].id] = { sets: [{ weightKg: 40, reps: 10 }, { weightKg: 40, reps: 10 }, { weightKg: 42.5, reps: 8 }], done: false };
+  if (main0[1]) logs[main0[1].id] = { sets: [{ weightKg: 25, reps: 12 }, { weightKg: 25, reps: 10 }], done: true };
+  if (warm0[0]) logs[warm0[0].id] = { sets: [{ weightKg: null, reps: 20 }, { weightKg: null, reps: 15 }], done: false };
   const now = Date.now();
   const mk = (id, day, daysAgo, items) => ({ id, day: day.id, date: new Date(now - daysAgo * 86400000).toISOString(), items });
   if (main0[0]) {
     history.push(mk('s-demo-1', d0, 3, [
-      { id: main0[0].id, weightKg: 35, reps: 10 },
-      ...(main0[1] ? [{ id: main0[1].id, weightKg: 22.5, reps: 12 }] : []),
-      ...(warm0[0] ? [{ id: warm0[0].id, weightKg: 4, reps: 15 }] : []),
-    ].filter((x) => x && x.id)));
+      { id: main0[0].id, sets: [{ weightKg: 35, reps: 10 }, { weightKg: 35, reps: 10 }, { weightKg: 37.5, reps: 8 }] },
+      ...(main0[1] ? [{ id: main0[1].id, sets: [{ weightKg: 22.5, reps: 12 }, { weightKg: 22.5, reps: 10 }] }] : []),
+      ...(warm0[0] ? [{ id: warm0[0].id, sets: [{ weightKg: null, reps: 15 }, { weightKg: null, reps: 12 }] }] : []),
+    ]));
   }
   if (main1[0] && d1.id !== d0.id) {
     history.push(mk('s-demo-2', d1, 6, [
-      { id: main1[0].id, weightKg: 20, reps: 10 },
-      ...(main1[1] ? [{ id: main1[1].id, weightKg: 30, reps: 10 }] : []),
-      ...(warm1[0] ? [{ id: warm1[0].id, weightKg: 0, reps: 20 }].filter((x) => x.id) : []),
-    ].filter((x) => x && x.id)));
+      { id: main1[0].id, sets: [{ weightKg: 20, reps: 10 }, { weightKg: 20, reps: 10 }] },
+      ...(main1[1] ? [{ id: main1[1].id, sets: [{ weightKg: 30, reps: 10 }] }] : []),
+      ...(warm1[0] ? [{ id: warm1[0].id, sets: [{ weightKg: null, reps: 20 }] }] : []),
+    ]));
   }
-  // keep only valid items
-  for (const h of history) h.items = h.items.filter((it) => it.id && it.weightKg >= 0);
-  return { version: 1, activeDay: d0.id, unit: 'kg', logs, history };
+  return { version: 2, activeDay: d0.id, unit: 'kg', logs, history };
 }
 
 /* ------------------------------------------------------------------ */
@@ -633,24 +685,147 @@ async function groupLogging() {
   const mainSec = day.sections[Math.min(1, day.sections.length - 1)];
   const warmSec = day.sections[0];
   const exMain = mainSec.exercises[0];
-  const exMain2 = mainSec.exercises[1] || exMain;
   const exWarm = warmSec.exercises[0];
-  const total = day.sections.reduce((n, s) => n + s.exercises.length, 0);
+  const dayEx = day.sections.flatMap((s) => s.exercises);
+  const exBody = mainSec.exercises[1] || dayEx.find((e) => e.id !== exMain.id && e.id !== exWarm.id) || null;
+  const exMain2 = exBody || exWarm;
+  const total = dayEx.length;
   const mainTotal = mainSec.exercises.length;
+  const metaFor = (sec) => (sec.metaLabel || (sec.id === 'main' ? 'Workout' : sec.title)) + ' · ' + day.title;
 
-  // D1 weight + reps input saved to localStorage
-  await page.locator(`[data-ex="${exMain.id}"] input[data-field="weight"]`).fill('60');
-  await page.locator(`[data-ex="${exMain.id}"] input[data-field="reps"]`).fill('10');
+  // D0 empty row: ghost + Add set chip, no set chips yet
+  let rows = await tableRows(page);
+  const r0 = rows.find((r) => r.id === exMain.id);
+  record('D0', 'Fresh exercise shows a ghost "+ Add set" chip and no set chips yet',
+    !!r0 && r0.chips.length === 0 && r0.ghost && !r0.addChip && r0.lastTime === '',
+    JSON.stringify({ chips: r0 && r0.chips, ghost: r0 && r0.ghost }));
+
+  // D1 open dialog from the ghost chip
+  await page.locator(`[data-ex="${exMain.id}"] [data-add-set]`).click();
+  await page.waitForTimeout(160);
+  let dlg = await dialogState(page);
+  const modalOpen = await page.evaluate(() => document.getElementById('setDialog').matches(':modal'));
+  record('D1', 'Add set opens the set dialog with one blank row focused, labelled inputs and a live total',
+    dlg.open && dlg.title === exMain.name && dlg.meta === metaFor(mainSec) && dlg.rows.length === 1 &&
+    dlg.rows[0].weight === '' && dlg.rows[0].reps === '' &&
+    dlg.rows[0].weightSr === `Set 1 weight in kg for ${exMain.name}` && dlg.rows[0].repsSr === `Set 1 reps for ${exMain.name}` &&
+    dlg.rows[0].removeLabel === 'Remove set 1' && dlg.total === '0 sets' && dlg.addDisabled === false &&
+    dlg.active === 'weight:0' && dlg.focusInDialog && modalOpen,
+    JSON.stringify({ meta: dlg.meta, rows: dlg.rows.length, total: dlg.total, active: dlg.active, modalOpen }));
+
+  // D2 type weight, Enter -> reps, type reps, Enter -> cloned row; edit rows -> autosave + live total
+  await page.keyboard.type('60');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('10');
+  await page.keyboard.press('Enter'); // adds cloned row (60/10), focus weight:1
+  await page.waitForTimeout(110);
+  dlg = await dialogState(page);
+  const afterEnter = { rows: dlg.rows.map((r) => [r.weight, r.reps]), total: dlg.total, active: dlg.active };
+  await page.keyboard.press('Enter'); // weight -> reps on row 2
+  await page.keyboard.press('Enter'); // adds row 3 cloned 60/10, focus weight:2
+  await page.keyboard.press('Control+a');
+  await page.keyboard.type('62.5');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Control+a');
+  await page.keyboard.type('8');
+  await page.waitForTimeout(130);
+  dlg = await dialogState(page);
+  const st2 = await readState(page);
+  const saved2 = st2 && st2.logs && st2.logs[exMain.id] ? st2.logs[exMain.id].sets : null;
+  record('D2', 'Typing autosaves to localStorage; Enter walks weight → reps → cloned row; footer counts sets and volume live',
+    afterEnter.rows.length === 2 && afterEnter.rows[1][0] === '60' && afterEnter.rows[1][1] === '10' && afterEnter.active === 'weight:1' &&
+    dlg.rows.length === 3 && dlg.rows.map((r) => r.weight + '/' + r.reps).join(' ') === '60/10 60/10 62.5/8' &&
+    dlg.total === '3 sets · 1,700 kg volume' && dlg.active === 'reps:2' &&
+    JSON.stringify(saved2) === JSON.stringify([{ weightKg: 60, reps: 10 }, { weightKg: 60, reps: 10 }, { weightKg: 62.5, reps: 8 }]),
+    `afterEnter=${JSON.stringify(afterEnter)} rows=${dlg.rows.map((r) => r.weight + '/' + r.reps).join(' ')} total=${dlg.total} saved=${JSON.stringify(saved2)}`);
+
+  // D3 blank appended row is discarded on Done; chips render; focus returns to a chip
+  await addSetInDialog(page, 1);
+  await fillSetRow(page, 3, '', '');
+  const dlg3 = await dialogState(page);
+  const liveTotalEmptyRow = dlg3.total;
+  await doneSetDialog(page);
+  rows = await tableRows(page);
+  const r3 = rows.find((r) => r.id === exMain.id);
+  const st3 = await readState(page);
+  const d3 = await page.evaluate(() => ({
+    open: document.getElementById('setDialog').open,
+    modalOpen: document.documentElement.classList.contains('modal-open'),
+    focusChip: !!(document.activeElement && document.activeElement.classList.contains('set-chip') && document.activeElement.hasAttribute('data-edit-set')),
+    focusIndex: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.setIndex : '',
+  }));
+  record('D3', 'Done closes the dialog, drops blank rows, renders one chip per set and returns focus to a chip',
+    liveTotalEmptyRow === '3 sets · 1,700 kg volume' && dlg3.rows.length === 4 &&
+    !d3.open && !d3.modalOpen && d3.focusChip && d3.focusIndex === '0' &&
+    r3.chips.join('|') === '60×10|60×10|62.5×8' && r3.addChip && !r3.ghost &&
+    st3.version === 2 && st3.logs[exMain.id].sets.length === 3 &&
+    r3.chipAria[0] === `Set 1 of ${exMain.name}: 60 kg for 10 reps. Edit sets`,
+    `chips=${r3.chips.join('|')} focus=${d3.focusChip}/${d3.focusIndex} aria="${r3.chipAria[0]}"`);
+
+  // D4 chip opens dialog at that set; remove shows Undo inside dialog; Undo restores at index
+  await page.locator(`[data-ex="${exMain.id}"] [data-edit-set][data-set-index="1"]`).click();
+  await page.waitForTimeout(160);
+  dlg = await dialogState(page);
+  const openedAt = dlg.active + '|' + dlg.rows[1].weight + '/' + dlg.rows[1].reps;
+  await page.locator('#setsBody .set-row[data-set-row="1"] [data-remove-set]').click();
+  await page.waitForTimeout(140);
+  const rm = await page.evaluate(() => ({
+    rows: document.querySelectorAll('#setsBody .set-row').length,
+    toast: document.getElementById('toast').textContent,
+    toastInDialog: !!(document.getElementById('toast').closest('dialog') && document.getElementById('toast').closest('dialog').id === 'setDialog'),
+    undo: !!document.querySelector('#toast .toast-action'),
+    total: document.getElementById('setsTotal').textContent,
+  }));
+  await page.locator('#toast .toast-action').click();
+  await page.waitForTimeout(160);
+  dlg = await dialogState(page);
+  const restoredVals = dlg.rows.map((r) => r.weight + '/' + r.reps).join(' ');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(220);
+  const esc = await page.evaluate(() => ({ open: document.getElementById('setDialog').open, modalOpen: document.documentElement.classList.contains('modal-open') }));
+  record('D4', 'Tapping a chip opens the dialog at that set; removing a row shows an Undo toast inside the dialog and Undo restores it',
+    openedAt === 'weight:1|60/10' && rm.rows === 2 && /Set 2 removed\./.test(rm.toast) && rm.toastInDialog && rm.undo && rm.total === '2 sets · 1,100 kg volume' &&
+    dlg.rows.length === 3 && restoredVals === '60/10 60/10 62.5/8' && !esc.open && !esc.modalOpen,
+    `openedAt=${openedAt} rm=${JSON.stringify(rm)} restored="${restoredVals}"`);
+
+  // D5 weight-only (warm-up) and reps-only (bodyweight) sets
+  await page.locator(`[data-ex="${exWarm.id}"] [data-add-set]`).click();
+  await page.waitForTimeout(140);
+  await page.keyboard.type('12.5');
+  await doneSetDialog(page);
+  rows = await tableRows(page);
+  const rWarm = rows.find((r) => r.id === exWarm.id);
   let st = await readState(page);
-  record('D1', 'Weight and reps autosave to localStorage on input',
-    !!st && st.logs[exMain.id] && st.logs[exMain.id].weightKg === 60 && st.logs[exMain.id].reps === 10,
-    `saved=${JSON.stringify(st && st.logs[exMain.id])}`);
+  const warmSets = st.logs[exWarm.id] ? st.logs[exWarm.id].sets : null;
+  let bodyOk = true;
+  let bodyDetail = 'n/a (no second exercise)';
+  if (exBody) {
+    await page.locator(`[data-ex="${exBody.id}"] [data-add-set]`).click();
+    await page.waitForTimeout(140);
+    await page.keyboard.press('Tab'); // weight -> reps, leaving weight blank
+    await page.keyboard.type('15');
+    await addSetInDialog(page, 1); // clone row 2 (reps-only 15), focus weight of row 2
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Control+a');
+    await page.keyboard.type('12');
+    await doneSetDialog(page);
+    rows = await tableRows(page);
+    const rBody = rows.find((r) => r.id === exBody.id);
+    st = await readState(page);
+    const bodySets = st.logs[exBody.id] ? st.logs[exBody.id].sets : null;
+    bodyOk = rBody.chips.join('|') === '15 reps|12 reps' &&
+      JSON.stringify(bodySets) === JSON.stringify([{ weightKg: null, reps: 15 }, { weightKg: null, reps: 12 }]);
+    bodyDetail = `chips=${rBody.chips.join('|')} sets=${JSON.stringify(bodySets)}`;
+  }
+  record('D5', 'Weight-only and reps-only (bodyweight) sets are kept with chips "12.5 kg" and "15 reps"',
+    rWarm.chips.join('|') === '12.5 kg' &&
+    JSON.stringify(warmSets) === JSON.stringify([{ weightKg: 12.5, reps: null }]) && bodyOk,
+    `warm chips=${rWarm.chips.join('|')} sets=${JSON.stringify(warmSets)} | body ${bodyDetail}`);
 
-  // D2 check warm-up
-  await page.locator(`[data-ex="${exWarm.id}"] input[data-field="weight"]`).fill('12.5');
+  // D6 checks update ring, pills, headline and Log workout
   await page.locator(`[data-ex="${exWarm.id}"] [data-check]`).click();
   await page.locator(`[data-ex="${exMain.id}"] [data-check]`).click();
-  await page.waitForTimeout(60);
+  await page.waitForTimeout(80);
   const s1 = await page.evaluate(({ mainSecId, exMainId }) => ({
     ringLabel: document.getElementById('progressRing').getAttribute('aria-label'),
     ringDone: document.getElementById('ringDone').textContent,
@@ -665,7 +840,7 @@ async function groupLogging() {
     rowDone: document.querySelector(`[data-ex="${exMainId}"]`).classList.contains('is-done'),
     pressed: document.querySelector(`[data-ex="${exMainId}"] [data-check]`).getAttribute('aria-pressed'),
   }), { mainSecId: mainSec.id, exMainId: exMain.id });
-  record('D2', 'Checking exercises updates row state, ring, headline, section pills and enables Log workout',
+  record('D6', 'Checking exercises updates row state, ring, headline, section pills and enables Log workout',
     s1.ringLabel === `2 of ${total} exercises done` && s1.ringDone === '2' && s1.headline === `2 of ${total} done` &&
     s1.logDisabled === false && s1.resetHidden === false && s1.rowDone && s1.pressed === 'true' &&
     s1.pills.main.replace(/\s+/g, ' ').trim() === `1 / ${mainTotal} done` &&
@@ -673,14 +848,14 @@ async function groupLogging() {
     `ring="${s1.ringLabel}" headline="${s1.headline}" sub="${s1.sub}" pills=${JSON.stringify(s1.pills)}`);
   await shot(page, 'desktop-1440-checked', { wait: 120 });
 
-  // D3 Log workout
+  // D7 Log workout
   await page.locator('#logWorkoutBtn').click();
-  await page.waitForTimeout(140);
+  await page.waitForTimeout(160);
   st = await readState(page);
-  const rowsAfter = await tableRows(page);
-  const mainRow = rowsAfter.find((r) => r.id === exMain.id);
-  const warmRow = rowsAfter.find((r) => r.id === exWarm.id);
-  const d3 = await page.evaluate(() => ({
+  rows = await tableRows(page);
+  const mainRow = rows.find((r) => r.id === exMain.id);
+  const warmRow = rows.find((r) => r.id === exWarm.id);
+  const d7 = await page.evaluate(() => ({
     count: document.getElementById('historyCount').textContent,
     countHidden: document.getElementById('historyCount').hidden,
     toast: document.getElementById('toast').textContent,
@@ -689,53 +864,64 @@ async function groupLogging() {
     anyDone: document.querySelectorAll('#dayPanel .ex-row.is-done').length,
   }));
   const hist = st && st.history && st.history[0];
-  record('D3', 'Log workout saves done exercises to history, clears checks, keeps weights and shows Last time',
-    !!hist && st.history.length === 1 && hist.items.length === 2 && hist.items.some((i) => i.id === exMain.id && i.weightKg === 60 && i.reps === 10) &&
-    d3.anyDone === 0 && d3.logDisabled === true && d3.count === '1' && !d3.countHidden &&
-    mainRow.weight === '60' && mainRow.reps === '10' && mainRow.done === 'false' &&
-    /Last time: 60 kg × 10/.test(mainRow.lastTime) && /Last time: 12\.5 kg/.test(warmRow.lastTime) &&
-    /logged — 2 exercises saved/.test(d3.toast) && d3.focusPanel,
-    `history=${hist ? hist.items.length : 0} lastTime="${mainRow.lastTime}" toast="${d3.toast}" focus=${d3.focusPanel}`);
+  const hMain = hist && hist.items.find((i) => i.id === exMain.id);
+  const hWarm = hist && hist.items.find((i) => i.id === exWarm.id);
+  const expectedMain = JSON.stringify([{ weightKg: 60, reps: 10 }, { weightKg: 60, reps: 10 }, { weightKg: 62.5, reps: 8 }]);
+  record('D7', 'Log workout saves done exercises with their sets, clears checks, keeps sets and shows grouped Last time',
+    !!hist && st.history.length === 1 && hist.items.length === 2 && JSON.stringify(hMain && hMain.sets) === expectedMain &&
+    JSON.stringify(hWarm && hWarm.sets) === JSON.stringify([{ weightKg: 12.5, reps: null }]) &&
+    d7.anyDone === 0 && d7.logDisabled === true && d7.count === '1' && !d7.countHidden &&
+    mainRow.chips.join('|') === '60×10|60×10|62.5×8' && mainRow.done === 'false' && warmRow.chips.join('|') === '12.5 kg' &&
+    mainRow.lastTime === 'Last time: 60 kg × 10, 10 · 62.5 kg × 8' && warmRow.lastTime === 'Last time: 12.5 kg' &&
+    /logged — 2 exercises saved/.test(d7.toast) && d7.focusPanel,
+    `history=${hist ? hist.items.length : 0} mainSets=${JSON.stringify(hMain && hMain.sets)} lastTime="${mainRow.lastTime}" warmLast="${warmRow.lastTime}" toast="${d7.toast}"`);
   await shot(page, 'desktop-1440-logged', { wait: 120 });
 
-  // D4 reload persistence
+  // D8 reload persistence
   await page.reload({ waitUntil: 'load' });
   await waitFonts(page);
-  const rowsReload = await tableRows(page);
-  const rMain = rowsReload.find((r) => r.id === exMain.id);
-  const d4 = await page.evaluate(() => ({ count: document.getElementById('historyCount').textContent, day: document.body.dataset.day }));
-  record('D4', 'State survives a reload (weights, Last time, history badge, active day)',
-    rMain && rMain.weight === '60' && rMain.reps === '10' && /Last time: 60 kg × 10/.test(rMain.lastTime) && d4.count === '1' && d4.day === day.id,
-    `weight=${rMain && rMain.weight} lastTime="${rMain && rMain.lastTime}" count=${d4.count}`);
+  rows = await tableRows(page);
+  const rMain = rows.find((r) => r.id === exMain.id);
+  const d8 = await page.evaluate(() => ({ count: document.getElementById('historyCount').textContent, day: document.body.dataset.day }));
+  record('D8', 'State survives a reload (sets, Last time, history badge, active day)',
+    !!rMain && rMain.chips.join('|') === '60×10|60×10|62.5×8' && rMain.lastTime === 'Last time: 60 kg × 10, 10 · 62.5 kg × 8' && d8.count === '1' && d8.day === day.id,
+    `chips=${rMain && rMain.chips.join('|')} lastTime="${rMain && rMain.lastTime}" count=${d8.count}`);
 
-  // D5 Reset checks keeps weights
+  // D9 Reset checks keeps sets
   await page.locator(`[data-ex="${exMain.id}"] [data-check]`).click();
   await page.locator(`[data-ex="${exMain2.id}"] [data-check]`).click();
-  await page.waitForTimeout(40);
+  await page.waitForTimeout(60);
   await page.locator('#resetChecksBtn').click();
-  await page.waitForTimeout(100);
-  const rowsReset = await tableRows(page);
-  const d5 = await page.evaluate(() => ({ anyDone: document.querySelectorAll('#dayPanel .ex-row.is-done').length, ring: document.getElementById('progressRing').getAttribute('aria-label'), resetHidden: document.getElementById('resetChecksBtn').hidden, logDisabled: document.getElementById('logWorkoutBtn').disabled }));
-  const rm = rowsReset.find((r) => r.id === exMain.id);
-  record('D5', 'Reset checks clears all checks for the day but keeps weights and reps',
-    d5.anyDone === 0 && d5.ring === `0 of ${total} exercises done` && d5.resetHidden && d5.logDisabled && rm.weight === '60' && rm.reps === '10',
-    `ring="${d5.ring}" weight=${rm.weight} reps=${rm.reps}`);
+  await page.waitForTimeout(120);
+  rows = await tableRows(page);
+  const d9 = await page.evaluate(() => ({
+    anyDone: document.querySelectorAll('#dayPanel .ex-row.is-done').length,
+    ring: document.getElementById('progressRing').getAttribute('aria-label'),
+    resetHidden: document.getElementById('resetChecksBtn').hidden,
+    logDisabled: document.getElementById('logWorkoutBtn').disabled,
+    toast: document.getElementById('toast').textContent,
+  }));
+  const rm9 = rows.find((r) => r.id === exMain.id);
+  record('D9', 'Reset checks clears all checks for the day but keeps sets',
+    d9.anyDone === 0 && d9.ring === `0 of ${total} exercises done` && d9.resetHidden && d9.logDisabled &&
+    rm9.chips.join('|') === '60×10|60×10|62.5×8' && /Your sets are still here/.test(d9.toast),
+    `ring="${d9.ring}" chips=${rm9.chips.join('|')} toast="${d9.toast}"`);
 
-  // D6 switching days keeps weights
+  // D10 switching days keeps sets
   if (DAYS.length > 1) {
     const other = DAYS.find((d) => d.id !== day.id);
     await page.locator(`[data-day-tab="${other.id}"]`).click();
-    await page.waitForTimeout(60);
+    await page.waitForTimeout(70);
     const otherRows = await tableRows(page);
     await page.locator(`[data-day-tab="${day.id}"]`).click();
-    await page.waitForTimeout(60);
+    await page.waitForTimeout(70);
     const backRows = await tableRows(page);
     const bm = backRows.find((r) => r.id === exMain.id);
-    record('D6', 'Switching sessions preserves weights/reps and active day hash',
-      otherRows.length === other.sections.reduce((n, s) => n + s.exercises.length, 0) && bm.weight === '60' && bm.reps === '10' && page.url().endsWith('#' + day.id),
-      `other rows=${otherRows.length} back weight=${bm.weight} url=${page.url().split('#')[1]}`);
+    record('D10', 'Switching sessions preserves sets and active day hash',
+      otherRows.length === other.sections.reduce((n, s) => n + s.exercises.length, 0) && bm.chips.join('|') === '60×10|60×10|62.5×8' && page.url().endsWith('#' + day.id),
+      `other rows=${otherRows.length} back chips=${bm.chips.join('|')} url=${page.url().split('#')[1]}`);
   } else {
-    pass('D6', 'Session switching (single-day config)', 'n/a');
+    pass('D10', 'Session switching (single-day config)', 'n/a');
   }
 
   await ctx.close();
@@ -749,58 +935,187 @@ async function groupUnits() {
   const day = DAYS.find((d) => d.id === APP.defaultDay) || DAYS[0];
   const mainSec = day.sections[Math.min(1, day.sections.length - 1)];
   const exA = mainSec.exercises[0];
-  const exB = mainSec.exercises[1] || mainSec.exercises[0];
   const exW = day.sections[0].exercises[0];
-  // log 60 kg × 10 for exA so Last time exists, then reset checks via UI
-  await page.locator(`[data-ex="${exA.id}"] input[data-field="weight"]`).fill('60');
-  await page.locator(`[data-ex="${exA.id}"] input[data-field="reps"]`).fill('10');
+  const dayEx = day.sections.flatMap((s) => s.exercises);
+  const exB = mainSec.exercises.find((e) => e.id !== exA.id && e.id !== exW.id) ||
+    dayEx.find((e) => e.id !== exA.id && e.id !== exW.id) ||
+    dayEx.find((e) => e.id !== exA.id) || exA;
+
+  // log 60 kg × 10 for exA so Last time exists
+  await enterSets(page, exA.id, [[60, 10]]);
   await page.locator(`[data-ex="${exA.id}"] [data-check]`).click();
   await page.locator('#logWorkoutBtn').click();
-  await page.waitForTimeout(100);
+  await page.waitForTimeout(140);
 
   // E1 toggle to lb
   await page.locator('.unit-toggle [data-unit="lb"]').click();
-  await page.waitForTimeout(100);
-  const lbRows = await tableRows(page);
-  const aLb = lbRows.find((r) => r.id === exA.id);
+  await page.waitForTimeout(140);
+  let rows = await tableRows(page);
+  const aLb = rows.find((r) => r.id === exA.id);
+  await page.locator(`[data-ex="${exA.id}"] [data-edit-set][data-set-index="0"]`).click();
+  await page.waitForTimeout(160);
+  const dlgLb = await dialogState(page);
+  const unitTxt = await page.evaluate(() => ({
+    fieldUnits: Array.from(document.querySelectorAll('#setsBody .field-unit')).map((u) => u.textContent),
+    weightVal: document.querySelector('#setsBody [data-set-input="weight"]').value,
+  }));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
   const e1 = await page.evaluate((k) => ({
-    unit: document.querySelector('.field-unit').textContent,
     pressedKg: document.querySelector('.unit-toggle [data-unit="kg"]').getAttribute('aria-pressed'),
     pressedLb: document.querySelector('.unit-toggle [data-unit="lb"]').getAttribute('aria-pressed'),
     toast: document.getElementById('toast').textContent,
     storageUnit: JSON.parse(localStorage.getItem(k)).unit,
   }), STORAGE_KEY);
-  record('E1', 'Switching kg → lb converts displayed weight and Last time without touching stored kg',
-    aLb.weight === '132.3' && /Last time: 132\.3 lb × 10/.test(aLb.lastTime) && e1.unit === 'lb' && e1.pressedLb === 'true' && e1.pressedKg === 'false' && e1.storageUnit === 'lb' && /pounds/.test(e1.toast),
-    `weight=${aLb.weight} lastTime="${aLb.lastTime}" unitSuffix=${e1.unit}`);
+  record('E1', 'Switching kg → lb converts chips, Last time and dialog fields without touching stored kg',
+    aLb.chips.join('|') === '132.3×10' && aLb.lastTime === 'Last time: 132.3 lb × 10' &&
+    dlgLb.rows[0].weight === '132.3' && dlgLb.rows[0].reps === '10' && unitTxt.fieldUnits.join('|') === 'lb' &&
+    e1.pressedLb === 'true' && e1.pressedKg === 'false' && e1.storageUnit === 'lb' && /pounds/.test(e1.toast),
+    `chips=${aLb.chips.join('|')} lastTime="${aLb.lastTime}" dialog=${dlgLb.rows[0].weight}/${unitTxt.fieldUnits.join(',')} toast="${e1.toast}"`);
 
-  // E2 enter 100 lb on another row, toggle back to kg
-  await page.locator(`[data-ex="${exB.id}"] input[data-field="weight"]`).fill('100');
-  await page.locator(`[data-ex="${exB.id}"] input[data-field="reps"]`).fill('5');
+  // E2 enter 100 lb × 5 on exB (while in lb), toggle back to kg
+  await enterSets(page, exB.id, [[100, 5]]);
   let st = await readState(page);
-  const kgStored = st.logs[exB.id].weightKg;
+  const kgStored = st.logs[exB.id].sets[0].weightKg;
   await page.locator('.unit-toggle [data-unit="kg"]').click();
-  await page.waitForTimeout(100);
-  const kgRows = await tableRows(page);
-  const bKg = kgRows.find((r) => r.id === exB.id);
-  const aKg = kgRows.find((r) => r.id === exA.id);
-  record('E2', '100 lb is stored as ~45.359 kg and displayed as 45.36 kg after switching to kg',
-    Math.abs(kgStored - 45.359237) < 0.001 && bKg.weight === '45.36' && aKg.weight === '60' && /Last time: 60 kg × 10/.test(aKg.lastTime),
-    `storedKg=${kgStored} shownKg=${bKg.weight} aKg=${aKg.weight}`);
-  await page.locator('.unit-toggle [data-unit="lb"]').click();
-  await page.waitForTimeout(100);
-  const again = (await tableRows(page)).find((r) => r.id === exB.id);
-  await page.locator('.unit-toggle [data-unit="kg"]').click();
-  await page.waitForTimeout(80);
-  record('E3', 'lb → kg → lb round-trip returns the same entered value (100 lb) and 60 kg stays 60 kg',
-    again.weight === '100' && (await tableRows(page)).find((r) => r.id === exA.id).weight === '60',
-    `roundTrip=${again.weight}`);
+  await page.waitForTimeout(140);
+  rows = await tableRows(page);
+  const bKg = rows.find((r) => r.id === exB.id);
+  const aKg = rows.find((r) => r.id === exA.id);
+  await page.locator(`[data-ex="${exB.id}"] [data-edit-set][data-set-index="0"]`).click();
+  await page.waitForTimeout(160);
+  const dlgKg = await dialogState(page);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  record('E2', '100 lb is stored as ~45.35924 kg and shown as 45.36×5 on the chip and 45.36 / 5 in the dialog',
+    Math.abs(kgStored - 45.359237) < 0.001 && bKg.chips.join('|') === '45.36×5' && aKg.chips.join('|') === '60×10' &&
+    aKg.lastTime === 'Last time: 60 kg × 10' && dlgKg.rows[0].weight === '45.36' && dlgKg.rows[0].reps === '5',
+    `storedKg=${kgStored} bChip=${bKg.chips.join('|')} aChip=${aKg.chips.join('|')} dlg=${dlgKg.rows[0].weight}/${dlgKg.rows[0].reps}`);
 
-  // E4 warm-up weights included
-  await page.locator(`[data-ex="${exW.id}"] input[data-field="weight"]`).fill('7.5');
+  // E3 lb -> kg -> lb round trip
+  await page.locator('.unit-toggle [data-unit="lb"]').click();
+  await page.waitForTimeout(140);
+  const again = (await tableRows(page)).find((r) => r.id === exB.id);
+  const againA = (await tableRows(page)).find((r) => r.id === exA.id);
+  await page.locator('.unit-toggle [data-unit="kg"]').click();
+  await page.waitForTimeout(120);
+  const backKg = (await tableRows(page)).find((r) => r.id === exB.id);
+  record('E3', 'lb → kg → lb round-trip returns 100×5 on the chip while 60 kg stays 60×10',
+    again.chips.join('|') === '100×5' && againA.chips.join('|') === '132.3×10' && backKg.chips.join('|') === '45.36×5',
+    `lb=${again.chips.join('|')} kg=${backKg.chips.join('|')}`);
+
+  // E4 warm-up sets are included (7.5 kg × 12)
+  await enterSets(page, exW.id, [[7.5, 12]]);
   st = await readState(page);
-  record('E4', 'Warm-up exercises accept and persist weight values', !!st.logs[exW.id] && st.logs[exW.id].weightKg === 7.5, JSON.stringify(st.logs[exW.id]));
+  const wSets = st.logs[exW.id] ? st.logs[exW.id].sets : null;
+  rows = await tableRows(page);
+  const wChip = rows.find((r) => r.id === exW.id).chips.join('|');
+  record('E4', 'Warm-up exercises accept and persist multi-set values (7.5 kg × 12)',
+    JSON.stringify(wSets) === JSON.stringify([{ weightKg: 7.5, reps: 12 }]) && wChip === '7.5×12', JSON.stringify(wSets));
   await ctx.close();
+
+  // E5 grouped Last time for a multi-load stack in kg and lb
+  const ctx5 = await freshContext({ viewport: { width: 1440, height: 900 } });
+  const page5 = await openPage(ctx5, 'units-format');
+  const d5 = DAYS.find((d) => d.id === APP.defaultDay) || DAYS[0];
+  const ex5 = d5.sections[Math.min(1, d5.sections.length - 1)].exercises[0];
+  await enterSets(page5, ex5.id, [[50, 12], [55, 10], [55, 10]]);
+  await page5.locator(`[data-ex="${ex5.id}"] [data-check]`).click();
+  await page5.locator('#logWorkoutBtn').click();
+  await page5.waitForTimeout(140);
+  let lt = (await tableRows(page5)).find((r) => r.id === ex5.id).lastTime;
+  const kgLt = lt;
+  await page5.locator('.unit-toggle [data-unit="lb"]').click();
+  await page5.waitForTimeout(140);
+  lt = (await tableRows(page5)).find((r) => r.id === ex5.id).lastTime;
+  const lbLt = lt;
+  await page5.locator('.unit-toggle [data-unit="kg"]').click();
+  await page5.waitForTimeout(140);
+  lt = (await tableRows(page5)).find((r) => r.id === ex5.id).lastTime;
+  record('E5', 'Grouped Last time shares a load across consecutive sets and converts each group to lb',
+    kgLt === 'Last time: 50 kg × 12 · 55 kg × 10, 10' && lbLt === 'Last time: 110.2 lb × 12 · 121.3 lb × 10, 10' && lt === kgLt,
+    `kg="${kgLt}" lb="${lbLt}"`);
+  await ctx5.close();
+}
+
+async function groupMigration() {
+  group('migration');
+  const day = DAYS.find((d) => d.id === APP.defaultDay) || DAYS[0];
+  const mainSec = day.sections[Math.min(1, day.sections.length - 1)];
+  const exMain = mainSec.exercises[0];
+  const exWarm = day.sections[0].exercises[0];
+  const iso = new Date(Date.now() - 86400000).toISOString();
+
+  // M1: v1 localStorage state migrates on load (logs + history single pairs -> one-set lists)
+  const legacyItems = [
+    { id: exMain.id, weightKg: 40, reps: 10 },
+    { id: exWarm.id, weightKg: 5, reps: 12 },
+  ];
+  if (mainSec.exercises[1]) legacyItems.push({ id: mainSec.exercises[1].id, weightKg: 0, reps: 20 });
+  const legacy = {
+    version: 1, activeDay: day.id, unit: 'kg',
+    logs: {
+      [exMain.id]: { weightKg: 60, reps: 10, done: true },
+      [exWarm.id]: { weightKg: null, reps: 15, done: false },
+    },
+    history: [{ id: 's-legacy', day: day.id, date: iso, items: legacyItems }],
+  };
+  const ctx = await freshContext({ viewport: { width: 1440, height: 900 }, seed: legacy });
+  const page = await openPage(ctx, 'migration');
+  let rows = await tableRows(page);
+  const m1Main = rows.find((r) => r.id === exMain.id);
+  const m1Warm = rows.find((r) => r.id === exWarm.id);
+  const lastOk = m1Main.lastTime === 'Last time: 40 kg × 10' && m1Warm.lastTime === 'Last time: 5 kg × 12';
+  await page.locator(`[data-ex="${exMain.id}"] [data-edit-set][data-set-index="0"]`).click();
+  await page.waitForTimeout(160);
+  const dlg = await dialogState(page);
+  const dlgOk = dlg.title === exMain.name && dlg.rows.length === 1 && dlg.rows[0].weight === '60' && dlg.rows[0].reps === '10' && dlg.total === '1 set · 600 kg volume';
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(220);
+  await page.locator('#openHistoryBtn').click();
+  await page.waitForTimeout(160);
+  const m1Hist = await page.evaluate(() => ({
+    stats: Array.from(document.querySelectorAll('.hstat')).map((s) => ({ label: (s.querySelector('.hstat-label') || {}).textContent || '', value: (s.querySelector('strong') || {}).textContent || '' })),
+    body: (document.getElementById('historyBody').textContent || '').replace(/\s+/g, ' '),
+  }));
+  const stat = (label) => (m1Hist.stats.find((s) => s.label === label) || {}).value || '';
+  await page.locator('#historyCloseBtn').click();
+  await page.waitForTimeout(120);
+  await page.locator('.unit-toggle [data-unit="lb"]').click();
+  await page.waitForTimeout(120);
+  await page.locator('.unit-toggle [data-unit="kg"]').click();
+  await page.waitForTimeout(140);
+  const st = await readState(page);
+  await page.reload({ waitUntil: 'load' });
+  await waitFonts(page);
+  rows = await tableRows(page);
+  const afterReload = rows.find((r) => r.id === exMain.id);
+  record('M1', 'v1 localStorage (single weight/reps pairs) loads as one-set lists, keeps history/volume and saves as v2',
+    m1Main.chips.join('|') === '60×10' && m1Main.done === 'true' && m1Warm.chips.join('|') === '15 reps' && lastOk && dlgOk &&
+    stat('Sessions') === '1' && stat('Total volume') === '460 kg' && /40 kg × 10/.test(m1Hist.body) && /5 kg × 12/.test(m1Hist.body) &&
+    st.version === 2 && JSON.stringify(st.logs[exMain.id]) === JSON.stringify({ sets: [{ weightKg: 60, reps: 10 }], done: true }) &&
+    JSON.stringify(st.history[0].items[0].sets) === JSON.stringify([{ weightKg: 40, reps: 10 }]) &&
+    afterReload.chips.join('|') === '60×10' && afterReload.lastTime === 'Last time: 40 kg × 10',
+    `chips=${m1Main.chips.join('|')} warm=${m1Warm.chips.join('|')} last="${m1Main.lastTime}" vol=${stat('Total volume')} version=${st.version} dlgRows=${JSON.stringify(dlg.rows.map((r) => r.weight + '/' + r.reps))}`);
+  await ctx.close();
+
+  // M2: 20-set cap — oversized seed is trimmed to 20; add chip disabled; dialog shows the cap note
+  const many = [];
+  for (let i = 0; i < 25; i++) many.push({ weightKg: 50 + i, reps: 5 });
+  const capped = { version: 2, activeDay: day.id, unit: 'kg', logs: { [exMain.id]: { sets: many, done: false } }, history: [] };
+  const ctx2 = await freshContext({ viewport: { width: 1440, height: 900 }, seed: capped });
+  const page2 = await openPage(ctx2, 'cap');
+  rows = await tableRows(page2);
+  const capRow = rows.find((r) => r.id === exMain.id);
+  await page2.locator(`[data-ex="${exMain.id}"] [data-edit-set][data-set-index="19"]`).click();
+  await page2.waitForTimeout(160);
+  const dlg2 = await dialogState(page2);
+  record('M2', 'Set cap: 25 seeded sets are trimmed to 20, the + chip is disabled and the dialog explains the cap',
+    capRow.chips.length === 20 && capRow.addDisabled && !capRow.ghost &&
+    dlg2.rows.length === 20 && dlg2.addDisabled && dlg2.capNote.includes('Maximum 20 sets'),
+    `chips=${capRow.chips.length} addDisabled=${capRow.addDisabled} dialogRows=${dlg2.rows.length} dialogAddDisabled=${dlg2.addDisabled} capNote="${dlg2.capNote}"`);
+  await page2.keyboard.press('Escape');
+  await ctx2.close();
 }
 
 async function groupHistory() {
@@ -812,30 +1127,35 @@ async function groupHistory() {
   const warmSec = day.sections[0];
   const exMain = mainSec.exercises[0];
   const exWarm = warmSec.exercises[0];
+  const dayEx = day.sections.flatMap((s) => s.exercises);
+  const exBody = dayEx.find((e) => e.id !== exMain.id && e.id !== exWarm.id) || null;
+  const expectedEx = exBody ? 3 : 2;
 
   // empty state first
   await page.locator('#openHistoryBtn').click();
-  await page.waitForTimeout(100);
+  await page.waitForTimeout(120);
   const emptyTxt = (await page.locator('#historyBody').innerText()).replace(/\s+/g, ' ');
   await shot(page, 'desktop-1440-history-empty', { wait: 40 });
   record('F0', 'History dialog opens with a helpful empty state before any session is logged',
     (await dialogOpen(page, '#historyDialog')) && /Nothing logged yet/i.test(emptyTxt) && /No sessions logged yet/.test(await page.locator('#historySummary').innerText()),
     emptyTxt.slice(0, 80));
   await page.locator('#historyCloseBtn').click();
-  await page.waitForTimeout(80);
+  await page.waitForTimeout(90);
 
-  // create one session: main 60×10 + warm 12.5 (no reps)
-  await page.locator(`[data-ex="${exMain.id}"] input[data-field="weight"]`).fill('60');
-  await page.locator(`[data-ex="${exMain.id}"] input[data-field="reps"]`).fill('10');
-  await page.locator(`[data-ex="${exWarm.id}"] input[data-field="weight"]`).fill('12.5');
+  // one session: main 60×10, 60×10, 62.5×8 (varied) + warm 12.5 kg weight-only + bodyweight 15, 12 reps
+  await enterSets(page, exMain.id, [[60, 10], [60, 10], [62.5, 8]]);
+  await enterSets(page, exWarm.id, [[12.5, null]]);
+  if (exBody) await enterSets(page, exBody.id, [[null, 15], [null, 12]]);
   await page.locator(`[data-ex="${exMain.id}"] [data-check]`).click();
   await page.locator(`[data-ex="${exWarm.id}"] [data-check]`).click();
+  if (exBody) await page.locator(`[data-ex="${exBody.id}"] [data-check]`).click();
+  await page.waitForTimeout(80);
   await page.locator('#logWorkoutBtn').click();
-  await page.waitForTimeout(120);
+  await page.waitForTimeout(160);
 
   // F1 open history, verify entry + stats
   await page.locator('#openHistoryBtn').click();
-  await page.waitForTimeout(120);
+  await page.waitForTimeout(140);
   const h1 = await page.evaluate(() => ({
     open: document.getElementById('historyDialog').open,
     summary: document.getElementById('historySummary').textContent,
@@ -845,20 +1165,29 @@ async function groupHistory() {
   await shot(page, 'desktop-1440-history', { wait: 80 });
   const statMap = (arr) => { const o = {}; arr.forEach((s) => { o[s.label] = s.value; }); return o; };
   const hStats = statMap(h1.stats);
-  record('F1', 'History shows the logged session with stats (sessions, exercises, volume, split) and item values',
+  const bodyTxt = h1.entries[0] ? h1.entries[0].body : '';
+  record('F1', 'History shows grouped multi-set values, bodyweight/weight-only sets and volume summed over sets',
     h1.open && h1.summary === '1 session logged' && h1.entries.length === 1 && h1.entries[0].open &&
-    hStats.Sessions === '1' && hStats.Exercises === '2' && hStats['Total volume'] === '600 kg' && hStats.Split === '1 ' + day.tabShort &&
-    h1.entries[0].body.includes(exMain.name) && h1.entries[0].body.includes('60 kg × 10') && h1.entries[0].summary.includes(day.title) && h1.entries[0].summary.includes('2 exercises'),
-    `summary="${h1.summary}" stats=${JSON.stringify(hStats)}`);
+    hStats.Sessions === '1' && hStats.Exercises === String(expectedEx) && hStats['Total volume'] === '1,700 kg' && hStats.Split === '1 ' + day.tabShort &&
+    bodyTxt.includes(exMain.name) && bodyTxt.includes('60 kg × 10, 10 · 62.5 kg × 8') &&
+    bodyTxt.includes(exWarm.name) && bodyTxt.includes('12.5 kg') &&
+    (!exBody || (bodyTxt.includes(exBody.name) && bodyTxt.includes('15, 12 reps'))) &&
+    h1.entries[0].summary.includes(day.title) && h1.entries[0].summary.includes(`${expectedEx} exercises`) && h1.entries[0].summary.includes('1,700 kg volume'),
+    `summary="${h1.summary}" stats=${JSON.stringify(hStats)} body="${bodyTxt.slice(0, 150)}"`);
 
   // F2 export
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#exportBtn').click()]);
   const dlPath = path.join(OUT_DIR, 'downloads', download.suggestedFilename());
   await download.saveAs(dlPath);
   const exported = JSON.parse(fs.readFileSync(dlPath, 'utf8'));
-  record('F2', 'Export backup downloads a JSON file with app, unit, logs and history',
-    exported.app === APP.exportApp && exported.version === 1 && exported.unit === 'kg' && exported.history.length === 1 && !!exported.logs[exMain.id] && /^.+-\d{4}-\d{2}-\d{2}\.json$/.test(download.suggestedFilename()),
-    `file=${download.suggestedFilename()} history=${exported.history.length}`);
+  const expMainSets = exported.logs[exMain.id] ? exported.logs[exMain.id].sets : null;
+  const expHistItem = exported.history[0] && exported.history[0].items.find((i) => i.id === exMain.id);
+  record('F2', 'Export downloads a v2 backup with sets arrays in logs and history',
+    exported.app === APP.exportApp && exported.version === 2 && exported.unit === 'kg' && exported.history.length === 1 &&
+    JSON.stringify(expMainSets) === JSON.stringify([{ weightKg: 60, reps: 10 }, { weightKg: 60, reps: 10 }, { weightKg: 62.5, reps: 8 }]) &&
+    !!expHistItem && expHistItem.sets.length === 3 && expHistItem.sets[2].weightKg === 62.5 &&
+    /^.+-\d{4}-\d{2}-\d{2}\.json$/.test(download.suggestedFilename()),
+    `file=${download.suggestedFilename()} version=${exported.version} history=${exported.history.length} mainSets=${JSON.stringify(expMainSets)}`);
 
   // F3 delete + undo inside dialog
   await page.locator('[data-delete-session]').click();
@@ -891,12 +1220,12 @@ async function groupHistory() {
   const backup = JSON.parse(JSON.stringify(exported));
   backup.history.unshift({
     id: 's-import-2', day: otherDay.id, date: new Date(Date.now() - 2 * 86400000).toISOString(),
-    items: [{ id: otherEx.id, weightKg: 20, reps: 8 }],
+    items: [{ id: otherEx.id, sets: [{ weightKg: 20, reps: 8 }, { weightKg: 20, reps: 8 }] }],
   });
   const validPath = path.join(OUT_DIR, 'tmp', 'import-valid.json');
   fs.writeFileSync(validPath, JSON.stringify(backup, null, 2));
   await page.locator('#importFile').setInputFiles(validPath);
-  await page.waitForTimeout(180);
+  await page.waitForTimeout(200);
   const confirm1 = await page.evaluate(() => ({
     open: document.getElementById('confirmDialog').open,
     title: document.getElementById('confirmTitle').textContent,
@@ -906,7 +1235,7 @@ async function groupHistory() {
   }));
   await shot(page, 'desktop-1440-import-confirm', { wait: 60 });
   await page.locator('#confirmOkBtn').click();
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(220);
   st = await readState(page);
   const afterImport = await page.evaluate((exId) => ({
     confirmOpen: document.getElementById('confirmDialog').open,
@@ -914,19 +1243,61 @@ async function groupHistory() {
     count: document.getElementById('historyCount').textContent,
     countHidden: document.getElementById('historyCount').hidden,
     toast: document.getElementById('toast').textContent,
-    weight: (document.querySelector(`[data-ex="${exId}"] input[data-field="weight"]`) || {}).value || '',
+    chips: Array.from(document.querySelectorAll(`[data-ex="${exId}"] .set-chip[data-edit-set]`)).map((c) => c.textContent.replace(/\s+/g, ' ').trim()),
     lastTime: (document.querySelector(`[data-ex="${exId}"] [data-last-time]`) || {}).textContent || '',
     focusPanel: document.activeElement === document.getElementById('dayPanel'),
   }), exMain.id);
   record('F5', 'Importing a valid backup asks for confirmation, then replaces state, closes dialogs and updates the UI',
     confirm1.open && /Replace your data with this backup\?/.test(confirm1.title) && /2 logged sessions/.test(confirm1.text) && confirm1.ok === 'Import backup' &&
     !afterImport.confirmOpen && !afterImport.historyOpen && st.history.length === 2 && afterImport.count === '2' && !afterImport.countHidden &&
-    /Backup restored — 2 sessions loaded/.test(afterImport.toast) && afterImport.weight === '60' && /Last time: 60 kg × 10/.test(afterImport.lastTime) && afterImport.focusPanel,
-    `confirm="${confirm1.title}" / "${confirm1.text.slice(0, 70)}…" toast="${afterImport.toast}" history=${st.history.length}`);
+    /Backup restored — 2 sessions loaded/.test(afterImport.toast) && afterImport.chips.join('|') === '60×10|60×10|62.5×8' &&
+    afterImport.lastTime === 'Last time: 60 kg × 10, 10 · 62.5 kg × 8' && afterImport.focusPanel,
+    `confirm="${confirm1.title}" / "${confirm1.text.slice(0, 70)}…" toast="${afterImport.toast}" history=${st.history.length} chips=${afterImport.chips.join('|')}`);
+
+  // F5b legacy v1 backup imports losslessly as one-set lists
+  await page.locator('#openHistoryBtn').click();
+  await page.waitForTimeout(120);
+  const legacy = {
+    app: APP.exportApp, version: 1, exportedAt: new Date().toISOString(), activeDay: day.id, unit: 'kg',
+    logs: { [exMain.id]: { weightKg: 42.5, reps: 8, done: true }, [exWarm.id]: { weightKg: 5, reps: 12, done: false } },
+    history: [{ id: 's-legacy-1', day: day.id, date: new Date(Date.now() - 86400000).toISOString(), items: [{ id: exMain.id, weightKg: 40, reps: 10 }, { id: exWarm.id, weightKg: 5, reps: 12 }] }],
+  };
+  const legacyPath = path.join(OUT_DIR, 'tmp', 'import-legacy-v1.json');
+  fs.writeFileSync(legacyPath, JSON.stringify(legacy, null, 2));
+  await page.locator('#importFile').setInputFiles(legacyPath);
+  await page.waitForTimeout(220);
+  const c3 = await page.evaluate(() => ({ open: document.getElementById('confirmDialog').open, text: document.getElementById('confirmText').textContent, ok: document.getElementById('confirmOkBtn').textContent }));
+  await page.locator('#confirmOkBtn').click();
+  await page.waitForTimeout(240);
+  st = await readState(page);
+  const legacyUI = await page.evaluate(({ exMainId, exWarmId }) => ({
+    chipsMain: Array.from(document.querySelectorAll(`[data-ex="${exMainId}"] .set-chip[data-edit-set]`)).map((c) => c.textContent.replace(/\s+/g, ' ').trim()),
+    chipsWarm: Array.from(document.querySelectorAll(`[data-ex="${exWarmId}"] .set-chip[data-edit-set]`)).map((c) => c.textContent.replace(/\s+/g, ' ').trim()),
+    mainDone: document.querySelector(`[data-ex="${exMainId}"]`).classList.contains('is-done'),
+    lastMain: (document.querySelector(`[data-ex="${exMainId}"] [data-last-time]`) || {}).textContent || '',
+    toast: document.getElementById('toast').textContent,
+  }), { exMainId: exMain.id, exWarmId: exWarm.id });
+  record('F5b', 'A legacy v1 backup imports losslessly as one-set lists and is stored as v2',
+    c3.open && /1 logged session/.test(c3.text) && c3.ok === 'Import backup' &&
+    st.version === 2 && st.history.length === 1 && JSON.stringify(st.history[0].items[0].sets) === JSON.stringify([{ weightKg: 40, reps: 10 }]) &&
+    JSON.stringify(st.logs[exMain.id]) === JSON.stringify({ sets: [{ weightKg: 42.5, reps: 8 }], done: true }) &&
+    legacyUI.chipsMain.join('|') === '42.5×8' && legacyUI.chipsWarm.join('|') === '5×12' && legacyUI.mainDone &&
+    legacyUI.lastMain === 'Last time: 40 kg × 10' && /Backup restored — 1 session loaded/.test(legacyUI.toast),
+    `confirm="${c3.text}" version=${st.version} chips=${legacyUI.chipsMain.join('|')} last="${legacyUI.lastMain}" toast="${legacyUI.toast}"`);
+
+  // restore the 2-session v2 backup for the rejection tests below
+  await page.locator('#openHistoryBtn').click();
+  await page.waitForTimeout(120);
+  await page.locator('#importFile').setInputFiles(validPath);
+  await page.waitForTimeout(220);
+  await page.locator('#confirmOkBtn').click();
+  await page.waitForTimeout(240);
+  st = await readState(page);
+  record('F5c', 'Re-importing the v2 backup after the legacy import restores both sessions', st.history.length === 2 && /Backup restored — 2 sessions loaded/.test(await toastText(page)), `history=${st.history.length}`);
 
   // F6 invalid JSON rejected
   await page.locator('#openHistoryBtn').click();
-  await page.waitForTimeout(100);
+  await page.waitForTimeout(110);
   const badJson = path.join(OUT_DIR, 'tmp', 'import-invalid-json.json');
   fs.writeFileSync(badJson, '{ this is not json');
   await page.locator('#importFile').setInputFiles(badJson);
@@ -965,27 +1336,30 @@ async function groupHistory() {
   await page.locator('#resetAllBtn').click();
   await page.waitForTimeout(80);
   await page.locator('#confirmOkBtn').click();
-  await page.waitForTimeout(220);
+  await page.waitForTimeout(240);
   st = await readState(page);
   const afterReset = await page.evaluate((exId) => ({
     historyOpen: document.getElementById('historyDialog').open,
     confirmOpen: document.getElementById('confirmDialog').open,
     countHidden: document.getElementById('historyCount').hidden,
-    weight: (document.querySelector(`[data-ex="${exId}"] input[data-field="weight"]`) || {}).value || '',
+    chips: document.querySelectorAll(`[data-ex="${exId}"] .set-chip[data-edit-set]`).length,
+    ghost: !!document.querySelector(`[data-ex="${exId}"] .set-chip.is-ghost`),
+    lastTime: (document.querySelector(`[data-ex="${exId}"] [data-last-time]`) || {}).textContent || '',
     done: document.querySelectorAll('#dayPanel .ex-row.is-done').length,
     toast: document.getElementById('toast').textContent,
     day: document.body.dataset.day,
     unitKg: document.querySelector('.unit-toggle [data-unit="kg"]').getAttribute('aria-pressed'),
   }), exMain.id);
   record('F10', 'Confirming Reset all clears logs, history and UI back to defaults',
-    !afterReset.historyOpen && !afterReset.confirmOpen && afterReset.countHidden && afterReset.weight === '' && afterReset.done === 0 &&
-    afterReset.day === APP.defaultDay && afterReset.toast === 'All data reset.' && st.history.length === 0 && Object.keys(st.logs).length === 0,
-    `toast="${afterReset.toast}" day=${afterReset.day} logs=${Object.keys(st.logs).length} history=${st.history.length}`);
+    !afterReset.historyOpen && !afterReset.confirmOpen && afterReset.countHidden && afterReset.chips === 0 && afterReset.ghost &&
+    afterReset.lastTime === '' && afterReset.done === 0 && afterReset.day === APP.defaultDay && afterReset.toast === 'All data reset.' &&
+    afterReset.unitKg === 'true' && st.history.length === 0 && Object.keys(st.logs).length === 0,
+    `toast="${afterReset.toast}" day=${afterReset.day} logs=${Object.keys(st.logs).length} history=${st.history.length} chips=${afterReset.chips}`);
 
   await page.reload({ waitUntil: 'load' });
   await waitFonts(page);
-  const reloadEmpty = await page.evaluate(() => ({ countHidden: document.getElementById('historyCount').hidden, done: document.querySelectorAll('#dayPanel .ex-row.is-done').length }));
-  record('F11', 'Reset persists across reload', reloadEmpty.countHidden && reloadEmpty.done === 0);
+  const reloadEmpty = await page.evaluate(() => ({ countHidden: document.getElementById('historyCount').hidden, done: document.querySelectorAll('#dayPanel .ex-row.is-done').length, chips: document.querySelectorAll('#dayPanel .set-chip[data-edit-set]').length }));
+  record('F11', 'Reset persists across reload', reloadEmpty.countHidden && reloadEmpty.done === 0 && reloadEmpty.chips === 0, JSON.stringify(reloadEmpty));
   await ctx.close();
 }
 
@@ -1023,14 +1397,16 @@ async function groupResponsive() {
         const q = (s) => r.querySelector(s);
         const rect = (el) => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, right: b.right, bottom: b.bottom }; };
         const thumb = rect(q('.ex-thumb')); const play = rect(q('.play-btn')); const map = rect(q('.muscle-map-btn'));
-        const check = rect(q('.check-btn')); const wi = rect(q('input[data-field="weight"]')); const ri = rect(q('input[data-field="reps"]'));
+        const check = rect(q('.check-btn'));
+        const chips = Array.from(r.querySelectorAll('.set-chip')).map((c) => { const b = c.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; });
+        const logEl = q('.row-log');
         const h3 = q('h3');
         const overlap = !(thumb.right <= play.x + 0.01 || play.right <= thumb.x + 0.01 || thumb.bottom <= play.y + 0.01 || play.bottom <= thumb.y + 0.01);
         return {
           id: r.dataset.ex, h: Math.round(r.getBoundingClientRect().height),
           thumbW: Math.round(thumb.w), thumbH: Math.round(thumb.h), gap: Math.round((play.x - thumb.right) * 10) / 10, overlap,
           play: [Math.round(play.w), Math.round(play.h)], check: [Math.round(check.w), Math.round(check.h)], map: [Math.round(map.w), Math.round(map.h)],
-          weight: [Math.round(wi.w), Math.round(wi.h)], reps: [Math.round(ri.w), Math.round(ri.h)],
+          chips, chipCount: chips.length, logOverflow: !!logEl && logEl.scrollWidth > logEl.clientWidth + 1,
           h3Lines: h3 ? Math.round(h3.getBoundingClientRect().height / parseFloat(getComputedStyle(h3).lineHeight)) : 0,
           rowOverflow: r.scrollWidth > r.clientWidth + 1,
         };
@@ -1039,14 +1415,14 @@ async function groupResponsive() {
     });
     const minGap = Math.min(...data.rows.map((r) => r.gap));
     const overlaps = data.rows.filter((r) => r.overlap).length;
-    const rowOverflow = data.rows.filter((r) => r.rowOverflow).length;
+    const rowOverflow = data.rows.filter((r) => r.rowOverflow || r.logOverflow).length;
     const mobile = vp.w <= 900;
     const tapIssues = [];
     if (mobile) {
       data.rows.forEach((r) => {
         if (r.play[0] < 36 || r.play[1] < 36) tapIssues.push(`play ${r.play.join('x')}`);
         if (r.check[0] < 40 || r.check[1] < 40) tapIssues.push(`check ${r.check.join('x')}`);
-        if (r.weight[1] < 42 || r.reps[1] < 42) tapIssues.push(`input h ${r.weight[1]}/${r.reps[1]}`);
+        if (r.chips.some(([w, h]) => h < 42 || w < 40)) tapIssues.push('set chip < 42h/40w');
         if (r.map[0] < 36 || r.map[1] < 36) tapIssues.push(`map ${r.map.join('x')}`);
       });
     }
@@ -1060,9 +1436,9 @@ async function groupResponsive() {
     metrics.viewports[vp.name] = summary;
     record(`G-${vp.w}`, `No horizontal overflow at ${vp.w}×${vp.h}`, overflowOk,
       overflowOk ? `scrollW=${data.docScrollW}, rows=${data.rows.length}, heights ${summary.rowHeight.min}-${summary.rowHeight.max}px` : `docScrollW=${data.docScrollW} bodyScrollW=${data.bodyScrollW} offenders=${JSON.stringify(data.offenders.slice(0, 3))}`);
-    record(`G-${vp.w}-row`, `Play button outside thumb, no row overflow at ${vp.w}px`, overlaps === 0 && minGap > 0 && rowOverflow === 0, `minGap=${minGap}px overlaps=${overlaps} rowOverflow=${rowOverflow}`);
+    record(`G-${vp.w}-row`, `Play button outside thumb, no row/log-bar overflow at ${vp.w}px`, overlaps === 0 && minGap > 0 && rowOverflow === 0, `minGap=${minGap}px overlaps=${overlaps} rowOverflow=${rowOverflow}`);
     if (mobile) {
-      record(`G-${vp.w}-tap`, `Touch targets ≥ 36px on mobile at ${vp.w}px`, tapIssues.length === 0, tapIssues.length ? Array.from(new Set(tapIssues)).slice(0, 4).join('; ') : 'play 36, check 42+, inputs 44, map 44+');
+      record(`G-${vp.w}-tap`, `Touch targets ≥ 36px on mobile at ${vp.w}px`, tapIssues.length === 0, tapIssues.length ? Array.from(new Set(tapIssues)).slice(0, 4).join('; ') : 'play 36, check 40+, set chips 42h/40w+, map 36+');
     }
 
     // screenshots for this viewport
@@ -1108,7 +1484,16 @@ async function groupResponsive() {
           await page.waitForTimeout(100);
           if (rich.d.id !== DAYS[0].id) { await page.locator(`[data-day-tab="${DAYS[0].id}"]`).click(); await page.waitForTimeout(100); }
         }
-        // history dialog
+        // set dialog (multi-set editor) on the seeded day
+        const setEx = DAYS[0].sections[Math.min(1, DAYS[0].sections.length - 1)].exercises[0];
+        if (await page.locator(`[data-ex="${setEx.id}"] [data-edit-set]`).count()) {
+          await page.locator(`[data-ex="${setEx.id}"] [data-edit-set]`).first().click();
+          await page.waitForTimeout(180);
+          await shot(page, `${vp.name}-set-dialog`, { wait: 60 });
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(150);
+        }
+        // history dialog (seeded sessions)
         await page.locator('#openHistoryBtn').click();
         await page.waitForTimeout(160);
         const statCheck = await page.evaluate(() => {
@@ -1177,6 +1562,7 @@ try {
   await groupHeatMaps();
   await groupLogging();
   await groupUnits();
+  await groupMigration();
   await groupHistory();
   await groupResponsive();
   await groupPerf();
