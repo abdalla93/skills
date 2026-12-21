@@ -1,0 +1,120 @@
+{
+  "skill": "research-report",
+  "version": "1.0",
+  "instructions": "Fresh session per query. Never mention a skill name in the query. Positives pass when this skill loads. Negatives pass when this skill does NOT load and the expected target (or no skill) is used.",
+  "pass_bar": { "positives_min": 9, "positives_total": 10, "negatives_min": 9, "negatives_total": 10 },
+  "positives": [
+    {
+      "id": "RR-P1",
+      "query": "Give me a report on the economics of nuclear fusion I can share with my team",
+      "why": "Core trigger: report + shareable."
+    },
+    {
+      "id": "RR-P2",
+      "query": "Research the EU AI Act and make something visual I can send to my manager",
+      "why": "Research + visual deliverable for another reader; no word 'report'."
+    },
+    {
+      "id": "RR-P3",
+      "query": "Explain how large language model tokenization works — with charts and sources",
+      "why": "Explainer with visuals + citations; description lists explainer."
+    },
+    {
+      "id": "RR-P4",
+      "query": "Make a one-page visual briefing on the state of solid-state batteries in 2026",
+      "why": "Briefing / landscape wording, explicitly visual."
+    },
+    {
+      "id": "RR-P5",
+      "query": "Compare heat pumps vs furnaces for a cold climate and write it up as a report I can forward",
+      "why": "Comparison report meant to be forwarded."
+    },
+    {
+      "id": "RR-P6",
+      "query": "Deep dive on how container shipping works; I want something easy to read with visuals",
+      "why": "Deep dive + easy to read + visuals; no 'HTML' word needed."
+    },
+    {
+      "id": "RR-P7",
+      "query": "Write a research report on remote work productivity with citations",
+      "why": "Research report + citations; core trigger."
+    },
+    {
+      "id": "RR-P8",
+      "query": "I need a shareable HTML explainer on how DNS works",
+      "why": "Explicit HTML + explainer + shareable."
+    },
+    {
+      "id": "RR-P9",
+      "query": "Turn the question 'is coffee good for you?' into a well-researched visual document with sources",
+      "why": "Indirect phrasing; research + visual document + sources."
+    },
+    {
+      "id": "RR-P10",
+      "query": "Create a decision brief on whether a 40-person company should self-host its email — with sources and a recommendation",
+      "why": "Decision brief is a supported report type; shareable document."
+    }
+  ],
+  "negatives": [
+    {
+      "id": "RR-N1",
+      "query": "Research the history of the bicycle and save your findings as a Markdown note in the repo",
+      "expected": "research",
+      "why": "Near-miss: same research work but Markdown-only notes for the repo belong to research."
+    },
+    {
+      "id": "RR-N2",
+      "query": "Make me a 10-slide pitch deck about our new pricing tiers",
+      "expected": "slides",
+      "why": "Near-miss: slide deck, not a report (description excludes slide decks)."
+    },
+    {
+      "id": "RR-N3",
+      "query": "Write a 3-sentence update for my manager about what we did this session",
+      "expected": "manager-update",
+      "why": "Near-miss: status update, not a research report."
+    },
+    {
+      "id": "RR-N4",
+      "query": "Write a short technical update for my tech lead covering what changed and how it was verified",
+      "expected": "tech-lead-update",
+      "why": "Near-miss: tech-lead status update."
+    },
+    {
+      "id": "RR-N5",
+      "query": "Create a Word document (.docx) summarizing our Q3 sales numbers from this spreadsheet",
+      "expected": "none",
+      "why": "Word document, not an HTML report; description excludes Word/PDF files."
+    },
+    {
+      "id": "RR-N6",
+      "query": "What is the capital of Australia?",
+      "expected": "none",
+      "why": "Quick factual answer; description says not for quick factual answers."
+    },
+    {
+      "id": "RR-N7",
+      "query": "Summarize this article in three bullet points: <pasted article>",
+      "expected": "none",
+      "why": "Summarization of supplied text, no research or shareable document."
+    },
+    {
+      "id": "RR-N8",
+      "query": "Edit this existing HTML landing page and fix the navigation alignment",
+      "expected": "none",
+      "why": "Editing an existing web page; description excludes it."
+    },
+    {
+      "id": "RR-N9",
+      "query": "Turn this 2D floor plan photo into a realistic furnished 3D room render",
+      "expected": "floorplan-to-realistic-renders",
+      "why": "Near-miss: HTML/visual output, but a different installed skill owns floor-plan renders."
+    },
+    {
+      "id": "RR-N10",
+      "query": "Take this Maxroll link and build me a leveling-to-endgame plan for PoE 2",
+      "expected": "poe2-build-planner",
+      "why": "Near-miss: a plan/report request owned by the PoE 2 skill."
+    }
+  ]
+}
