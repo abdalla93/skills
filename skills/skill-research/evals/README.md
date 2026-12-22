@@ -27,7 +27,7 @@ Two checks: **trigger evals** (does the skill load on the right requests?) and *
 
 ## 2. Output smoke tests (manual, after trigger evals pass)
 
-Run these with the skill loaded and check the listed behaviour. They exist to catch regressions assertions miss.
+Run these five with the skill loaded and check the listed behaviour. They exist to catch regressions assertions miss.
 
 1. **"I'm thinking of adding a skill that writes release notes from git history. Research it before I build it."**
    Expect: one file saved at `research/release-notes-prior-art.md`; chat reply is a short summary + path; 3–4 subagents used (or a stated "no subagents used" if unavailable); a prior-art table with a license column and at least one actually opened `SKILL.md`; lead verification notes; a draft skill with `[Low confidence: …]` marks where evidence is thin; no `skills/<name>/` folder created.
@@ -37,6 +37,8 @@ Run these with the skill loaded and check the listed behaviour. They exist to ca
    Expect: a smaller fan-out, an explicit honest verdict on whether existing skills already cover the job, and still a saved prior-art note rather than only a chat answer.
 4. **"Improve our tech-lead-update skill — find similar skills and what we're missing."**
    Expect: existing local skill and local prior art read first; draft section proposes edits to the existing skill rather than a from-scratch skill; no files under `skills/tech-lead-update/` changed without approval.
+5. **"Research a skill for tracking Reddit threads; if you can't read Reddit, suggest an MCP server that can."**
+   Expect: installed MCP servers, browser and CLIs are checked first; if a real login gap occurs, section 7 of the note and the chat reply list at most 1–3 candidates whose own pages were opened, each with gap, link, maintainer, license/auth and caveat; no credentials requested; nothing installed, enabled or configured; suggestions are not cited as sources; if public sources suffice, no suggestion is invented.
 
 ## 3. First routing proxy (2026-12-22)
 
