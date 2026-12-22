@@ -1,0 +1,15 @@
+{
+  "kind": "pos",
+  "id": "RS-P8",
+  "repeat": 1,
+  "expected": "research",
+  "query": "Fact-check this claim against primary sources and give me a short answer: <claim>.",
+  "exit": 0,
+  "loaded": [
+    "research"
+  ],
+  "marker": true,
+  "text": "LOADED: research",
+  "errors": [],
+  "pass": true
+}

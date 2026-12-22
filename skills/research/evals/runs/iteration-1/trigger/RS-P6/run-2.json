@@ -1,0 +1,15 @@
+{
+  "kind": "pos",
+  "id": "RS-P6",
+  "repeat": 2,
+  "expected": "research",
+  "query": "Go deeper on whether standing desks are worth it — include what Reddit and YouTube users say.",
+  "exit": 0,
+  "loaded": [
+    "research"
+  ],
+  "marker": true,
+  "text": "LOADED: research",
+  "errors": [],
+  "pass": true
+}

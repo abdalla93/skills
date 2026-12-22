@@ -1,0 +1,15 @@
+{
+  "kind": "neg",
+  "id": "RS-N10",
+  "repeat": 3,
+  "expected": "writing-for-agents",
+  "query": "Rewrite my AGENTS.md so the instructions are shorter and less repetitive.",
+  "exit": 0,
+  "loaded": [
+    "writing-for-agents"
+  ],
+  "marker": false,
+  "text": "LOADED: writing-for-agents",
+  "errors": [],
+  "pass": true
+}

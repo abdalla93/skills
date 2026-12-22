@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "slug": "{{slug}}",
+  "contract": {
+    "delivery": "{{file + chat summary | chat short + file long | bundle etc.}}",
+    "shape": "{{research note | action plan | decision memo | ...}}",
+    "depth": "{{deep | deeper | max}}",
+    "layering": "{{single | short+long | note+plan}}",
+    "as_of": "{{YYYY-MM-DD}}",
+    "language": "{{en}}"
+  },
+  "status": "in-progress",
+  "waves": [
+    {"wave": 1, "status": "pending", "lanes": []},
+    {"wave": 2, "status": "pending", "lanes": []},
+    {"wave": 3, "status": "pending", "lanes": []}
+  ],
+  "counts": {
+    "subagents": 0,
+    "searches": 0,
+    "sources_opened": 0,
+    "sources_cited": 0
+  },
+  "audit": {
+    "mode": "not-started",
+    "auditors": 0,
+    "verdicts": []
+  },
+  "gaps": []
+}

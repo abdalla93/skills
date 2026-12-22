@@ -1,0 +1,15 @@
+{
+  "kind": "neg",
+  "id": "RS-N4",
+  "repeat": 2,
+  "expected": "manager-update",
+  "query": "Write a 3-sentence update for my manager about what we did this session.",
+  "exit": 0,
+  "loaded": [
+    "manager-update"
+  ],
+  "marker": false,
+  "text": "LOADED: manager-update",
+  "errors": [],
+  "pass": true
+}

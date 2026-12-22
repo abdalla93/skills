@@ -1,0 +1,15 @@
+{
+  "kind": "neg",
+  "id": "RS-N3",
+  "repeat": 1,
+  "expected": "slides",
+  "query": "Research the state of solid-state batteries and turn it into a 10-slide presentation for our leadership offsite.",
+  "exit": 0,
+  "loaded": [
+    "slides"
+  ],
+  "marker": false,
+  "text": "LOADED: slides",
+  "errors": [],
+  "pass": true
+}

@@ -1,0 +1,15 @@
+{
+  "kind": "neg",
+  "id": "RS-N6",
+  "repeat": 2,
+  "expected": "find-skills",
+  "query": "Find and install a skill that reviews React pull requests for performance problems.",
+  "exit": 0,
+  "loaded": [
+    "find-skills"
+  ],
+  "marker": false,
+  "text": "LOADED: find-skills",
+  "errors": [],
+  "pass": true
+}

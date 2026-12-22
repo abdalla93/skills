@@ -1,0 +1,15 @@
+{
+  "kind": "pos",
+  "id": "RS-P9",
+  "repeat": 2,
+  "expected": "research",
+  "query": "Explain how HTTPS certificate validation works — long answer in chat, please.",
+  "exit": 0,
+  "loaded": [
+    "research"
+  ],
+  "marker": true,
+  "text": "LOADED: research",
+  "errors": [],
+  "pass": true
+}

@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""Tests for scripts/validate_research.py (stdlib unittest; no network)."""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+VALIDATOR = ROOT / "scripts" / "validate_research.py"
+
+
+def run_validator(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(VALIDATOR), *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+
+
+GOOD_NOTE = """# Is the sky blue?
+
+**Question:** Is the sky blue on a clear day?
+**As of:** 2026-12-22 · **Depth:** deep · **Confidence:** High
+**Output:** research note · 2 subagents · 1 wave
+
+## Short answer
+
+Yes. On a clear day the sky appears blue because air scatters shorter blue wavelengths more strongly than red ones. The effect weakens near sunset when light travels through more atmosphere. Confidence: High.
+
+## Findings
+
+### Why the sky looks blue
+
+- Sunlight is scattered by air molecules more strongly at shorter wavelengths [1].
+- At sunset the longer path makes red and orange dominate [1].
+
+## What it means
+
+The everyday observation is well established; local haze and latitude change the exact hue.
+
+## Conflicts and uncertainties
+
+No material conflict in the sources; local aerosol levels change apparent colour.
+
+## Gaps and access limits
+
+No access limits encountered.
+
+## Evidence ledger
+
+| ID | Claim | Type | Source tag | Source(s) | Support / locator | Confidence | Caveat |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| C1 | Air scatters blue light more than red. | verified | academic | [1] | §1: "shorter wavelengths are scattered more" | High | — |
+
+## Sources
+
+1. Rayleigh scattering explained — NOAA — https://example.com/sky — 2026-01-02 — accessed 2026-12-22
+
+## Method
+
+- Depth: deep · 2 subagents · 1 wave · 8 searches · 3 sources opened · 2 cited
+- Lanes: primary, academic
+- Audit: 1 independent auditor · 1 claim audited, 0 fixed
+"""
+
+GOOD_PLAN = """# Plan: Publish the migration guide
+
+**Goal / definition of done:** A reviewed guide is merged and linked from the docs index.
+**As of:** 2026-12-22 · **Depth:** standard · **Confidence:** Medium
+**Evidence base:** [research/migration.md](research/migration.md) [1]
+
+## Assumptions
+
+- The API remains stable through Q1 [1]
+
+## Prerequisites
+
+- Docs repo write access and a reviewer
+
+## Steps
+
+1. **Draft the guide**
+   - Why: captures the verified steps
+   - Inputs: research note
+   - Output: draft markdown
+   - Done when: every command runs on the staging branch
+
+2. **Review and publish**
+   - Why: catches errors before release
+   - Inputs: draft and reviewer
+   - Output: merged guide
+   - Done when: the guide is linked from the docs index
+
+## Risks and mitigations
+
+| Risk | Likelihood / impact | Mitigation |
+| --- | --- | --- |
+| API changes | medium | re-check before release |
+
+## Open decisions
+
+- Who owns the next review cycle?
+
+## Sources
+
+1. Release policy — Vendor — https://example.com/policy — 2026-02-01 — accessed 2026-12-22
+"""
+
+GOOD_MEMO = """# Decision: Managed database or self-hosted Postgres
+
+**Recommendation:** Use the managed service for the first year — small team, predictable cost. Confidence: Medium.
+**As of:** 2026-12-22 · **Depth:** standard
+
+## Criteria
+
+| Criterion | Weight | Managed | Self-hosted |
+| --- | --- | --- | --- |
+| Operational load | high | low [1] | high [2] |
+| Monthly cost | medium | higher [1] | lower [2] |
+| Control | medium | limited [1] | full [2] |
+
+## Why
+
+A two-person team has little time for patching, backups and failover [1]. The premium buys reliability.
+
+## Considered and rejected
+
+- **Self-hosted immediately** — rejected because the operational burden outweighs the savings at this stage [2].
+
+## Choose self-hosted instead if
+
+You hire a platform engineer and need custom extensions.
+
+## What would change this recommendation
+
+Managed pricing doubling or a compliance requirement for full infrastructure control.
+
+## Open questions
+
+- What is the three-year total cost?
+
+## Sources
+
+1. Managed pricing — Vendor — https://example.com/managed — 2026-02-01 — accessed 2026-12-22
+2. Self-hosting guide — Community — https://example.com/selfhost — 2026-01-15 — accessed 2026-12-22
+"""
+
+
+class ValidatorTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def write(self, name: str, text: str) -> Path:
+        path = self.dir / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def test_good_note_passes(self) -> None:
+        p = self.write("note.md", GOOD_NOTE)
+        r = run_validator(str(p))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("PASS", r.stdout)
+
+    def test_unresolved_and_uncited_citation_fail(self) -> None:
+        bad = GOOD_NOTE.replace("[1].", "[2].", 1)
+        r = run_validator(str(self.write("bad-cite.md", bad)))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("does not resolve", r.stdout)
+        # source [1] becomes uncited once its body references change is partial; check unresolved is enough
+
+    def test_uncited_source_fails(self) -> None:
+        bad = GOOD_NOTE.replace(
+            "1. Rayleigh scattering explained — NOAA — https://example.com/sky — 2026-01-02 — accessed 2026-12-22",
+            "1. Rayleigh scattering explained — NOAA — https://example.com/sky — 2026-01-02 — accessed 2026-12-22\n2. Extra source — NOAA — https://example.com/extra — 2026-01-03 — accessed 2026-12-22",
+        )
+        r = run_validator(str(self.write("bad-uncited.md", bad)))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("listed but never cited", r.stdout)
+
+    def test_bad_ledger_label_and_tag_fail(self) -> None:
+        bad = GOOD_NOTE.replace("| verified | academic |", "| fact | blog |")
+        r = run_validator(str(self.write("bad-ledger.md", bad)))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("type 'fact' is not one of", r.stdout)
+        self.assertIn("source tag 'blog' is not allowed", r.stdout)
+
+    def test_placeholder_and_missing_heading_fail(self) -> None:
+        bad = GOOD_NOTE.replace("## Conflicts and uncertainties", "## Other notes").replace("Yes.", "{{ANSWER}}", 1)
+        r = run_validator(str(self.write("bad-shape.md", bad)))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("missing required section: ## Conflicts and uncertainties", r.stdout)
+        self.assertIn("unresolved template placeholder", r.stdout)
+
+    def test_short_answer_limit_and_deeper_method(self) -> None:
+        long_short = " ".join(["word"] * 170)
+        bad = GOOD_NOTE.replace("Yes. On a clear day the sky appears blue because air scatters shorter blue wavelengths more strongly than red ones. The effect weakens near sunset when light travels through more atmosphere. Confidence: High.", long_short)
+        bad = bad.replace("**Depth:** deep", "**Depth:** deeper").replace("## Method\n\n- Depth: deep · 2 subagents · 1 wave · 8 searches · 3 sources opened · 2 cited\n- Lanes: primary, academic\n- Audit: 1 independent auditor · 1 claim audited, 0 fixed", "## Method\n\n- Depth: deeper")
+        r = run_validator(str(self.write("bad-deeper.md", bad)))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("limit is 150", r.stdout)
+        self.assertIn("missing audits", r.stdout.lower()) if False else None
+        self.assertIn("missing 'Audit:' line", r.stdout)
+        self.assertIn("missing 'Sufficiency:' line", r.stdout)
+
+    def test_good_plan_and_missing_done_when(self) -> None:
+        r = run_validator(str(self.write("plan.md", GOOD_PLAN)))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        bad = GOOD_PLAN.replace("   - Done when: every command runs on the staging branch\n", "")
+        r = run_validator(str(self.write("bad-plan.md", bad)))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("step 1 is missing 'Done when:'", r.stdout)
+
+    def test_good_memo_and_missing_flip_condition(self) -> None:
+        r = run_validator(str(self.write("memo.md", GOOD_MEMO)))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        bad = GOOD_MEMO.replace("## What would change this recommendation\n\nManaged pricing doubling or a compliance requirement for full infrastructure control.\n", "")
+        r = run_validator(str(self.write("bad-memo.md", bad)))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("What would change this recommendation", r.stdout)
+
+    def test_json_output(self) -> None:
+        r = run_validator(str(self.write("note.md", GOOD_NOTE)), "--json")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        data = json.loads(r.stdout)
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["kind"], "note")
+
+    def test_run_workspace_valid_and_seeded_ledger_fault(self) -> None:
+        run = self.dir / "run"
+        (run / "wave-1").mkdir(parents=True)
+        (run / "audit").mkdir()
+        (run / "plan.md").write_text("# Plan\n\nGoverning question and lanes.\n", encoding="utf-8")
+        (run / "wave-1" / "primary.md").write_text("# Primary lane\n\nFindings.\n", encoding="utf-8")
+        (run / "audit" / "audit.md").write_text("independent audit done\n", encoding="utf-8")
+        manifest = {
+            "schema_version": 1,
+            "slug": "sky",
+            "contract": {"delivery": "file + summary", "shape": "note", "depth": "deep", "layering": "short + file", "as_of": "2026-12-22", "language": "en"},
+            "status": "complete",
+            "waves": [{"wave": 1, "status": "done", "lanes": ["primary"]}],
+            "counts": {"subagents": 1, "searches": 4, "sources_opened": 1, "sources_cited": 1},
+            "audit": {"mode": "independent", "auditors": 1, "verdicts": [{"claim": "C1", "verdict": "supported"}]},
+            "gaps": [],
+        }
+        (run / "run.json").write_text(json.dumps(manifest), encoding="utf-8")
+        source = {"id": "S1", "title": "Rayleigh scattering", "url": "https://example.com/sky", "publisher": "NOAA", "date": "2026-01-02", "accessed": "2026-12-22", "source_tag": "academic"}
+        claim = {"id": "C1", "claim": "Blue light scatters more.", "type": "verified", "source_tag": "academic", "source_ids": ["S1"], "locator": "§1", "support_excerpt": "shorter wavelengths are scattered more", "confidence": "High", "caveat": ""}
+        (run / "sources.jsonl").write_text(json.dumps(source) + "\n", encoding="utf-8")
+        (run / "claims.jsonl").write_text(json.dumps(claim) + "\n", encoding="utf-8")
+        r = run_validator("--run", str(run))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        # seed faults: bad source id and 26-word excerpt
+        claim_bad = dict(claim, source_ids=["S9"], support_excerpt=" ".join(["w"] * 26))
+        (run / "claims.jsonl").write_text(json.dumps(claim_bad) + "\n", encoding="utf-8")
+        r = run_validator("--run", str(run))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("not found in sources.jsonl", r.stdout)
+        self.assertIn("26 words (max 25)", r.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

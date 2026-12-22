@@ -1,0 +1,358 @@
+{
+  "model": "opencode default configured model",
+  "agent": "routing-probe (custom real-harness routing agent)",
+  "runs": 60,
+  "seconds": 394.3,
+  "per_query": {
+    "RS-P1": {
+      "kind": "pos",
+      "expected": "research",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "research"
+        ],
+        [
+          "research"
+        ],
+        [
+          "research"
+        ]
+      ]
+    },
+    "RS-P2": {
+      "kind": "pos",
+      "expected": "research",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "research"
+        ],
+        [
+          "research"
+        ],
+        [
+          "research"
+        ]
+      ]
+    },
+    "RS-P3": {
+      "kind": "pos",
+      "expected": "research",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "research"
+        ],
+        [
+          "research"
+        ],
+        [
+          "research"
+        ]
+      ]
+    },
+    "RS-P4": {
+      "kind": "pos",
+      "expected": "research",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "research"
+        ],
+        [
+          "research"
+        ],
+        [
+          "research"
+        ]
+      ]
+    },
+    "RS-P5": {
+      "kind": "pos",
+      "expected": "research",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "research"
+        ],
+        [
+          "research"
+        ],
+        [
+          "research"
+        ]
+      ]
+    },
+    "RS-P6": {
+      "kind": "pos",
+      "expected": "research",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "research"
+        ],
+        [
+          "research"
+        ],
+        [
+          "research"
+        ]
+      ]
+    },
+    "RS-P7": {
+      "kind": "pos",
+      "expected": "research",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "research"
+        ],
+        [
+          "research"
+        ],
+        [
+          "research"
+        ]
+      ]
+    },
+    "RS-P8": {
+      "kind": "pos",
+      "expected": "research",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "research"
+        ],
+        [
+          "research"
+        ],
+        [
+          "research"
+        ]
+      ]
+    },
+    "RS-P9": {
+      "kind": "pos",
+      "expected": "research",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "research"
+        ],
+        [
+          "research"
+        ],
+        [
+          "research"
+        ]
+      ]
+    },
+    "RS-P10": {
+      "kind": "pos",
+      "expected": "research",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "research"
+        ],
+        [
+          "research"
+        ],
+        [
+          "research"
+        ]
+      ]
+    },
+    "RS-N1": {
+      "kind": "neg",
+      "expected": "skill-research",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "skill-research"
+        ],
+        [
+          "skill-research"
+        ],
+        [
+          "skill-research"
+        ]
+      ]
+    },
+    "RS-N2": {
+      "kind": "neg",
+      "expected": "research-report",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "research-report"
+        ],
+        [
+          "research-report"
+        ],
+        [
+          "research-report"
+        ]
+      ]
+    },
+    "RS-N3": {
+      "kind": "neg",
+      "expected": "slides",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "slides"
+        ],
+        [
+          "slides"
+        ],
+        [
+          "slides"
+        ]
+      ]
+    },
+    "RS-N4": {
+      "kind": "neg",
+      "expected": "manager-update",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "manager-update"
+        ],
+        [
+          "manager-update"
+        ],
+        [
+          "manager-update"
+        ]
+      ]
+    },
+    "RS-N5": {
+      "kind": "neg",
+      "expected": "tech-lead-update",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "tech-lead-update"
+        ],
+        [
+          "tech-lead-update"
+        ],
+        [
+          "tech-lead-update"
+        ]
+      ]
+    },
+    "RS-N6": {
+      "kind": "neg",
+      "expected": "find-skills",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "find-skills"
+        ],
+        [
+          "find-skills"
+        ],
+        [
+          "find-skills"
+        ]
+      ]
+    },
+    "RS-N7": {
+      "kind": "neg",
+      "expected": "code-review",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "code-review"
+        ],
+        [
+          "code-review"
+        ],
+        [
+          "code-review"
+        ]
+      ]
+    },
+    "RS-N8": {
+      "kind": "neg",
+      "expected": "none",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [],
+        [],
+        []
+      ]
+    },
+    "RS-N9": {
+      "kind": "neg",
+      "expected": "none",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [],
+        [],
+        []
+      ]
+    },
+    "RS-N10": {
+      "kind": "neg",
+      "expected": "writing-for-agents",
+      "passes": 3,
+      "runs": 3,
+      "pass": true,
+      "loaded": [
+        [
+          "writing-for-agents"
+        ],
+        [
+          "writing-for-agents"
+        ],
+        [
+          "writing-for-agents"
+        ]
+      ]
+    }
+  },
+  "positives_pass": "10/10",
+  "negatives_pass": "10/10"
+}

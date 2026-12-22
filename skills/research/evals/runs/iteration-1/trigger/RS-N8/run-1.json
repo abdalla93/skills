@@ -1,0 +1,13 @@
+{
+  "kind": "neg",
+  "id": "RS-N8",
+  "repeat": 1,
+  "expected": "none",
+  "query": "What is the capital of Australia?",
+  "exit": 0,
+  "loaded": [],
+  "marker": false,
+  "text": "LOADED: none",
+  "errors": [],
+  "pass": true
+}

@@ -1,0 +1,15 @@
+{
+  "kind": "pos",
+  "id": "RS-P5",
+  "repeat": 3,
+  "expected": "research",
+  "query": "Compare Cloudflare R2 and Backblaze B2 for backups and give me a recommendation with the trade-offs in chat.",
+  "exit": 0,
+  "loaded": [
+    "research"
+  ],
+  "marker": true,
+  "text": "LOADED: research",
+  "errors": [],
+  "pass": true
+}

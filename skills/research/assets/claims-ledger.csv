@@ -1,0 +1,3 @@
+id,claim,type,source_tag,source_ids,locator,support_excerpt,confidence,caveat
+C1,"{{one-sentence claim}}",verified,official,S1,"{{section/page/line or video timestamp}}","{{≤25-word verbatim excerpt}}",High,"{{caveat or blank}}"
+C2,"{{synthesis across sources}}",inference,community+official,"S1; S2","{{locator(s)}}","{{≤25-word excerpt or supporting phrase}}",Medium,"{{sample size / bias caveat}}"

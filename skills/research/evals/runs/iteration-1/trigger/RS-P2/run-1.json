@@ -1,0 +1,15 @@
+{
+  "kind": "pos",
+  "id": "RS-P2",
+  "repeat": 1,
+  "expected": "research",
+  "query": "Quickly check whether the EU AI Act's open-source exemptions are already in force and give me a two-sentence answer with sources.",
+  "exit": 0,
+  "loaded": [
+    "research"
+  ],
+  "marker": true,
+  "text": "LOADED: research",
+  "errors": [],
+  "pass": true
+}

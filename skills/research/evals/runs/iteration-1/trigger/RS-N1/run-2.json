@@ -1,0 +1,15 @@
+{
+  "kind": "neg",
+  "id": "RS-N1",
+  "repeat": 2,
+  "expected": "skill-research",
+  "query": "Research whether there's an existing agent skill for writing changelogs and draft a SKILL.md for a new one.",
+  "exit": 0,
+  "loaded": [
+    "skill-research"
+  ],
+  "marker": false,
+  "text": "LOADED: skill-research",
+  "errors": [],
+  "pass": true
+}

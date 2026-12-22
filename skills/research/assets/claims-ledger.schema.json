@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "research workspace ledgers",
+  "description": "Documentation schema for claims.jsonl and sources.jsonl rows used by scripts/validate_research.py --run.",
+  "$defs": {
+    "source_tag": {
+      "type": "string",
+      "description": "One tag or a combination such as 'community+official'",
+      "pattern": "^(official|independent|academic|data|community|video)(\\s*[+/&,]\\s*(official|independent|academic|data|community|video))*$"
+    },
+    "source": {
+      "type": "object",
+      "required": ["id", "title", "url", "publisher", "date", "accessed", "source_tag"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^S[0-9]+$"},
+        "title": {"type": "string"},
+        "url": {"type": "string", "description": "URL or local file path"},
+        "publisher": {"type": "string"},
+        "date": {"type": "string", "description": "YYYY-MM-DD, or 'undated' / 'n.d.'"},
+        "accessed": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+        "source_tag": {"$ref": "#/$defs/source_tag"},
+        "language": {"type": "string"},
+        "original_checked": {"type": "boolean"},
+        "translation_chain": {"type": "string"},
+        "notes": {"type": "string"}
+      }
+    },
+    "claim": {
+      "type": "object",
+      "required": ["id", "claim", "type", "source_tag", "source_ids", "locator", "support_excerpt", "confidence", "caveat"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^C[0-9]+$"},
+        "claim": {"type": "string"},
+        "type": {"enum": ["verified", "inference", "unconfirmed"]},
+        "source_tag": {"$ref": "#/$defs/source_tag"},
+        "source_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "locator": {"type": "string"},
+        "support_excerpt": {"type": "string", "description": "At most 25 words; required for verified claims"},
+        "confidence": {"enum": ["High", "Medium", "Low"]},
+        "caveat": {"type": "string"}
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "kind": "pos",
+  "id": "RS-P3",
+  "repeat": 2,
+  "expected": "research",
+  "query": "Look into whether we should self-host Postgres or use a managed service, then make me a plan file for the migration.",
+  "exit": 0,
+  "loaded": [
+    "research"
+  ],
+  "marker": true,
+  "text": "LOADED: research",
+  "errors": [],
+  "pass": true
+}

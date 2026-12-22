@@ -1,0 +1,15 @@
+{
+  "kind": "pos",
+  "id": "RS-P7",
+  "repeat": 1,
+  "expected": "research",
+  "query": "Do an exhaustive, no-stone-unturned review of Rust vs Go for our backend, including official docs, Reddit, YouTube, Bilibili and forums.",
+  "exit": 0,
+  "loaded": [
+    "research"
+  ],
+  "marker": true,
+  "text": "LOADED: research",
+  "errors": [],
+  "pass": true
+}

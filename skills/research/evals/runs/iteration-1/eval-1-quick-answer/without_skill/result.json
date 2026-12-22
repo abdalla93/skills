@@ -1,0 +1,17 @@
+{
+  "id": "eval-1-quick-answer",
+  "seconds": 25.8,
+  "exit": 0,
+  "timeout": false,
+  "tools": [
+    "websearch",
+    "websearch",
+    "webfetch",
+    "webfetch"
+  ],
+  "loaded_skill": [],
+  "marker": false,
+  "errors": [],
+  "workspace_files": [],
+  "final_text": "Yes. As of 22 December 2026, the AI Act’s open-source carve-outs are already in force: the AI-system exemption in Article 2(5) has applied since 2 February 2025, and the general-purpose AI exemptions in Articles 53(2) and 54(6) have applied since 2 August 2025 ([EUR-Lex Art. 113](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689); [AI Act Service Desk](https://ai-act-service-desk.ec.europa.eu/en/ai-act/faq/how-does-ai-act-apply-general-purpose-ai-models-released-open-source)). They are conditional, not blanket: open-source systems that are high-risk or fall under Article 5 or Article 50 remain covered, and GPAI models with systemic risk get no exemption, while qualifying open-weight models without systemic risk are excused only from certain documentation and representative duties and must still meet the copyright-policy and training-data-summary requirements ([Service Desk](https://ai-act-service-desk.ec.europa.eu/en/ai-act/faq/how-does-ai-act-apply-general-purpose-ai-models-released-open-source); [Commission FAQ](https://digital-strategy.ec.europa.eu/en/faqs/guidelines-obligations-general-purpose-ai-providers))."
+}

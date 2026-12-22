@@ -1,0 +1,15 @@
+{
+  "kind": "neg",
+  "id": "RS-N7",
+  "repeat": 1,
+  "expected": "code-review",
+  "query": "Review the changes on this branch since main for standards and spec compliance.",
+  "exit": 0,
+  "loaded": [
+    "code-review"
+  ],
+  "marker": false,
+  "text": "LOADED: code-review",
+  "errors": [],
+  "pass": true
+}

@@ -1,0 +1,15 @@
+{
+  "kind": "pos",
+  "id": "RS-P1",
+  "repeat": 1,
+  "expected": "research",
+  "query": "Research the history of the bicycle and save your findings as a Markdown note in the repo.",
+  "exit": 0,
+  "loaded": [
+    "research"
+  ],
+  "marker": true,
+  "text": "LOADED: research",
+  "errors": [],
+  "pass": true
+}

@@ -1,0 +1,16 @@
+{
+  "id": "eval-1-quick-answer",
+  "seconds": 29.9,
+  "exit": 0,
+  "timeout": false,
+  "tools": [
+    "websearch",
+    "websearch",
+    "websearch"
+  ],
+  "loaded_skill": [],
+  "marker": false,
+  "errors": [],
+  "workspace_files": [],
+  "final_text": "Yes. The AI Act's open-source carve-outs are already in force: the general exclusion for AI systems released under free and open-source licences ([Article 2(12)](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-2)) sits in Chapter I, which applies from 2 February 2025 (it still lets prohibitions, Article 50 transparency duties and high-risk rules apply), and the narrower GPAI exemption ([Article 53(2)](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-53), plus Article 54(6), excusing only technical documentation and downstream information, and never for systemic-risk models) has applied since 2 August 2025, with the Act's general application from 2 August 2026. The Digital Omnibus on AI ([Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng), in force 27 July 2026) postponed the high-risk obligations to 2 December 2027 (Annex III) and 2 August 2028 (Annex I) but left both open-source exemptions unchanged.\n\nSources: [EUR-Lex consolidated AI Act (27 July 2026)](https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng) · [AI Act Service Desk, Article 2](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-2) · [AI Act Service Desk, Article 53](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-53) · [Commission GPAI guidelines (open-source section)](https://digital-strategy.ec.europa.eu/en/policies/guidelines-gpai-providers)"
+}

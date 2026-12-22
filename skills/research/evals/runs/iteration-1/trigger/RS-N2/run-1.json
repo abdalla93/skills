@@ -1,0 +1,15 @@
+{
+  "kind": "neg",
+  "id": "RS-N2",
+  "repeat": 1,
+  "expected": "research-report",
+  "query": "Research the economics of nuclear fusion and make a shareable visual HTML report for my team.",
+  "exit": 0,
+  "loaded": [
+    "research-report"
+  ],
+  "marker": false,
+  "text": "LOADED: research-report",
+  "errors": [],
+  "pass": true
+}

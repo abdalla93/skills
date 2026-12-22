@@ -1,0 +1,15 @@
+{
+  "kind": "neg",
+  "id": "RS-N5",
+  "repeat": 3,
+  "expected": "tech-lead-update",
+  "query": "Write a short technical update for my tech lead on the API migration.",
+  "exit": 0,
+  "loaded": [
+    "tech-lead-update"
+  ],
+  "marker": false,
+  "text": "LOADED: tech-lead-update",
+  "errors": [],
+  "pass": true
+}

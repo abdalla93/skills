@@ -1,0 +1,9 @@
+{
+  "name": "pulse-retry-fixture",
+  "version": "2.4.1",
+  "description": "Local fixture library for the code/repository domain lane.",
+  "main": "src/retry.js",
+  "scripts": {
+    "test": "node test/retry.test.js"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "kind": "pos",
+  "id": "RS-P4",
+  "repeat": 1,
+  "expected": "research",
+  "query": "Research the state of solid-state batteries and give me both the short version and the long version.",
+  "exit": 0,
+  "loaded": [
+    "research"
+  ],
+  "marker": true,
+  "text": "LOADED: research",
+  "errors": [],
+  "pass": true
+}

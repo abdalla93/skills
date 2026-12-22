@@ -1,0 +1,13 @@
+{
+  "kind": "neg",
+  "id": "RS-N9",
+  "repeat": 2,
+  "expected": "none",
+  "query": "Summarize this article in three bullet points: <pasted article>.",
+  "exit": 0,
+  "loaded": [],
+  "marker": false,
+  "text": "LOADED: none",
+  "errors": [],
+  "pass": true
+}

@@ -1,0 +1,15 @@
+{
+  "kind": "pos",
+  "id": "RS-P10",
+  "repeat": 3,
+  "expected": "research",
+  "query": "Research how to learn piano as an adult and give me a step-by-step plan file.",
+  "exit": 0,
+  "loaded": [
+    "research"
+  ],
+  "marker": true,
+  "text": "LOADED: research",
+  "errors": [],
+  "pass": true
+}
