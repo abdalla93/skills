@@ -4,12 +4,14 @@
 Checks the mechanical parts of the output contract: required headings and
 metadata, short-answer word limit, source list and citation resolution,
 evidence-ledger labels and source IDs, method-note counts, unresolved template
-placeholders, plan/memo structure, and the structured workspace manifest and
-ledgers. It does NOT verify that a source supports a claim. A green result is
-not a truth check — keep the claim-support audit and human spot-check.
+placeholders, plan/memo structure, the skill-research prior-art note (table
+URLs/licenses, draft SKILL.md frontmatter, tool-gap section), and the
+structured workspace manifest and ledgers. It does NOT verify that a source
+supports a claim. A green result is not a truth check — keep the claim-support
+audit and human spot-check.
 
 Usage:
-  python validate_research.py FILE [--kind auto|note|plan|memo|research-plan]
+  python validate_research.py FILE [--kind auto|note|plan|memo|research-plan|skill-research]
                                    [--json] [--check-links]
   python validate_research.py --run DIR [--json]
 
@@ -343,8 +345,12 @@ def detect_kind(text: str) -> str:
         return "research-plan"
     if re.match(r"^#\s+Plan\s*:", first, re.I):
         return "plan"
+    if re.match(r"^#\s+Prior art for\b", first, re.I):
+        return "skill-research"
     if re.search(r"^##\s+Sub-questions and areas\s*$", clean, re.M | re.I):
         return "research-plan"
+    if re.search(r"^##\s+Similar skills \(prior art\)\s*$", clean, re.M | re.I):
+        return "skill-research"
     return "note"
 
 
@@ -481,6 +487,97 @@ def validate_research_plan(text: str, errors: list[str], warnings: list[str]) ->
     return {}
 
 
+def validate_skill_research(text: str, errors: list[str], warnings: list[str]) -> dict[str, Any]:
+    sections = split_sections(text)[1]
+    stats: dict[str, Any] = {}
+    if not re.search(r"\*\*(?:Research date / access date|As of):\*\*\s*\d{4}-\d{2}-\d{2}", text, re.I):
+        errors.append("skill research note missing **Research date / access date:** YYYY-MM-DD")
+    for label in ("Scope", "Method", "Limits"):
+        if not re.search(rf"\*\*{label}[.:]?\*\*", text, re.I):
+            errors.append(f"skill research note missing **{label}.** header line")
+    required = (
+        ("Summary", r"^(?:\d+\.\s*)?Summary\b"),
+        ("Research setup", r"^(?:\d+\.\s*)?Research setup\b"),
+        ("Findings by sub-question", r"^(?:\d+\.\s*)?Findings by sub-question\b"),
+        ("Similar skills (prior art)", r"^(?:\d+\.\s*)?Similar skills\b"),
+        ("Conflicts and uncertainties", r"^(?:\d+\.\s*)?Conflicts and uncertainties\b"),
+        ("Gaps", r"^(?:\d+\.\s*)?Gaps\b"),
+        ("Tool gaps and MCP suggestions", r"^(?:\d+\.\s*)?Tool gaps\b"),
+        ("Draft skill", r"^(?:\d+\.\s*)?Draft skill\b"),
+        ("Next steps", r"^(?:\d+\.\s*)?Next steps\b"),
+    )
+    for name, pattern in required:
+        hit = heading_ci(sections, pattern)
+        if hit is None:
+            errors.append(f"skill research note missing required section: ## {name}")
+        elif not hit[1].strip():
+            errors.append(f"skill research note section ## {name} is empty")
+
+    prior = heading_ci(sections, r"^(?:\d+\.\s*)?Similar skills\b")
+    if prior is not None:
+        table_lines = [l for l in prior[1].splitlines() if l.strip().startswith("|")]
+        if len(table_lines) < 3:
+            errors.append("## Similar skills (prior art) needs a Markdown table with a header and at least one candidate row")
+        else:
+            rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in table_lines]
+            header = [c.lower() for c in rows[0]]
+            for req in ("name", "url", "license"):
+                if not any(req in h for h in header):
+                    errors.append(f"prior-art table header is missing a '{req}' column")
+            if not any("verdict" in h for h in header):
+                warnings.append("prior-art table has no 'verdict' column (adopt as-is / borrow parts / skip)")
+            body_rows = []
+            for r in rows[1:]:
+                if all(re.fullmatch(r":?-{2,}:?", c or "-") for c in r):
+                    continue
+                body_rows.append(r)
+            if not body_rows:
+                errors.append("prior-art table has no candidate rows")
+            stats["prior_art_rows"] = len(body_rows)
+
+            def col(row: list[str], key: str) -> str:
+                for i, h in enumerate(header):
+                    if key in h:
+                        return row[i] if i < len(row) else ""
+                return ""
+
+            for i, row in enumerate(body_rows, 1):
+                label = f"prior-art row {i}"
+                if len(row) != len(header):
+                    errors.append(f"{label} has {len(row)} cells; header has {len(header)}")
+                    continue
+                if not col(row, "name"):
+                    errors.append(f"{label}: name cell is empty")
+                url_cell = col(row, "url")
+                if not url_cell or not LINK_SOURCE_RE.search(url_cell):
+                    errors.append(f"{label}: URL cell must hold the opened SKILL.md URL or local path")
+                lic = col(row, "license").strip()
+                if not lic or lic in {"-", "—", "–", "?", "TBD", "TODO"}:
+                    errors.append(f"{label}: license cell is empty (use 'none stated' when unknown)")
+                if any("verdict" in h for h in header) and not col(row, "verdict"):
+                    errors.append(f"{label}: verdict cell is empty")
+
+    draft = heading_ci(sections, r"^(?:\d+\.\s*)?Draft skill\b")
+    if draft is not None:
+        blocks = re.findall(r"```(?:markdown|md)?[ \t]*\n(.*?)```", draft[1], re.S | re.I)
+        if not blocks:
+            errors.append("## Draft skill must contain the draft SKILL.md in a fenced markdown block")
+        else:
+            block = max(blocks, key=len).strip()
+            stats["draft_skill_lines"] = len(block.splitlines())
+            fm = re.match(r"^---\s*\n(.*?)\n---\s*(?:\n|$)", block, re.S)
+            if not fm:
+                errors.append("draft SKILL.md is missing YAML frontmatter (--- name/description ---)")
+            else:
+                front = fm.group(1)
+                for field in ("name", "description"):
+                    if not re.search(rf"^{field}\s*:\s*\S", front, re.M):
+                        errors.append(f"draft SKILL.md frontmatter is missing '{field}:'")
+            if stats["draft_skill_lines"] > 520:
+                warnings.append(f"draft SKILL.md is {stats['draft_skill_lines']} lines (target under ~500)")
+    return stats
+
+
 def check_links(sources: dict[int, str], errors: list[str], warnings: list[str]) -> None:
     seen: set[str] = set()
     for n, entry in sorted(sources.items()):
@@ -493,7 +590,7 @@ def check_links(sources: dict[int, str], errors: list[str], warnings: list[str])
                 req = urllib.request.Request(
                     url,
                     method="GET",
-                    headers={"User-Agent": "research-skill-validator/1.1 (link status only)"},
+                    headers={"User-Agent": "research-skill-validator/1.3 (link status only)"},
                 )
                 with urllib.request.urlopen(req, timeout=12) as resp:
                     status = getattr(resp, "status", None) or resp.getcode()
@@ -530,6 +627,8 @@ def validate_file(path: Path, kind: str, do_links: bool) -> tuple[list[str], lis
         stats = validate_memo(text, errors, warnings)
     elif kind == "research-plan":
         stats = validate_research_plan(text, errors, warnings)
+    elif kind == "skill-research":
+        stats = validate_skill_research(text, errors, warnings)
     else:
         errors.append(f"unknown kind: {kind}")
         stats = {}
@@ -774,11 +873,11 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(
-        description="Validate the mechanical contract of a saved research note, plan, decision memo, research plan, or run workspace. Does not verify claim support.",
+        description="Validate the mechanical contract of a saved research note, plan, decision memo, research plan, skill-research prior-art note, or run workspace. Does not verify claim support.",
         epilog="Exit codes: 0 pass (warnings allowed), 1 errors found, 2 usage/read/parse error.",
     )
     parser.add_argument("file", nargs="?", help="Markdown output file to validate")
-    parser.add_argument("--kind", choices=["auto", "note", "plan", "memo", "research-plan"], default="auto", help="Output kind (default: auto-detect)")
+    parser.add_argument("--kind", choices=["auto", "note", "plan", "memo", "research-plan", "skill-research"], default="auto", help="Output kind (default: auto-detect)")
     parser.add_argument("--run", metavar="DIR", help="Validate a run workspace directory (run.json + ledgers)")
     parser.add_argument("--json", action="store_true", help="Emit JSON result")
     parser.add_argument("--check-links", action="store_true", help="Also HTTP-check source URLs (status/redirect only; never proves claim support)")

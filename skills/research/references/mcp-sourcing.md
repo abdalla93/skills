@@ -1,12 +1,13 @@
 # Tool gaps and MCP suggestions
 
-Read this only when a real access gap leaves a sub-question out of reach. This is not a catalogue of servers: MCP servers, prices and maintenance change every month, so search and verify each time. MCP (Model Context Protocol) is the open protocol agent hosts use to connect external tools and data sources; an **MCP server** exposes tools (search, read, query) that the host's agent can call.
+Read this only when a real access gap leaves a sub-question out of reach, or when the skill being researched would need a capability the user does not have configured. This is not a catalogue of servers: MCP servers, prices and maintenance change every month, so search and verify each time. MCP (Model Context Protocol) is the open protocol agent hosts use to connect external tools and data sources; an **MCP server** exposes tools (search, read, query) that the host's agent can call.
 
 ## 1. Name the gap, and check it is a tool gap
 
-Only one kind of gap justifies a tool suggestion:
+Only two kinds of gap can justify a tool suggestion:
 
 - **Research access gap** — a sub-question probably has an answer, but your tools cannot reach it: login wall, member-only or paywalled dataset, video/audio with no transcript, region lock, a domain API the host lacks, a rate limit.
+- **Draft dependency gap** — the skill being researched would do a job that needs a capability the user does not have configured: read a platform's threads, query a vendor API, transcribe audio, post to a tracker. Without a tool, the draft would assume a capability it does not have.
 
 These are **not** tool gaps:
 
@@ -32,6 +33,7 @@ If the source is still out of reach, record the gap and what you tried, use a pu
 | Paywalled or member-only data (filings, market data, benchmarks, standards) | First-party vendor or institution MCP/API, or the user's own subscription access |
 | Domain database with a public API (patents, clinical trials, SEC/EDGAR, PubMed/arXiv, maps) | Official MCP server, or the REST API called through a fetch/generic MCP server |
 | Company-internal data (drive, wiki, CRM, warehouse) | First-party connector for that system, enabled by the user |
+| Capability the drafted skill needs (post to Slack, read Figma, run SQL) | Official MCP server/connector for that system; record it in the draft as a prerequisite or optional dependency |
 
 For login-gated social platforms, multi-platform readers exist — for example Agent-Reach (free MIT CLI + agent skill, with a separate paid hosted remote MCP; checked 2026-12-22). It is not a local MCP server by default. Reopen its repo and check current channel support, login handling and platform terms before mentioning it.
 
@@ -72,16 +74,18 @@ Links checked 2026-12-22. If one has moved, find the current registry or directo
 
 Drop any candidate you cannot open or describe from its own README. Record what you did not verify (“did not test the OAuth flow”, “no release in 14 months”).
 
-## 5. Record it in the output and chat
+## 5. Record it in the output, the draft and chat
 
-- **In the file** (usually under **Access limits** or a **Tool gaps** section): one row per gap actually hit — gap (research access) | what was tried | candidate + link | maintainer | license | auth/setup | caveat / not verified | verdict.
+- **In the file** (usually under **Access limits** or a **Tool gaps** section): one row per gap actually hit — gap (research access or draft dependency) | what was tried | candidate + link | maintainer | license | auth/setup | caveat / not verified | verdict.
+- **Skill research note:** put the gap and vetted candidates in section 7 of the prior-art note, not among the findings' sources.
+- **Draft skill:** name the capability it needs and the vetted option as a prerequisite or optional dependency, with a fallback when no tool is configured. Do not assume an unconfigured server exists. Do not add candidates to the draft's evidence or prior-art table.
 - One gap, one candidate; 1–3 total, usually 1. Include only candidates whose page you opened today. If nothing credible turns up, write “No vetted MCP server found for <gap> on <date>” and note the next thing to try. If no gap occurred, write “None — the sources and capabilities needed were already available.” (or omit the section for small outputs).
 - **Suggestions are tools, not evidence.** Never cite a server or its README as a source for a research finding; never treat its marketing claims as verified features. Do not add candidates to the evidence ledger or source list.
-- **Never install, enable, configure or authenticate** a server, or ask for an API key, token or password, without the user's explicit go-ahead. Do not edit MCP configuration as part of a suggestion.
+- **Never install, enable, configure or authenticate** a server, or ask for an API key, token or password, without the user's explicit go-ahead. Do not edit MCP configuration, skill code, the README or `skills/<name>/` as part of a suggestion.
 
 ## 6. Suggest in chat; install only on request
 
-Mention suggestions in the chat reply only when a real gap occurred, after the answer, under **Suggested MCP servers**:
+Mention suggestions in the chat reply only when a real gap occurred, after the answer (or the skill-research note summary), under **Suggested MCP servers**:
 
 - Open with the gap in one sentence: “Reddit comment threads were login-gated, so the findings rely on public posts; covering them would need a reader.”
 - Then 1–3 entries: **<Name>** (<link>) — the gap it closes, in one line; maintainer (official/community); license; auth/setup needed; read-only or not; one verified caveat (cost, account risk, platform terms, stale maintenance).

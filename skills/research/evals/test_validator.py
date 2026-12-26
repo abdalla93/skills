@@ -151,6 +151,84 @@ Managed pricing doubling or a compliance requirement for full infrastructure con
 """
 
 
+GOOD_SKILL_RESEARCH = """# Prior art for `changelog-writer` — changelog generation skills
+
+**Research date / access date:** 2026-12-26.
+**Scope.** Covers existing changelog skills and what a new one should include.
+**Method.** 3 subagents (outcomes, method, prior art), roughly 6–10 searches each; lead opened 4 cited sources to verify; local paths checked.
+**Limits.** One marketplace listing could not be opened.
+
+## 1. Summary
+
+- Existing skills cover git-log parsing but not unreleased-change grouping.
+- Borrow the Keep a Changelog section layout; avoid copying unlicensed text.
+
+## 2. Research setup
+
+3 subagents; the lead re-opened every prior-art SKILL.md and verified the draft rules.
+
+## 3. Findings by sub-question
+
+### What makes a good changelog skill?
+
+- Group changes by user impact — verified · High · Keep a Changelog — https://keepachangelog.com/en/1.1.0/ — 2024-08-15
+- No conflict found.
+
+## 4. Similar skills (prior art)
+
+| Name | URL | Author | License | Last activity | What it does | What to borrow | Gap vs our idea | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| changelog-gen | https://github.com/example/changelog-gen/blob/main/SKILL.md | example | MIT | 2026-11-02 | Generates changelog from commits | Section grouping | No unreleased grouping | borrow parts |
+
+What to borrow: section grouping. What nobody covers: unreleased-change grouping.
+
+## 5. Conflicts and uncertainties
+
+No material conflict.
+
+## 6. Gaps
+
+No access limits beyond one unopened listing.
+
+## 7. Tool gaps and MCP suggestions
+
+None — the sources and capabilities needed were already available.
+
+## 8. Draft skill
+
+```markdown
+---
+name: changelog-writer
+description: Writes a changelog from git history. Use when asked to draft release notes or a changelog.
+---
+
+# Changelog writer
+
+Turns commits into a grouped changelog; does not publish releases.
+
+## Steps
+
+1. **Collect commits** — read commits since the last tag. Done when the range is confirmed.
+
+## Rules
+
+- Group by user impact.
+
+## Examples
+
+- Added dark mode under Added.
+
+## Common mistakes
+
+- Listing raw commit subjects.
+```
+
+## 9. Next steps
+
+- Test the draft on a repository with merge commits.
+"""
+
+
 class ValidatorTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
@@ -227,6 +305,33 @@ class ValidatorTests(unittest.TestCase):
         r = run_validator(str(self.write("bad-memo.md", bad)))
         self.assertEqual(r.returncode, 1)
         self.assertIn("What would change this recommendation", r.stdout)
+
+    def test_good_skill_research_and_seeded_faults(self) -> None:
+        p = self.write("prior-art.md", GOOD_SKILL_RESEARCH)
+        r = run_validator(str(p), "--json")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        data = json.loads(r.stdout)
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["kind"], "skill-research")
+        self.assertEqual(data["stats"]["prior_art_rows"], 1)
+        # missing license and bad URL
+        bad = GOOD_SKILL_RESEARCH.replace("| example | MIT |", "| example |  |").replace(
+            "https://github.com/example/changelog-gen/blob/main/SKILL.md", "not-a-link"
+        )
+        r = run_validator(str(self.write("bad-prior-art.md", bad)))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("license cell is empty", r.stdout)
+        self.assertIn("URL cell must hold", r.stdout)
+        # missing draft frontmatter
+        bad = GOOD_SKILL_RESEARCH.replace("name: changelog-writer\ndescription:", "description:")
+        r = run_validator(str(self.write("bad-draft.md", bad)))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("frontmatter is missing 'name:'", r.stdout)
+        # missing required section
+        bad = GOOD_SKILL_RESEARCH.replace("## 7. Tool gaps and MCP suggestions", "## 7. Other notes")
+        r = run_validator(str(self.write("bad-sections.md", bad)))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("Tool gaps and MCP suggestions", r.stdout)
 
     def test_json_output(self) -> None:
         r = run_validator(str(self.write("note.md", GOOD_NOTE)), "--json")
