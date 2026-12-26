@@ -246,6 +246,7 @@ class ValidatorTests(unittest.TestCase):
             "schema_version": 1,
             "slug": "sky",
             "contract": {"delivery": "file + summary", "shape": "note", "depth": "deep", "layering": "short + file", "as_of": "2026-12-22", "language": "en"},
+            "grilling": {"status": "confirmed", "rounds": 1, "questions": 2, "confirmed": "2026-12-22", "notes": "decision sheet in plan.md"},
             "status": "complete",
             "waves": [{"wave": 1, "status": "done", "lanes": ["primary"]}],
             "counts": {"subagents": 1, "searches": 4, "sources_opened": 1, "sources_cited": 1},
@@ -266,6 +267,13 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("not found in sources.jsonl", r.stdout)
         self.assertIn("26 words (max 25)", r.stdout)
+        # seed fault: invalid grilling status/rounds
+        bad_manifest = dict(manifest, grilling={"status": "maybe", "rounds": -1, "questions": 0})
+        (run / "run.json").write_text(json.dumps(bad_manifest), encoding="utf-8")
+        r = run_validator("--run", str(run))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("grilling.status must be confirmed/waived/skipped/unavailable", r.stdout)
+        self.assertIn("grilling.rounds must be a non-negative integer", r.stdout)
 
 
 if __name__ == "__main__":

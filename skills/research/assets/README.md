@@ -11,7 +11,7 @@ Copy the matching file for the output shape; replace every `{{PLACEHOLDER}}` mar
 | `note-plan-bundle.md` | Assembly guide for a research note + derived plan pair |
 | `claims-ledger.csv` | CSV header/example for the structured claim ledger |
 | `claims-ledger.schema.json` | Field/enum documentation for `claims.jsonl` and `sources.jsonl` |
-| `run-manifest.json` | `run.json` template for a resumable `deep`+ workspace |
+| `run-manifest.json` | `run.json` template for a resumable `deep`+ workspace, including the `grilling` outcome |
 
 Notes:
 
@@ -19,4 +19,4 @@ Notes:
 - Dates: use `YYYY-MM-DD` (or `undated` with an `accessed` date for source list entries).
 - Evidence ledger types: `verified` | `inference` | `unconfirmed`; confidence: `High` | `Medium` | `Low`; source tags: `official` | `independent` | `academic` | `data` | `community` | `video` (combinations allowed with `+`).
 - `support_excerpt` must be ≤25 words; for `verified` claims it is required in `claims.jsonl`.
-- `deep`/`deeper`/`max` notes require the evidence ledger; `deeper`/`max` also require the Method section with counts and the sufficiency line.
+- `deep`/`deeper`/`max` notes require the evidence ledger; `deeper`/`max` also require the Method section with counts and the sufficiency line. `deep`+ notes and workspaces record the grilling outcome (`plan.md` starts with the confirmed `## Decision sheet`; `run.json` has the `grilling` object).

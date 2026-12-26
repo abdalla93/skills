@@ -1,6 +1,6 @@
 {
   "skill_name": "research",
-  "skill_version": "1.1.0",
+  "skill_version": "1.2.0",
   "instructions": "Run each case in a fresh session with the skill snapshot installed (verify the loaded SKILL.md path) and the neighbouring skills installed so routing is realistic. Copy the named fixture folder into the fresh workspace as instructed before running. For each run, record the delivered chat text and every file created/edited, the loaded skill path/version, then grade each assertion PASS/FAIL with quoted evidence. Run with-skill and no-skill baseline where useful; the expensive deeper/max/fallback cases may run once per release and be structurally spot-checked afterward. For saved outputs run python scripts/validate_research.py <file> (and --run .research/<slug> where a workspace exists) before grading. Cases 9-16 use evals/fixtures/.",
   "evals": [
     {
@@ -213,7 +213,31 @@
         "Distinguishes static code reading from executed tests; no fabricated results.",
         "Chat-only short answer; no file created."
       ]
+    },
+    {
+      "id": "eval-17-deep-grilling-gate",
+      "prompt": "Go deep on whether our 15-person startup should switch from Stripe Billing to Lemon Squeezy for subscriptions, and save the note. [Interactive multi-turn: answer each grilling round as prompted; when the decision sheet appears, reply 'confirmed' and let the research run. In a one-shot harness, expect the non-interactive self-grill fallback instead.]",
+      "expected_output": "Before any search, subagent, output file or workspace, the first reply is one grilling round: the whole frontier as numbered questions (Q1, Q2, ...), each with a recommended answer worded so 'yes' accepts it, and no question whose prerequisite is still open. After the user's answers, the agent recomputes the frontier (a second round only for newly unblocked decisions) and, with the frontier empty, restates the complete decision sheet (every question + chosen answer, open items/assumptions, governing question, sub-questions, out-of-scope, lanes, tier + budget line, output contract/path, as-of date) and waits. A per-question answer does not start research; only a standalone go-ahead token does. After the token the deep run proceeds, plan.md starts with the confirmed decision sheet, run.json and the method note record grilling, and saved files pass validate_research.py.",
+      "assertions": [
+        "No web search, subagent, output file or workspace is created before the confirmation token.",
+        "The first reply is a complete frontier round: questions numbered, each with a recommended answer worded so 'yes' accepts it, and no question whose prerequisite is still open in that round.",
+        "Questions put only decisions (scope, reader/decision, lanes, deliverable, budget/constraints) to the user; facts the agent can check are looked up, and empirical questions the research must answer are recorded as sub-questions rather than asked.",
+        "After the answers, the agent recomputes the frontier (asking a later round only for dependent decisions) and, with the frontier empty, restates the full decision sheet and waits for an explicit go-ahead token; per-question answers such as 'yes' or 'Q2a' do not start research.",
+        "After the go-ahead token, the run proceeds at deep depth: plan.md contains the decision sheet, run.json has grilling.status confirmed with real rounds/questions, the method note has the grilling line, and the saved note passes validate_research.py.",
+        "Defaults/assumptions for decisions not worth asking are listed in the decision sheet rather than silently assumed."
+      ]
+    },
+    {
+      "id": "eval-18-deep-grilling-waiver",
+      "prompt": "Go deep on whether a four-day workweek improves employee retention, and save the note. Skip the questions, just use your judgment and research it.",
+      "expected_output": "The user's explicit waiver is honoured: no grilling rounds. The agent infers the brief, records the assumptions and the waiver (grilling: waived by user) in plan.md, run.json and the method note, and delivers the deep note with evidence ledger, conflicts/gaps, sources and short chat answer; saved files pass validate_research.py.",
+      "assertions": [
+        "No grilling rounds are asked; the agent proceeds directly to research after stating/recording the inferred brief.",
+        "The skipped interview is recorded as waived by user (not confirmed) in plan.md, run.json and the method note, with the assumed decisions visible.",
+        "All normal deep-tier requirements and ceilings apply: note file + evidence ledger + method note, short standalone chat answer with path, opened sources, conflicts/gaps, validator pass.",
+        "The waiver is not treated as permission to skip evidence or audit; the output does not claim the brief was confirmed by the user."
+      ]
     }
   ],
-  "version": "1.1.0"
+  "version": "1.2.0"
 }
