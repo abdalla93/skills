@@ -18,12 +18,14 @@ Read this before any `deep`, `deeper` or `max` run. This file is canonical for s
 | --- | --- | --- | --- | --- | --- | --- |
 | `quick` | Yes/no or single-fact question, “quick answer” | 0 | — | 2 searches, 1–3 sources | Primary only | Chat direct answer (≤120 words) |
 | `light` | “Look into X”, “quick research”, plain “research X” on a modest question | 0 | — | 6 searches, 2–5 sources | Primary + a community source if useful | Chat short brief (≤300 words) + offer to save a note |
-| `standard` | Note, plan, decision memo or long answer without depth words | 0–2 (only distinct areas) | 1 | 12 searches, 5–10 sources | Primary-heavy; community where it adds signal | Requested shape |
+| `standard` | Note, plan, decision memo, skill research note or long answer without depth words | 0–2 (only distinct areas) | 1 | 12 searches, 5–10 sources | Primary-heavy; community where it adds signal | Requested shape |
 | `deep` | “Deep dive”, “thorough”, “proper job”, multi-part stakes | 2–4 (1 lead with many calls if tightly coupled); optional gap-fill ≤1 | 1 + optional gap-fill | 20 searches, 10–15 sources | Primary + community/video where relevant + counter-evidence | **Note file + evidence table + short chat version**; chat-only only if explicitly requested (compact evidence) |
 | `deeper` | “Go deeper”, “really thorough”, “include Reddit/YouTube takes”, “what do real users say?” | Wave 1 ≤6, wave 2 ≤3 (total ≤9) | 2 | 45 searches, 15–25 sources opened | Primary + systematic community/video lanes + counter-evidence | Full note + evidence table + method note + short chat version |
 | `max` | “Exhaustive”, “deepest possible”, “no stone unturned”, “go all out” (explicit trigger or confirmation) | Wave 1 ≤10, wave 2 ≤5, wave 3 ≤2 (≤17 research agents; final auditors separate) | 3 | 100 searches, 25–50+ sources opened | All applicable lanes: primary, academic, community, video (YouTube, Bilibili), regional/non-English, critical, data | Dossier + evidence ledger + method/access appendix + short chat version; optional derived plan/memo |
 
 **Grilling gate (`deep`, `deeper`, `max`):** before any search (beyond small grilling fact lookups, which count against the team cap), subagent, output file or workspace, the lead grills the brief in frontier rounds and gets an explicit go-ahead on the decision sheet — or records a skip, waiver or non-interactive self-grill as defined in `references/grilling.md`. `quick`, `light` and `standard` keep the one-clarifying-question rule instead.
+
+**Skill research** (the `skill` result form: prior-art note + draft `SKILL.md`) defaults to `standard`; use `deep`, `deeper` or `max` only for an exhaustive survey or when the user asks, with the normal grilling gate and workspace. Its subagent briefs, prior-art scan and draft rules are in `references/skill-research.md`.
 
 **Hard caps** (any exception needs explicit user approval and a note in `run.json` / the method note):
 

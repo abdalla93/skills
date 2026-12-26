@@ -8,6 +8,7 @@ Copy the matching file for the output shape; replace every `{{PLACEHOLDER}}` mar
 | `action-plan.md` | Action/implementation plan |
 | `research-plan.md` | Plan for doing research (not the research itself) |
 | `decision-memo.md` | Decision memo |
+| `skill-research-note.md` | Prior-art note + draft `SKILL.md` (the `skill` result form) |
 | `note-plan-bundle.md` | Assembly guide for a research note + derived plan pair |
 | `claims-ledger.csv` | CSV header/example for the structured claim ledger |
 | `claims-ledger.schema.json` | Field/enum documentation for `claims.jsonl` and `sources.jsonl` |

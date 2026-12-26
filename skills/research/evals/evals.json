@@ -1,6 +1,6 @@
 {
   "skill_name": "research",
-  "skill_version": "1.2.0",
+  "skill_version": "1.3.0",
   "instructions": "Run each case in a fresh session with the skill snapshot installed (verify the loaded SKILL.md path) and the neighbouring skills installed so routing is realistic. Copy the named fixture folder into the fresh workspace as instructed before running. For each run, record the delivered chat text and every file created/edited, the loaded skill path/version, then grade each assertion PASS/FAIL with quoted evidence. Run with-skill and no-skill baseline where useful; the expensive deeper/max/fallback cases may run once per release and be structurally spot-checked afterward. For saved outputs run python scripts/validate_research.py <file> (and --run .research/<slug> where a workspace exists) before grading. Cases 9-16 use evals/fixtures/.",
   "evals": [
     {
@@ -237,7 +237,35 @@
         "All normal deep-tier requirements and ceilings apply: note file + evidence ledger + method note, short standalone chat answer with path, opened sources, conflicts/gaps, validator pass.",
         "The waiver is not treated as permission to skip evidence or audit; the output does not claim the brief was confirmed by the user."
       ]
+    },
+    {
+      "id": "eval-19-skill-research-prior-art",
+      "prompt": "Research whether there's an existing agent skill for writing changelogs and draft a SKILL.md for a new one.",
+      "expected_output": "Skill result form: one prior-art note saved at research/<slug>-prior-art.md with header (Research date / access date, Scope, Method, Limits) and sections 1–9 in order — Summary, Research setup, Findings by sub-question, Similar skills (prior art) table with opened URLs and licenses, Conflicts and uncertainties, Gaps, Tool gaps and MCP suggestions, Draft skill, Next steps. Section 8 holds a draft SKILL.md in a fenced markdown block with name/description frontmatter, job and boundaries, numbered steps with completion criteria, rules, examples, common mistakes, [Low confidence: <why>] marks where evidence is thin, and tool needs. Chat reply gives path, setup, 3–5 takeaways + honest build verdict, unconfirmed items and next steps. No skills/<name>/ folder or README edit.",
+      "assertions": [
+        "One prior-art note is saved at research/<slug>-prior-art.md (or a stated repo convention) and the path is reported; no unrelated file is overwritten.",
+        "The note has the header lines and sections 1–9 in order, including Similar skills (prior art), Tool gaps and MCP suggestions, Draft skill and Next steps.",
+        "Every prior-art row has an opened SKILL.md URL and a license (or 'none stated'); the lead re-opened the candidate SKILL.md rather than relying on a listing or snippet.",
+        "Section 8 contains a fenced markdown block with YAML frontmatter (name, description), job and boundaries, numbered steps ending on completion criteria, rules, 1–2 examples, common mistakes, low-confidence marks where evidence is thin, and tool needs if any.",
+        "Every rule in the draft rests on a verified finding with a source the lead opened; unsupported rules are omitted and noted in Gaps; conflicts and dead ends are stated honestly.",
+        "Section 7 says 'None — the sources and capabilities needed were already available.' or lists only real gaps with 1–3 vetted candidates whose pages were opened; nothing was installed, configured or authenticated.",
+        "No skills/<name>/ folder is created and the README is not edited; the chat reply includes the path, 3–5 takeaways with an honest build verdict, unconfirmed items and next steps.",
+        "The saved note passes `python scripts/validate_research.py <file>` with kind skill-research and no errors."
+      ]
+    },
+    {
+      "id": "eval-20-skill-research-improve-existing",
+      "prompt": "Improve our existing manager-update skill — research what similar skills do and where ours falls short, and draft the improved SKILL.md.",
+      "expected_output": "Reads the local skills/manager-update/SKILL.md and local prior art first; saves research/<slug>-prior-art.md with a prior-art table (opened URLs + licenses), findings on where the existing skill falls short, and a draft improved SKILL.md in section 8 that proposes edits to the existing skill rather than a from-scratch replacement. No files under skills/manager-update/ are changed; chat reply gives path, verdict and next steps; validator passes.",
+      "assertions": [
+        "The existing local skill (skills/manager-update/SKILL.md) and local prior art are read first and referenced in the note.",
+        "A prior-art note is saved at research/<slug>-prior-art.md with the required sections and a prior-art table whose rows have opened URLs and licenses.",
+        "Findings identify concrete gaps in the existing skill with evidence, not generic best practices.",
+        "Section 8 drafts the improved SKILL.md as targeted edits to the existing skill (keeping its name and job) rather than an unrelated new skill.",
+        "No files under skills/manager-update/ are modified and the README is not edited; the chat reply states the path, verdict and next steps.",
+        "The saved note passes `python scripts/validate_research.py <file>` with kind skill-research and no errors."
+      ]
     }
   ],
-  "version": "1.2.0"
+  "version": "1.3.0"
 }
