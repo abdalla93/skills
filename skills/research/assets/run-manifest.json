@@ -7,7 +7,8 @@
     "depth": "{{deep | deeper | max}}",
     "layering": "{{single | short+long | note+plan}}",
     "as_of": "{{YYYY-MM-DD}}",
-    "language": "{{en}}"
+    "language": "{{en}}",
+    "decided_by": "{{user answer | explicit request | inferred (non-interactive/waiver)}}"
   },
   "grilling": {
     "status": "{{confirmed | waived | skipped | unavailable}}",

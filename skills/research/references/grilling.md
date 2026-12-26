@@ -1,8 +1,8 @@
 # Grilling the brief — decision tree, rounds and confirmation gate
 
-Read this before any `deep`, `deeper` or `max` run. Grilling settles the research brief with the user before the tier's budget is spent. It adapts Matt Pocock's `grill-me` / `grilling` interview: map the decisions as a design tree, ask the whole **frontier** in rounds, give a recommended answer for every question, look up facts yourself, and act only after the user confirms the shared decision sheet.
+Read this before any `deep`, `deeper` or `max` run — **after** Step 1's mandatory contract question has confirmed the depth tier and output shape/delivery (`output-contracts.md` §1). Grilling settles the rest of the research brief with the user before the tier's budget is spent. It adapts Matt Pocock's `grill-me` / `grilling` interview: map the decisions as a design tree, ask the whole **frontier** in rounds, give a recommended answer for every question, look up facts yourself, and act only after the user confirms the shared decision sheet.
 
-`quick`, `light` and `standard` do not grill; they keep the one-clarifying-question rule in `output-contracts.md`, plus the mid-research forked-road gate in `research-method.md` §5, which applies at every tier.
+Every tier — including `quick`, `light` and `standard` — starts with the Step 1 contract question (depth tier + output shape/delivery with a recommended default; wait for the answer before any search, subagent, file write or workspace). `quick`, `light` and `standard` stop there and research, with no further format interrogation (explicit depth/output wording in the request counts as the answer; non-interactive runs fall back to the recommended default and record it as inferred). `deep`, `deeper` and `max` then grill the remaining brief as below once tier + output are confirmed. The mid-research forked-road gate in `research-method.md` §5 applies at every tier regardless.
 
 ## Contents
 
@@ -27,11 +27,11 @@ Map every material decision about the research as a tree: each decision branches
 | Scope | In/out of scope; time window, geography, population, product versions; explicit exclusions |
 | Sub-questions | 3–10 questions in 2–6 areas; must-answer vs nice-to-know; stopping bar |
 | Evidence | Source lanes (primary, academic, community, video, regional/non-English, counter-evidence); evidence bar; source types to exclude; criteria and options for a memo or plan |
-| Budget | Proposed tier (`deep`/`deeper`/`max`); wave ceilings, subagent cap, team search cap, cost risk |
-| Deliverable | Shape, delivery, layering, path, length, language; plan/memo fields if any |
+| Budget | Confirmed tier (`deep`/`deeper`/`max`, from Step 1); whether the tier's wave ceilings, subagent cap, team search cap and cost risk fit the brief; budget-card refinements |
+| Deliverable | Confirmed shape/delivery/layering (from Step 1); path, length, language; plan/memo fields if any |
 | Constraints | Deadlines, access limits, user files, available tools/MCP, privacy limits |
 
-Ask only decisions that would change the research scope, evidence bar or deliverable. Settle trivial choices with your recommended default and list them in the decision sheet as defaults — do not inflate the frontier.
+**Tier and output shape/delivery were already chosen in Step 1's contract question** (from explicit request wording, the user's reply, or a recorded non-interactive default) — do not re-ask them unless a new answer genuinely changes them; confirm them in the decision sheet and settle the rest of the brief. Ask only decisions that would change the research scope, evidence bar or deliverable. Settle trivial choices with your recommended default and list them in the decision sheet as defaults — do not inflate the frontier.
 
 ## 2. Rounds and the frontier
 
@@ -97,9 +97,9 @@ Only after the token: proceed to frame the question, write the decision sheet in
 
 ## 6. Skip, waiver and non-interactive fallback
 
-- **Frontier empty from the start:** if the request or earlier conversation already settles every material decision and clearly authorises the research, skip rounds and the separate gate (the request itself is the go-ahead), record `grilling: skipped — brief fully specified`, and proceed with defaults listed in `plan.md` / the method note.
-- **User waives grilling:** "no questions", "skip the grilling", "just research it", "use your judgment" → do not ask rounds. Infer the brief, state the assumptions in the decision sheet (`plan.md` / chat), record `grilling: waived by user`, and proceed. If the waiver comes mid-grill ("enough — use your recommendations and go"), fill the remaining open decisions with your recommendations, label them as assumed, record the outcome and proceed; the user's explicit go-ahead covers the sheet you then show.
-- **Non-interactive / single-shot run:** when the run cannot receive another user turn (automated or single-shot harness, background job, tool-triggered task), do not stall. Run a **self-grill**: walk the same tree, answer each frontier question with your recommended default, label every assumed decision, record `grilling: unavailable — N self-answered assumptions recorded`, put the decision sheet in `plan.md` / the method note and proceed. Never claim this in an interactive chat to avoid asking.
+- **Frontier empty from the start:** if the request or earlier conversation already settles every material decision — including explicit depth and output wording (which counts as the Step 1 answer) — and clearly authorises the research, skip rounds and the separate gate (the request itself is the go-ahead), record `grilling: skipped — brief fully specified`, and proceed with defaults listed in `plan.md` / the method note.
+- **User waives grilling:** "no questions", "skip the grilling", "just research it", "use your judgment" → do not ask rounds. For Step 1, take the recommended tier + output shape/delivery and record the contract as inferred (waived); then infer the brief, state the assumptions in the decision sheet (`plan.md` / chat), record `grilling: waived by user`, and proceed. If the waiver comes mid-grill ("enough — use your recommendations and go"), fill the remaining open decisions with your recommendations, label them as assumed, record the outcome and proceed; the user's explicit go-ahead covers the sheet you then show.
+- **Non-interactive / single-shot run:** when the run cannot receive another user turn (automated or single-shot harness, background job, tool-triggered task), do not stall. Step 1 first takes the recommended depth tier + output shape/delivery and records the contract as inferred; then run a **self-grill**: walk the same tree, answer each frontier question with your recommended default, label every assumed decision, record `grilling: unavailable — N self-answered assumptions recorded`, put the decision sheet in `plan.md` / the method note and proceed. Never claim this in an interactive chat to avoid asking.
 - **No subagents needed:** grilling is between lead and user; the lead counts any lookup against the tier cap.
 
 ## 7. Refresh runs
@@ -109,6 +109,8 @@ Updating an existing note or plan reuses its confirmed brief. Read the note, led
 ## 8. Worked round and decision sheet (illustrative)
 
 Request: "Go deeper on whether we should self-host Postgres or use a managed service, include Reddit and YouTube, and make me a plan."
+
+**Step 1 (before grilling):** the request itself states the depth (`deeper`) and the output (a plan, i.e. note + plan files + short chat answer), so that explicit wording counts as the Step 1 answer — no separate contract question is needed. Grilling starts once the contract is settled.
 
 **Round 1 — the whole frontier is about purpose, criteria and scope; lanes and budget depend on those, so they wait.**
 
@@ -128,20 +130,21 @@ Request: "Go deeper on whether we should self-host Postgres or use a managed ser
 | Q2 | Criteria | Three-year cost and ops burden first; scalability to 12 months |
 | Q3 | Scope | Self-hosted Postgres on a VM vs managed Postgres; no Kubernetes operators |
 | Q4 | Lanes (from request; not asked) | Primary docs + Reddit + YouTube + counter-evidence |
-| Q5 | Tier and budget (from request; not asked) | `deeper` · wave 1 ≤6, wave 2 ≤3 · ≤9 agents · ≤45 searches · note + plan files · cost risk: high |
-| Q6 | Deliverables (default; not asked) | `research/postgres-hosting.md` + `research/postgres-hosting-plan.md`; short chat answer |
+| Q5 | Tier and budget (Step 1, from request; not asked) | `deeper` · wave 1 ≤6, wave 2 ≤3 · ≤9 agents · ≤45 searches · note + plan files · cost risk: high |
+| Q6 | Deliverables (Step 1, from request; not asked) | `research/postgres-hosting.md` + `research/postgres-hosting-plan.md`; short chat answer |
 
 Governing question: … · Out of scope: … · Stopping bar: … · As of: 2026-12-26
 Open items: none.
 
 ## 9. Anti-patterns
 
+- Skipping the Step 1 depth + output question (or starting searches, subagents, files or a workspace before its answer or recorded non-interactive/waiver fallback), or re-asking it when the request or the user's answer already settled it.
 - Drip-feeding one question per message, or asking a question whose prerequisite is still open.
 - Asking the user for facts you can look up, or asking them to predict what the research will find.
-- Starting searches, subagents, files or a workspace before the confirmation token (or recorded waiver/skip/unavailable path).
+- Starting searches, subagents, files or a workspace before the grilling confirmation token (or recorded waiver/skip/unavailable path).
 - Skipping the decision sheet, or treating a per-question answer as the go-ahead.
 - Re-asking settled decisions; ignoring a revision or a waiver; grinding on decisions that do not change the research.
 - Silently taking one side of a mid-research fork, blending both, or researching both without asking; treating a source conflict as a fork; or claiming the fork gate was unavailable/waived in an interactive chat to avoid asking.
 - Claiming `confirmed` for a self-grill, or `unavailable` in an interactive chat to dodge asking.
 
-**Done when:** the frontier is empty, the decision sheet is restated (or skip/waiver/non-interactive status recorded), an explicit go-ahead token was received unless a skip/waiver/unavailable path applied, and the outcome is recorded in `plan.md` and the method note.
+**Done when:** the Step 1 depth + output contract is confirmed (explicit wording, user answer, or recorded inferred fallback), the frontier is empty, the decision sheet is restated (or skip/waiver/non-interactive status recorded), an explicit go-ahead token was received unless a skip/waiver/unavailable path applied, and the outcome is recorded in `plan.md` and the method note.

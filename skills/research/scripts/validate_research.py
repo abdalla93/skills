@@ -605,7 +605,7 @@ def check_links(sources: dict[int, str], errors: list[str], warnings: list[str])
                 req = urllib.request.Request(
                     url,
                     method="GET",
-                    headers={"User-Agent": "research-skill-validator/1.6 (link status only)"},
+                    headers={"User-Agent": "research-skill-validator/1.7 (link status only)"},
                 )
                 with urllib.request.urlopen(req, timeout=12) as resp:
                     status = getattr(resp, "status", None) or resp.getcode()

@@ -1,6 +1,6 @@
 # Output contracts — recipes, formats and defaults
 
-Read this when choosing the output shape or formatting a delivery. Explicit request wording and governing host/tool instructions always win over these presentation defaults; verification, honesty and safety rules are not presentation defaults and do not bend to them. Copy the matching standalone template from `assets/`; the templates are the canonical layout.
+Read this when choosing the output shape, asking the upfront contract question or formatting a delivery. Explicit request wording and governing host/tool instructions always win over these presentation defaults; verification, honesty and safety rules are not presentation defaults and do not bend to them. Copy the matching standalone template from `assets/`; the templates are the canonical layout.
 
 ## Contents
 
@@ -17,23 +17,26 @@ Read this when choosing the output shape or formatting a delivery. Explicit requ
 
 | Knob | Options | Decided by |
 | --- | --- | --- |
-| **Delivery** | Chat only · file + chat summary · chat short + file long · bundle of two files | Explicit destination/path; otherwise recipe default |
-| **Shape** | Direct answer · short brief · long answer · research note · action/research plan · decision memo · skill research note + draft `SKILL.md` | Explicit words (“short”, “long”, “plan”, “memo”, “note”, “save”, “skill”, “SKILL.md”, “prior art”); otherwise the question |
-| **Depth** | `quick` · `light` · `standard` · `deep` · `deeper` · `max` | Explicit depth words; see `depth-tiers.md` |
-| **Layering** | Single · short + long in one reply · short in chat + long in file · note + plan bundle | Explicit “both”, “short and long”, “and make a plan”; otherwise the size of the answer |
+| **Delivery** | Chat only · file + chat summary · chat short + file long · bundle of two files | Step 1 answer (explicit destination/path counts; otherwise the user accepts the recommended default from the contract question) |
+| **Shape** | Direct answer · short brief · long answer · research note · action/research plan · decision memo · skill research note + draft `SKILL.md` | Step 1 answer (explicit words “short”, “long”, “plan”, “memo”, “note”, “save”, “skill”, “SKILL.md”, “prior art” count; otherwise recommended default from the question) |
+| **Depth** | `quick` · `light` · `standard` · `deep` · `deeper` · `max` | Step 1 answer (explicit depth words count; otherwise recommended default from `depth-tiers.md`) |
+| **Layering** | Single · short + long in one reply · short in chat + long in file · note + plan bundle | Step 1 answer / explicit “both”, “short and long”, “and make a plan”; otherwise the size of the answer |
+
+**Upfront contract question (mandatory — every tier, before any research):** At the very start of every research request, ask the user in **one compact message** to choose **(a) the depth tier** and **(b) the output shape/delivery** (including layering where it matters), listing the choices with the **recommended default for their question** so they can accept with one word (“go”, “yes”, “default”). Wait for the answer **before any web search, subagent, file write or workspace creation**. Do not interrogate further about format. If the request already states depth and/or output explicitly, that wording counts as the answer — ask only for what is still unspecified (skip the question if both are explicit). If the user is non-interactive/unavailable (single-shot harness, background job, tool-triggered task) or explicitly waives questions (“just research it, use your defaults”), fall back to the recommended default and **record that the contract was inferred**. For `deep`, `deeper` and `max`, the Step 2 grilling/decision-sheet gate follows this confirmation (`references/grilling.md`).
 
 **Priority order:**
 
 1. **Explicit format words** — “short”, “long answer”, “plan file”, “Markdown note”, “save it”, “in chat”, a named path.
 2. **Explicit depth words** — “quick”, “thorough”, “deep dive”, “go deeper”, “exhaustive”, community/video source requests.
-3. **The job** — factual check vs learning vs decision vs action; plan requests yield a plan; comparison requests yield a recommendation.
-4. **Size auto-promotion** — if the answer would run past roughly 600–800 words or cover 4+ independent questions, write a research note and keep the chat reply short, unless the user explicitly asked for a long chat answer.
-5. **Defaults** — plain “research X” → chat short brief (≤300 words) + a one-line offer to save the full note. Never create a file the user did not ask for unless auto-promotion applies or the depth defaults to a file (`deep`, `deeper`, `max`); for `deep`+ the file/workspace is created only after the grilling gate (`references/grilling.md`).
-6. **Skill research** — a skill idea, prior-art scan, similar-skills question, improvement to an existing skill or draft `SKILL.md` → saved prior-art note at `research/<slug>-prior-art.md` with a draft `SKILL.md` in section 8, plus a short chat reply (path, takeaways, verdict, next steps). Standard depth unless an exhaustive survey is asked; `deep`+ still passes the grilling gate. Draft only unless the user asked to build the skill. An explicit chat-only request delivers the same sections and draft in chat with no file. Full workflow: `references/skill-research.md`.
+3. **The user's Step 1 answer** — their reply to the upfront contract question (accepting the recommended default or naming another tier/shape), or the recorded non-interactive/waiver default.
+4. **The job** — factual check vs learning vs decision vs action; plan requests yield a plan; comparison requests yield a recommendation; used to pick the **recommended default** shown in the Step 1 question.
+5. **Size auto-promotion** — if the answer would run past roughly 600–800 words or cover 4+ independent questions, write a research note and keep the chat reply short, unless the user explicitly asked for a long chat answer.
+6. **Recommended defaults (offered in Step 1, never applied silently)** — plain “research X” on a modest question → recommend `light` + chat short brief (≤300 words) + a one-line offer to save the full note; a decision, plan, memo or multi-part question → recommend `standard` + the matching shape saved under `research/`. Never create a file the user did not choose unless auto-promotion applies or the chosen depth defaults to a file (`deep`, `deeper`, `max`); for `deep`+ the file/workspace is created only after the grilling gate (`references/grilling.md`).
+7. **Skill research** — a skill idea, prior-art scan, similar-skills question, improvement to an existing skill or draft `SKILL.md`: in the Step 1 question recommend `standard` + saved prior-art note at `research/<slug>-prior-art.md` with a draft `SKILL.md` in section 8, plus a short chat reply (path, takeaways, verdict, next steps). `deep`+ only if the user chooses it (exhaustive survey) and then still passes the grilling gate. Draft only unless the user asked to build the skill. A chat-only choice delivers the same sections and draft in chat with no file. Full workflow: `references/skill-research.md`.
 
-**Clarifying question rule:** for `quick`, `light` and `standard`, ask **at most one** question, only when guessing wrong would waste real work or produce the wrong artifact (for example, “research the market for X” could mean a two-minute scan or a multi-wave study). Offer a recommended default; otherwise infer, state the assumption in one line and proceed. For `deep`, `deeper` and `max`, grilling replaces this rule: interview the user in frontier rounds and confirm the decision sheet before research starts (`references/grilling.md`). This cap covers up-front contract questions only: the mid-research forked-road confirmation gate (`references/research-method.md` §5) is separate, applies at every tier, and is asked once per fork — never count it against the one-question cap and never skip it because the cap was used.
+**Other questions rule:** the upfront contract question above is the only mandatory format question and is **not** over-asking. Do not add further format questions for `quick`, `light` or `standard` — use the confirmed contract and sensible defaults, stating any small assumption in one line. For `deep`, `deeper` and `max`, Step 2 grilling replaces further questions: interview the user in frontier rounds and confirm the decision sheet before research starts (`references/grilling.md`). The mid-research forked-road confirmation gate (`references/research-method.md` §5) is separate, applies at every tier, and is asked once per fork. A goal that remains genuinely ambiguous after the contract answer (e.g. two different skills would satisfy a skill-research request) may be clarified with one brief question at any tier; non-interactive runs state the assumption and record it.
 
-**Contract line:** write one line when the contract is inferred or non-obvious, both in the file header and briefly at the top of chat (for `deep`+ it is confirmed through the grilling decision sheet):
+**Contract line:** write one line when the contract was inferred (non-interactive/waiver fallback) or is non-obvious, both in the file header and briefly at the top of chat (for `deep`+ it is recorded in the grilling decision sheet; in a run workspace record the origin in `run.json` `contract.decided_by` — `user answer`, `explicit request` or `inferred (non-interactive/waiver)`):
 
 ```text
 Output: research/foo.md + short chat summary · Depth: deep · As of YYYY-MM-DD
@@ -59,7 +62,7 @@ Use for yes/no checks, definitions, single-fact verification, “is X true?”.
 
 ### Short brief (`light`)
 
-Use for “look into X”, “quick research on X”, or plain “research X” on a modest question.
+Use for “look into X”, “quick research on X”, or plain “research X” on a modest question when the user chose `light` + chat short brief (the recommended default offered in Step 1 for a modest plain request).
 
 ```markdown
 **Short answer:** <2–4 sentences: bottom line, biggest caveat, confidence.>
@@ -200,7 +203,7 @@ Only after the user explicitly confirms **both** roads at the mid-search fork ga
 - Honour any path the user gives. Follow existing repo conventions first; if there is no `research/` folder, still use it and say so (or use a folder the user names).
 - Read the target file before writing. If it already exists: if it is this research's own draft or an update request, update it; if it is unrelated existing work, do not overwrite — pick an unused suffix such as `-2` or the date and say which path you used.
 - **Refresh mode:** when asked to update an existing note, read the note and ledger first; keep stable claim IDs; recheck dated/volatile claims and sources that may have changed; add the new as-of date and a short `## What changed` delta. Do not restart from zero. Update the file for a substantial delta (>~600–800 words or 4+ changed answers); otherwise answer in chat and offer to update.
-- **`deep`, `deeper` and `max` default to a file:** note + evidence table/ledger (plus method note for `deeper`/`max`) and a standalone short answer in chat. Only an explicit chat-only request suppresses the file (and workspace); keep evidence compact.
+- **`deep`, `deeper` and `max` recommend a file by default:** in the Step 1 question, recommend a note + evidence table/ledger (plus method note for `deeper`/`max`) and a standalone short answer in chat. A chat-only choice (explicit in the request or chosen at Step 1) suppresses the file (and workspace); keep evidence compact. The file/workspace is created only after the Step 2 grilling gate.
 
 ### Research note content rules
 
@@ -254,6 +257,8 @@ Use `assets/skill-research-note.md` when the user wants to research an agent-ski
 
 Question: *“Is it worth migrating our internal docs from MkDocs to Docusaurus?”* (illustrative shape only; replace with real findings and sources).
 
+**First reply (Step 1 contract question):** “Before I start — depth: `quick` / `light` / `standard` / `deep` / `deeper` / `max`; output: chat only or file + chat summary (research note / action plan / decision memo). Recommended for this decision question: **standard + decision memo file** in `research/` with a short chat summary. Reply ‘go’ to accept, or name another tier and shape.” (The four returns below are the shapes any answer can take once the contract is settled; wait for the answer before researching.)
+
 **Direct/short answer:** “Probably not yet. For a small internal docs set, Docusaurus adds React/Node build complexity and versioning overhead you likely do not need; MkDocs Material already covers search, theming and versioning. Revisit if you need i18n or a heavily customized React site. Confidence: Medium.”
 
 **Short + long in chat:** that paragraph as **Short version**, then `## Details` with what Docusaurus adds, migration cost, when the switch pays off, risks, sources.
@@ -266,6 +271,7 @@ Question: *“Is it worth migrating our internal docs from MkDocs to Docusaurus?
 
 Before delivery, check the draft against the request:
 
+- [ ] The Step 1 contract question asked the user to choose depth tier and output shape/delivery (or the request's explicit wording counts as the answer, or the non-interactive/waiver default is recorded as inferred) before any search, subagent, file write or workspace creation; the chosen tier/shape is what was delivered.
 - [ ] First lines answer the actual question; the requested shape/length/destination is respected.
 - [ ] The short version is standalone and agrees with the long version.
 - [ ] Every load-bearing claim has an opened source; citations resolve; dates and versions are present where relevant.
@@ -275,7 +281,7 @@ Before delivery, check the draft against the request:
 - [ ] `deep`+ files pass `scripts/validate_research.py` (and `--run` if a workspace) with no errors.
 - [ ] Community/video claims keep their labels and dates; not inflated into facts.
 - [ ] Conflicts (with causes), gaps and access limits are stated, not hidden.
-- [ ] Source outcomes are recorded per source (`ok`, `no-results`, or the failure state); no failed/skipped source is described as quiet, and an honest empty result is given when nothing clears the evidence floor (weak signal labelled unconfirmed/Low, no padding).
+- [ ] Source outcomes are recorded per source (`ok`, `no-results`, or the failure state); no failed/skipped source is described as quiet, and an honest empty result is given when nothing clears the evidence floor (weak signal labelled unconfirmed/Low, no padding). Blocked/JS/empty load-bearing public pages: the documented browser fallback (`references/browser-fallback.md`) was tried or its unavailability recorded (e.g. Docker daemon not running), logins/paywalls were not bypassed, and render outcomes are noted.
 - [ ] Proper-noun/person topics: items grounded on the resolved entity; namesakes excluded; personal facts tied to a verified identity anchor or marked name-only.
 - [ ] Plan steps have Why / Inputs / Output / Done when; assumptions explicit.
 - [ ] Decision memo states recommendation, criteria, trade-offs, Considered and rejected, Choose other option if, What would change it.

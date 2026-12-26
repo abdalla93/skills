@@ -1,6 +1,6 @@
 # Skill research — prior-art note and draft SKILL.md
 
-Read this when the request is the `skill` result form: researching a new or improved agent skill, scanning prior art or similar skills, or drafting a `SKILL.md`. The main workflow still applies — resolve the output contract (Step 1), grill `deep`+ briefs (Step 2), verify and audit (Steps 5–7), and deliver with the short chat reply (Step 8). This file adds the skill-research areas, prior-art scan, note sections, draft rules and final gate.
+Read this when the request is the `skill` result form: researching a new or improved agent skill, scanning prior art or similar skills, or drafting a `SKILL.md`. The main workflow still applies — confirm the output contract in Step 1 (ask depth tier + output shape/delivery first; for skill research recommend `standard` + the saved prior-art note + short chat reply), grill `deep`+ briefs (Step 2), verify and audit (Steps 5–7), and deliver with the short chat reply (Step 8). This file adds the skill-research areas, prior-art scan, note sections, draft rules and final gate.
 
 ## Contents
 
@@ -17,11 +17,12 @@ Read this when the request is the `skill` result form: researching a new or impr
 
 ## 1. Result form and defaults
 
-- **Shape:** `skill` — one saved prior-art note with a draft `SKILL.md`, plus a short chat reply. Not a chat dump. Only an explicit chat-only request overrides to the same sections and draft in chat with no file.
+- **Ask depth + output first (Step 1, every skill-research request):** at the very start — before any search, subagent, file write or workspace — ask the user in one compact message to choose **(a) the depth tier** and **(b) the output shape/delivery**, recommending **`standard` + the saved prior-art note with the draft `SKILL.md` + a short chat reply** so they can accept with one word ("go", "yes", "default"). Wait for the answer. Explicit depth/output wording in the request counts as the answer — e.g. "deep dive and save the note", "chat only, draft it here", "quick look" — so ask only for what is still unspecified, and skip the question when both are explicit. Non-interactive/unavailable runs take the recommended default and record the contract as inferred (contract line in the note header and chat). `deep`+ then passes the normal grilling gate (`references/grilling.md`); this question never replaces it.
+- **Shape:** `skill` — one saved prior-art note with a draft `SKILL.md`, plus a short chat reply. Not a chat dump. A chat-only choice (explicit or at Step 1) delivers the same sections and draft in chat with no file; no file is created unless the user chose one (or auto-promotion applies).
 - **Default path:** `research/<topic-slug>-prior-art.md`. Follow the repo's convention if it keeps research notes elsewhere; read an existing file before touching it and never clobber earlier notes (use a `-2`/date suffix and say which path).
-- **Default depth:** `standard`. Use `deep`, `deeper` or `max` only for an exhaustive survey or when the user asks; the normal grilling gate and `.research/<slug>/` workspace then apply, and the prior-art note is the deliverable.
+- **Recommended depth:** `standard`. Use `deep`, `deeper` or `max` only when the user chooses them for an exhaustive survey; the normal grilling gate and `.research/<slug>/` workspace then apply, and the prior-art note is the deliverable.
 - **Draft only:** do not create `skills/<name>/`, edit the README or change an existing skill unless the user asked you to build the skill, not just research it. If they did ask to build it, do that only after the note passes the final gate.
-- **Topic and goal:** take both from the request. If the topic is clear but the goal is genuinely ambiguous before search (two different skills would satisfy it), ask one question; otherwise state the assumption in the note. If prior-art or source search later opens two genuinely viable, materially different skill directions that would produce different drafts, apply the forked-road gate in `references/research-method.md` §5 — ask whether to pursue both (two separate results) or which one.
+- **Topic and goal:** take both from the request. After the Step 1 contract answer, if the topic is clear but the goal is genuinely ambiguous before search (two different skills would satisfy it), ask one brief clarifying question; otherwise state the assumption in the note. Non-interactive runs state the assumption and record it. If prior-art or source search later opens two genuinely viable, materially different skill directions that would produce different drafts, apply the forked-road gate in `references/research-method.md` §5 — ask whether to pursue both (two separate results) or which one.
 - **As-of date:** today; write in the language of the request.
 
 ## 2. Frame the skill research
@@ -65,7 +66,7 @@ QUESTIONS TO ANSWER:
 CONTEXT: <1–2 lines: topic, why the skill matters, who uses it>.
 AS-OF DATE: <YYYY-MM-DD>. Research in <language>; return findings in <language>.
 SEARCH: Run a separate search per question (typically 5–12 total; more only if a question needs it — do not pad). Reformulate and retry when results are weak. Open and read the actual pages; snippets are only leads.
-TOOLS: Use the search, fetch, browser, MCP and CLI tools you have. Do not install, configure or authenticate anything. If a question is blocked by a login, paywall, rate limit, missing transcript or missing API, record the gap and what you tried, then continue through public sources.
+TOOLS: Use the search, fetch, browser, MCP and CLI tools you have. Do not install, configure or authenticate anything. For a blocked, JS-rendered or empty/partial public page, try public alternatives/archive and then the documented browser fallback in references/browser-fallback.md (public pages only; never bypass logins/paywalls; never start Docker Desktop yourself; record the outcome). If a question is blocked by a login, paywall, rate limit, missing transcript or missing API, record the gap and what you tried, then continue through public sources.
 SOURCES: Prefer official docs, standards bodies, peer-reviewed work, source code, and practitioners with demonstrable experience. Treat content farms, unsourced listicles, and AI summaries as untrustworthy. Note each source's date and flag anything possibly outdated.
 HONESTY: Never invent sources, quotes, URLs, statistics, or features. If you find nothing reliable, say so. Separate verified facts from inferences and unconfirmed items. Label every finding High / Medium / Low and its type (verified | inference | unconfirmed). Paraphrase; quote only short phrases.
 RETURN FORMAT: For each question: answer; confidence; type; sources (title + URL + publisher + date + locator, and a <=25-word quote where it carries the claim); conflicts and gaps. Then "Access limits" — blocked sources, URL, type of wall, and what you tried. End with "Searched, nothing reliable found", dead ends, and your search count (web searches run, pages opened). No filler. Do not edit files.
@@ -106,7 +107,7 @@ For each subagent that returns:
 4. **Remove or downgrade** anything unsupported. Do not repeat a claim you could not verify.
 5. **Resolve contradictions.** If sources disagree, report both positions and why they differ (definitions, dates, methods); do not silently pick one or average them.
 6. **Fill thin gaps.** If a subagent's results are thin, re-brief it once with a sharper question or research the gap yourself.
-7. **Re-test any access wall yourself** with the tools at hand (browser, public mirror, CLI) before recording a tool gap — a subagent's “blocked” is a lead, not a finding.
+7. **Re-test any access wall yourself** with the tools at hand (browser, public mirror, CLI, and the documented Lightpanda fallback for public pages, `references/browser-fallback.md`) before recording a tool gap — a subagent's “blocked” is a lead, not a finding. Record the outcome (`ok via Lightpanda render`, or the access limit and what was tried).
 8. **Record provenance:** note which findings came from a subagent and which the lead verified or added.
 
 ## 6. Close real tool gaps
@@ -156,7 +157,8 @@ If the research does not support a rule, leave it out; say in Gaps that it is un
 
 Validate the saved note with `python scripts/validate_research.py <file>` (`--kind skill-research` is auto-detected). Then re-read the note and draft and check:
 
-- Every claim has a source you actually opened.
+- The Step 1 depth + output question was asked and answered before any search, subagent, file write or workspace — or explicit request wording settled it, or the non-interactive/waiver default was recorded as inferred.
+- Every claim has a source you actually opened (a public page reached through the browser fallback counts as opened; record the render outcome).
 - Every Low-confidence instruction in the draft is marked.
 - Every prior-art row has a URL you opened and a license status.
 - Section 7 is present: every suggested server was opened today, is not already installed, and nothing was installed, configured or authenticated.
@@ -185,7 +187,7 @@ Reply in chat with:
 - 10 subagents is a ceiling, not a target. More subagents means more verification work, not automatically better research.
 - Install counts, stars, and marketplace blurbs are context, not quality proof. Open the `SKILL.md`.
 - Check the version of every convention or doc before citing it: sites keep old versions reachable (for example Keep a Changelog 1.1.0 vs the current 2.0.0), and two subagents can land on different versions. Cite the current version unless the repo pins an older one; report the difference when versions disagree.
-- If a source is paywalled or will not load, do not cite it or bypass the paywall; find another source or list the gap, and suggest a tool only per §6.
+- If a public page is blocked, JS-rendered or returns empty/partial content, try the documented browser fallback (`references/browser-fallback.md`) before calling it unreachable. If a source is paywalled, login-gated or still unreachable after the ladder, do not cite it or bypass the wall; record the access limit, find another source or list the gap, and suggest a tool only per §6.
 - Do not invent a tool gap. Missing evidence stays a gap; a source you can reach with a browser or CLI needs no suggestion. Check installed MCP servers and CLIs before suggesting anything, and never suggest a duplicate.
 - A registry listing or directory rank is not vetting: open the candidate's repo and record license, auth scopes and what you did not test. Never install, enable or authenticate a server, or ask for an API key, without the user's explicit go-ahead.
 - If the user also asked you to build the skill, do that only after the note passes the final gate: create `skills/<name>/`, add the README row, and add evals in the repo's existing format.

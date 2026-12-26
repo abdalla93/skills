@@ -19,7 +19,7 @@ These are **not** tool gaps:
 Try what is already available before calling anything a gap:
 
 1. Built-in web search and page fetch for static pages.
-2. A browser tool (headless or in-app) for JavaScript-heavy pages, cookie banners, forms and text extraction. Most “unreadable” public pages are a rendering problem, not an access wall.
+2. A browser tool (headless or in-app) for JavaScript-heavy pages, cookie banners, forms and text extraction. Most “unreadable” public pages are a rendering problem, not an access wall. If no browser tool is available, the documented Lightpanda fallback (`references/browser-fallback.md`) covers blocked or JS-rendered **public** pages (never logins or paywalls; never start Docker Desktop, install or pull unasked; record `ok via Lightpanda render` or the access limit).
 3. Local CLIs already installed: `yt-dlp` for YouTube/Bilibili metadata and subtitles (existing captions need no key), `gh` for GitHub issues/PRs/discussions, `curl` for public JSON APIs.
 4. Configured MCP servers and connectors (see section 2).
 5. A browser profile where the user signs in themselves — only with their say-so, and never by handling their password.
