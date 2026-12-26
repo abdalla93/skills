@@ -379,6 +379,29 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("grilling.status must be confirmed/waived/skipped/unavailable", r.stdout)
         self.assertIn("grilling.rounds must be a non-negative integer", r.stdout)
+        # valid fork record passes; seeded faults fail
+        good_manifest = dict(
+            manifest,
+            forks=[{"asked": "2026-12-26", "road_a": "public docs", "road_b": "internal docs", "decision": "both", "notes": "two separate notes"}],
+        )
+        (run / "claims.jsonl").write_text(json.dumps(claim) + "\n", encoding="utf-8")
+        (run / "run.json").write_text(json.dumps(good_manifest), encoding="utf-8")
+        r = run_validator("--run", str(run))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        bad_manifest = dict(
+            manifest,
+            forks=[{"asked": "2026-12-26", "road_a": "public docs", "road_b": "", "decision": "maybe"}],
+        )
+        (run / "run.json").write_text(json.dumps(bad_manifest), encoding="utf-8")
+        r = run_validator("--run", str(run))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("forks[1].decision must be both/a/b/other/unavailable/waived", r.stdout)
+        self.assertIn("forks[1].road_b must be a non-empty string", r.stdout)
+        bad_manifest = dict(manifest, forks="public vs internal")
+        (run / "run.json").write_text(json.dumps(bad_manifest), encoding="utf-8")
+        r = run_validator("--run", str(run))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("run.json forks must be a list", r.stdout)
 
 
 if __name__ == "__main__":

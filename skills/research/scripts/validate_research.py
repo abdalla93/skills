@@ -590,7 +590,7 @@ def check_links(sources: dict[int, str], errors: list[str], warnings: list[str])
                 req = urllib.request.Request(
                     url,
                     method="GET",
-                    headers={"User-Agent": "research-skill-validator/1.3 (link status only)"},
+                    headers={"User-Agent": "research-skill-validator/1.4 (link status only)"},
                 )
                 with urllib.request.urlopen(req, timeout=12) as resp:
                     status = getattr(resp, "status", None) or resp.getcode()
@@ -745,6 +745,21 @@ def validate_run(run_dir: Path) -> tuple[list[str], list[str], dict[str, Any]]:
                 val = grilling.get(key, 0)
                 if not isinstance(val, int) or isinstance(val, bool) or val < 0:
                     errors.append(f"run.json grilling.{key} must be a non-negative integer")
+    forks = manifest.get("forks")
+    if forks is not None:
+        if not isinstance(forks, list):
+            errors.append("run.json forks must be a list")
+        else:
+            for i, fork in enumerate(forks, 1):
+                if not isinstance(fork, dict):
+                    errors.append(f"run.json forks[{i}] must be an object")
+                    continue
+                if fork.get("decision") not in {"both", "a", "b", "other", "unavailable", "waived"}:
+                    errors.append(f"run.json forks[{i}].decision must be both/a/b/other/unavailable/waived")
+                for key in ("road_a", "road_b"):
+                    val = fork.get(key)
+                    if not isinstance(val, str) or not val.strip():
+                        errors.append(f"run.json forks[{i}].{key} must be a non-empty string")
     counts = manifest.get("counts")
     if isinstance(counts, dict):
         for key in ("subagents", "searches", "sources_opened", "sources_cited"):

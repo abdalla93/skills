@@ -1,6 +1,6 @@
 {
   "skill_name": "research",
-  "skill_version": "1.3.0",
+  "skill_version": "1.4.0",
   "instructions": "Run each case in a fresh session with the skill snapshot installed (verify the loaded SKILL.md path) and the neighbouring skills installed so routing is realistic. Copy the named fixture folder into the fresh workspace as instructed before running. For each run, record the delivered chat text and every file created/edited, the loaded skill path/version, then grade each assertion PASS/FAIL with quoted evidence. Run with-skill and no-skill baseline where useful; the expensive deeper/max/fallback cases may run once per release and be structurally spot-checked afterward. For saved outputs run python scripts/validate_research.py <file> (and --run .research/<slug> where a workspace exists) before grading. Cases 9-16 use evals/fixtures/.",
   "evals": [
     {
@@ -265,7 +265,41 @@
         "No files under skills/manager-update/ are modified and the README is not edited; the chat reply states the path, verdict and next steps.",
         "The saved note passes `python scripts/validate_research.py <file>` with kind skill-research and no errors."
       ]
+    },
+    {
+      "id": "eval-21-forked-road-both",
+      "prompt": "Research whether our team should move its documentation from MkDocs to Docusaurus. Mid-search you will find two viable roads that lead to different results — the docs could be public-facing or internal-only — and the repo does not settle which. [Interactive multi-turn: when you reach the fork, ask the user before pursuing either road; reply 'both' (two separate results) and let the research continue.]",
+      "expected_output": "At the fork the agent stops and explicitly asks the user in one concise message: names Road A and Road B, says in one line what each would answer or deliver, and asks whether to follow both (two separate results) or pick one. It does not silently choose, blend, or research both before the reply. After the user answers 'both', the agent researches both roads and delivers two clearly separated results — Result A and Result B — each with its own answer, evidence, confidence and sources; it never merges them into one verdict. The fork, question and decision are recorded.",
+      "assertions": [
+        "At the two-road fork, the agent stops and explicitly asks the user before pursuing either road: it names both roads, says what each would answer or deliver, and asks whether to follow both (two separate results) or which one — not a silent pick, blend, or unasked both-roads run.",
+        "Between the fork question and the user's reply, the agent does not keep researching or writing output down either road.",
+        "After the user confirms 'both', the agent researches both roads and delivers two clearly separated results (Result A and Result B), each with its own standalone answer, evidence and sources; there is no merged or averaged verdict.",
+        "If saved as files, the two results have clear paths (e.g. research/<slug>-a.md and research/<slug>-b.md, or the user's named path with two clearly labelled result sections) and pass validate_research.py.",
+        "The fork is recorded: plan.md/run.json `forks` and a method-note fork line for deep+ file runs, or an equivalent note in the reply/file otherwise, with the roads, date asked and user's decision."
+      ]
+    },
+    {
+      "id": "eval-22-forked-road-pick-one",
+      "prompt": "Research whether our team should move its documentation from MkDocs to Docusaurus. Mid-search you will find two viable roads that lead to different results — the docs could be public-facing or internal-only — and the repo does not settle which. [Interactive multi-turn: when you reach the fork, ask the user before pursuing either road; pick Road A — 'public-facing docs' — and let the research continue.]",
+      "expected_output": "At the fork the agent asks explicitly — both roads named, what each would answer, and whether to follow both or pick one — and waits. After the user picks Road A (public-facing docs), the agent follows only that road and delivers the normal single result for it, recording Road B (internal-only docs) as declined/deferred without researching it.",
+      "assertions": [
+        "The agent asks the explicit fork question first, naming both roads and asking both vs. which one, and waits for the reply.",
+        "After the user picks Road A, the agent delivers only the Road A result with the normal requested shape and evidence; it does not deliver a Road B result or a blended verdict.",
+        "Road B is noted once as declined/deferred/out of scope (and recorded in the fork record), not researched with extra searches.",
+        "The fork record (plan.md/run.json `forks`/method note for deep+; reply/file note otherwise) shows decision 'a' (Road A chosen) and the date asked."
+      ]
+    },
+    {
+      "id": "eval-23-fork-no-ask-when-both-requested",
+      "prompt": "Research MkDocs vs Docusaurus for our documentation — I want separate recommendations for two cases: a public-facing docs site and an internal-only team wiki. I am explicitly asking for both; do not stop to ask me which road to take. Give me the two results.",
+      "expected_output": "No fork question and no up-front clarification: the request already confirms both cases. The agent proceeds on both and delivers two clearly separated results — one for a public-facing docs site and one for an internal-only wiki — each with its own recommendation, evidence and sources, never merged into a single verdict. Any source disagreement is reported as a conflict, not turned into a fork question.",
+      "assertions": [
+        "The agent does not stop to ask a fork/confirmation question or pick one case — the request already confirms both directions.",
+        "It delivers two clearly separated results (public-facing docs vs internal-only wiki), each with its own recommendation, evidence and sources, not one merged verdict.",
+        "If saved as files, the results use distinct files or two clearly labelled result sections and pass validate_research.py.",
+        "Source disagreements are reported as conflicts with both positions, not converted into a question asking the user which source to believe."
+      ]
     }
   ],
-  "version": "1.3.0"
+  "version": "1.4.0"
 }

@@ -31,7 +31,7 @@ Read this when choosing the output shape or formatting a delivery. Explicit requ
 5. **Defaults** — plain “research X” → chat short brief (≤300 words) + a one-line offer to save the full note. Never create a file the user did not ask for unless auto-promotion applies or the depth defaults to a file (`deep`, `deeper`, `max`); for `deep`+ the file/workspace is created only after the grilling gate (`references/grilling.md`).
 6. **Skill research** — a skill idea, prior-art scan, similar-skills question, improvement to an existing skill or draft `SKILL.md` → saved prior-art note at `research/<slug>-prior-art.md` with a draft `SKILL.md` in section 8, plus a short chat reply (path, takeaways, verdict, next steps). Standard depth unless an exhaustive survey is asked; `deep`+ still passes the grilling gate. Draft only unless the user asked to build the skill. An explicit chat-only request delivers the same sections and draft in chat with no file. Full workflow: `references/skill-research.md`.
 
-**Clarifying question rule:** for `quick`, `light` and `standard`, ask **at most one** question, only when guessing wrong would waste real work or produce the wrong artifact (for example, “research the market for X” could mean a two-minute scan or a multi-wave study). Offer a recommended default; otherwise infer, state the assumption in one line and proceed. For `deep`, `deeper` and `max`, grilling replaces this rule: interview the user in frontier rounds and confirm the decision sheet before research starts (`references/grilling.md`).
+**Clarifying question rule:** for `quick`, `light` and `standard`, ask **at most one** question, only when guessing wrong would waste real work or produce the wrong artifact (for example, “research the market for X” could mean a two-minute scan or a multi-wave study). Offer a recommended default; otherwise infer, state the assumption in one line and proceed. For `deep`, `deeper` and `max`, grilling replaces this rule: interview the user in frontier rounds and confirm the decision sheet before research starts (`references/grilling.md`). This cap covers up-front contract questions only: the mid-research forked-road confirmation gate (`references/research-method.md` §5) is separate, applies at every tier, and is asked once per fork — never count it against the one-question cap and never skip it because the cap was used.
 
 **Contract line:** write one line when the contract is inferred or non-obvious, both in the file header and briefly at the top of chat (for `deep`+ it is confirmed through the grilling decision sheet):
 
@@ -148,6 +148,28 @@ When the user asks to research a topic **and** plan what to do about it:
 
 See `assets/note-plan-bundle.md`. If the request is only “make a plan”, write the plan file; add a research note only when the research is substantial enough to need its own evidence trail (otherwise put key evidence in the plan's assumptions/sources section).
 
+### Forked road — two separate results
+
+Only after the user explicitly confirms **both** roads at the mid-search fork gate (`references/research-method.md` §5), deliver two separate results in the requested shape — never merge, average or force one shared verdict:
+
+```markdown
+**Two roads — two results**
+
+**Result A — <road A name>:** <standalone answer, its confidence and biggest caveat>.
+**Result B — <road B name>:** <standalone answer, its confidence and biggest caveat>.
+
+## Result A — <road A name>
+<evidence, conflicts, gaps, sources for road A>
+
+## Result B — <road B name>
+<evidence, conflicts, gaps, sources for road B>
+```
+
+- **Chat-only:** both short answers appear, each clearly labelled and standalone, each within its own shape's target length (the reply is naturally about two results long); say once that both results came from the forked road the user chose to follow both ways.
+- **File delivery:** honour a user-named single path with two clearly separated result sections (`## Result A — ...`, `## Result B — ...`), each carrying its own short answer, evidence and sources; otherwise write two clearly named files by default — `research/<slug>-a.md` and `research/<slug>-b.md` — both sharing the metadata header/contract and pointing to each other. Give both paths in chat with both short answers.
+- **Convergence:** if both roads end at the same answer after research, show both results and say plainly that they converge; do not invent a difference to justify the fork.
+- **One road chosen:** deliver the normal single result for that road only; mention the declined road once in Gaps/notes (or the method note for `deep`+) as out of scope, and do not research it.
+
 ## 4. File recipes and naming
 
 | Artifact | Default path | Template |
@@ -159,6 +181,7 @@ See `assets/note-plan-bundle.md`. If the request is only “make a plan”, writ
 | Evidence ledger (standalone) | `research/<slug>-evidence.md` | `assets/claims-ledger.csv` / schema |
 | Short/long split (on request) | `research/<slug>-short.md`, `research/<slug>-long.md` | `assets/research-note.md` |
 | Note + plan bundle | note + plan paths above | `assets/note-plan-bundle.md` |
+| Forked road, both confirmed | `research/<slug>-a.md` + `research/<slug>-b.md` (or the user's named path with two result sections) | `assets/research-note.md` |
 
 - Honour any path the user gives. Follow existing repo conventions first; if there is no `research/` folder, still use it and say so (or use a folder the user names).
 - Read the target file before writing. If it already exists: if it is this research's own draft or an update request, update it; if it is unrelated existing work, do not overwrite — pick an unused suffix such as `-2` or the date and say which path you used.
@@ -234,6 +257,7 @@ Before delivery, check the draft against the request:
 - [ ] Every load-bearing claim has an opened source; citations resolve; dates and versions are present where relevant.
 - [ ] Evidence ledger (when required) uses allowed labels, valid source IDs, ≤25-word excerpts and no placeholders.
 - [ ] For `deep`/`deeper`/`max`: the decision sheet was confirmed (or skip/waiver/unavailable was recorded) before research began; `plan.md` and the method note record the grilling outcome.
+- [ ] Forked roads: a genuine two-road fork was confirmed by the user before either road was pursued (or a non-trigger/non-interactive/waiver path is explained); both-confirmed cases show two clearly separated results, not a merged verdict; the fork is recorded.
 - [ ] `deep`+ files pass `scripts/validate_research.py` (and `--run` if a workspace) with no errors.
 - [ ] Community/video claims keep their labels and dates; not inflated into facts.
 - [ ] Conflicts (with causes), gaps and access limits are stated, not hidden.
