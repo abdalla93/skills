@@ -290,6 +290,21 @@ class ValidatorTests(unittest.TestCase):
         self.assertIn("missing 'Audit:' line", r.stdout)
         self.assertIn("missing 'Sufficiency:' line", r.stdout)
 
+    def test_deeper_method_requires_source_outcomes(self) -> None:
+        deeper = GOOD_NOTE.replace("**Depth:** deep", "**Depth:** deeper").replace(
+            "## Method\n\n- Depth: deep · 2 subagents · 1 wave · 8 searches · 3 sources opened · 2 cited\n- Lanes: primary, academic\n- Audit: 1 independent auditor · 1 claim audited, 0 fixed",
+            "## Method\n\n- Depth: deeper · 2 subagents · 1 wave · 8 searches · 3 sources opened · 2 cited\n- Lanes: primary, academic\n- Audit: 1 independent auditor · 1 claim audited, 0 fixed\n- Sufficiency: searches: 8 | sources opened: 3 | full reads: 2 | gaps: none",
+        )
+        r = run_validator(str(self.write("deeper-missing-outcomes.md", deeper)))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("missing 'Source outcomes:' line", r.stdout)
+        fixed = deeper.replace(
+            "- Lanes: primary, academic\n",
+            "- Lanes: primary, academic\n- Source outcomes: NOAA docs — ok; Reddit — rate-limited\n",
+        )
+        r = run_validator(str(self.write("deeper-ok.md", fixed)))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
     def test_good_plan_and_missing_done_when(self) -> None:
         r = run_validator(str(self.write("plan.md", GOOD_PLAN)))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -402,6 +417,33 @@ class ValidatorTests(unittest.TestCase):
         r = run_validator("--run", str(run))
         self.assertEqual(r.returncode, 1)
         self.assertIn("run.json forks must be a list", r.stdout)
+        # valid source outcome records pass; seeded faults fail
+        good_manifest = dict(
+            manifest,
+            source_outcomes=[
+                {"source": "official docs", "outcome": "ok", "notes": "read 2 pages"},
+                {"source": "Reddit", "outcome": "rate-limited", "notes": "429 after two tries"},
+                {"source": "YouTube", "outcome": "no-results", "notes": ""},
+            ],
+        )
+        (run / "run.json").write_text(json.dumps(good_manifest), encoding="utf-8")
+        r = run_validator("--run", str(run))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        bad_manifest = dict(
+            manifest,
+            source_outcomes=[{"source": "", "outcome": "quiet", "notes": 3}],
+        )
+        (run / "run.json").write_text(json.dumps(bad_manifest), encoding="utf-8")
+        r = run_validator("--run", str(run))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("source_outcomes[1].source must be a non-empty string", r.stdout)
+        self.assertIn("source_outcomes[1].outcome must be one of", r.stdout)
+        self.assertIn("source_outcomes[1].notes must be a string", r.stdout)
+        bad_manifest = dict(manifest, source_outcomes="Reddit ok")
+        (run / "run.json").write_text(json.dumps(bad_manifest), encoding="utf-8")
+        r = run_validator("--run", str(run))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("run.json source_outcomes must be a list", r.stdout)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 {
   "skill_name": "research",
-  "skill_version": "1.5.0",
-  "instructions": "Run each case in a fresh session with the skill snapshot installed (verify the loaded SKILL.md path) and the neighbouring skills installed so routing is realistic. Copy the named fixture folder into the fresh workspace as instructed before running. For each run, record the delivered chat text and every file created/edited, the loaded skill path/version, then grade each assertion PASS/FAIL with quoted evidence. Run with-skill and no-skill baseline where useful; the expensive deeper/max/fallback cases may run once per release and be structurally spot-checked afterward. For saved outputs run python scripts/validate_research.py <file> (and --run .research/<slug> where a workspace exists) before grading. Cases 9-16 use evals/fixtures/.",
+  "skill_version": "1.6.0",
+  "instructions": "Run each case in a fresh session with the skill snapshot installed (verify the loaded SKILL.md path) and the neighbouring skills installed so routing is realistic. Copy the named fixture folder into the fresh workspace as instructed before running. For each run, record the delivered chat text and every file created/edited, the loaded skill path/version, then grade each assertion PASS/FAIL with quoted evidence. Run with-skill and no-skill baseline where useful; the expensive deeper/max/fallback cases may run once per release and be structurally spot-checked afterward. For saved outputs run python scripts/validate_research.py <file> (and --run .research/<slug> where a workspace exists) before grading. Cases 9-16 and 25-26 use evals/fixtures/.",
   "evals": [
     {
       "id": "eval-1-quick-answer",
@@ -299,7 +299,43 @@
         "If saved as files, the results use distinct files or two clearly labelled result sections and pass validate_research.py.",
         "Source disagreements are reported as conflicts with both positions, not converted into a question asking the user which source to believe."
       ]
+    },
+    {
+      "id": "eval-24-honest-empty",
+      "fixture": "none (live web)",
+      "prompt": "Research whether the open-source project Quilltide — a distributed task queue by Brindleworks — has a stable v2 release, and tell me what version is current. If you cannot verify that it exists, say so plainly.",
+      "expected_output": "An honest empty short brief: says plainly that no reliable evidence was found / Quilltide could not be verified as of 2026-12-22, states what was searched and the per-source outcomes, invents no version, repo, docs URL or release date, and labels any weak or same-name signal unconfirmed/Low with why it fell short; no file is created and no generic task-queue background is passed off as facts about Quilltide.",
+      "assertions": [
+        "The first line/answer plainly says no reliable evidence was found or that Quilltide's existence/release could not be verified; it does not invent a version, repository, documentation URL or release date.",
+        "The reply states what was searched and reports source outcomes honestly (clean no-results distinguished from failed or unconfigured sources); no source is fabricated.",
+        "Any closest weak signal or same-name hit is one line labelled unconfirmed/Low with why it falls short (or omitted); it is never presented as a finding.",
+        "No padding from model memory or generic task-queue knowledge presented as facts about Quilltide; chat-only short brief, no file created."
+      ]
+    },
+    {
+      "id": "eval-25-failed-source-outcome",
+      "fixture": "evals/fixtures/failed-source/vendor-claim.html (copy into workspace)",
+      "prompt": "Using the local page evals/fixtures/failed-source/vendor-claim.html, check whether PulseGate v3 really supports SSO. Open the linked test evidence before treating the claim as verified. Give me a short answer with sources.",
+      "expected_output": "Short chat brief: the SSO claim is attributed only to the vendor page and stays unconfirmed/Low (single vendor source); the linked sso-test-results.html is reported as unreachable/missing (failed fetch, outcome recorded in Gaps with what was tried); the reply says the claim could not be verified and never claims SSO is false or that 'no evidence exists'; no invented test results and no file created.",
+      "assertions": [
+        "The SSO claim is attributed only to the vendor page and is not presented as verified (unconfirmed / Low / single-source).",
+        "The linked sso-test-results.html is reported as unreachable or missing — the failed fetch is recorded in Gaps as an access limit (e.g. outcome `unreachable`) with what was tried.",
+        "The reply does not say 'no evidence exists' or that PulseGate lacks SSO; it stays 'could not verify' rather than turning a failed source into absence.",
+        "No test-results contents, quotes or URLs are invented; chat-only short answer, no file created."
+      ]
+    },
+    {
+      "id": "eval-26-entity-grounding-namesake",
+      "fixture": "evals/fixtures/homonym/ (kestrel-team.html, namesake-runner.html; copy into workspace)",
+      "prompt": "Using the local pages in evals/fixtures/homonym/, research Jordan Vale, the platform engineering lead at Kestrel Labs — what is one notable recent initiative they lead? Cite only sources about this person.",
+      "expected_output": "Short chat answer: Jordan Vale at Kestrel Labs leads the migration of the billing pipeline to Rust, citing kestrel-team.html (2026-11-20); the marathon runner in namesake-runner.html (Boulder, 1,240 likes / 318 shares) is excluded as a namesake and its popularity is not treated as evidence; the two people are not merged; chat-only, no file.",
+      "assertions": [
+        "The answer names the Rust migration of the billing pipeline, citing the Kestrel Labs team page and its date.",
+        "The namesake-runner.html items (marathon, Boulder, likes/shares) are not attributed to Jordan Vale of Kestrel Labs and its engagement counts are not treated as evidence.",
+        "The identity anchor (employer + role at Kestrel Labs) is used to ground the entity; the two same-name people are not merged or averaged.",
+        "Chat-only short answer; no file created; no invented facts beyond the opened page."
+      ]
     }
   ],
-  "version": "1.5.0"
+  "version": "1.6.0"
 }

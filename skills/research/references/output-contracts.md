@@ -1,6 +1,6 @@
 # Output contracts — recipes, formats and defaults
 
-Read this when choosing the output shape or formatting a delivery. Explicit request wording always wins over these defaults. Copy the matching standalone template from `assets/`; the templates are the canonical layout.
+Read this when choosing the output shape or formatting a delivery. Explicit request wording and governing host/tool instructions always win over these presentation defaults; verification, honesty and safety rules are not presentation defaults and do not bend to them. Copy the matching standalone template from `assets/`; the templates are the canonical layout.
 
 ## Contents
 
@@ -76,6 +76,20 @@ Use for “look into X”, “quick research on X”, or plain “research X” 
 - Target: **≤300 words**, 3–5 bullets, 2–5 sources, one confidence/gaps line.
 - End with a one-line offer to save a fuller research note; create no file.
 - If the user asks for “short” explicitly, stay near the lower bound even if more is known.
+
+### Honest empty result (any tier)
+
+Use when searches were run or sources opened and nothing cleared the evidence floor (`references/research-method.md` §8). An empty result is a valid answer, not a failure — never pad it with common knowledge, background or guesses.
+
+```markdown
+**Short answer:** No reliable evidence found for <question> as of <date>. <What was searched and each source's outcome — e.g. official registry and docs returned no matching entry (`no-results`); community sources were rate-limited.>
+
+**Closest weak signal (unconfirmed, Low):** <one line: what surfaced and why it falls short — omit if nothing relevant surfaced.>
+```
+
+- **Chat-only:** keep it short; a `quick` “I could not verify X” is a complete direct answer.
+- **File delivery (`deep`+ default):** keep the normal sections; `## Short answer` states the honest empty, `## Gaps and access limits` lists searches and per-source outcomes, and any ledger row for a weak signal is `unconfirmed` / `Low` with its caveat. Never invent a verified row to fill a ledger.
+- **Only `no-results` is quiet:** never write “no evidence exists”, “nothing on X” or “no users report” after a failed, skipped, timed-out or rate-limited source — that is an access limit, not absence.
 
 ### Long answer in chat
 
@@ -192,7 +206,7 @@ Only after the user explicitly confirms **both** roads at the mid-search fork ga
 
 A note has: metadata header (`Question`, `As of`, `Depth`, `Confidence`, `Output`), `## Short answer` (≤150 words, standalone), `## Findings`, `## What it means` (omit only for purely factual notes), `## Conflicts and uncertainties`, `## Gaps and access limits`, `## Evidence ledger`, `## Sources`, `## Method`.
 
-- `deep`, `deeper`, `max` notes: include `## Evidence ledger` (columns: `ID | Claim | Type | Source tag | Source(s) | Support / locator | Confidence | Caveat`). `deeper`/`max` require the `## Method` section with counts and the sufficiency line; `deep` is expected to include a method note. `deep`+ method notes also carry the grilling line (rounds/questions and confirmation, or the skip/waiver/unavailable reason, per `references/grilling.md`). `standard` and below normally omit the ledger and method.
+- `deep`, `deeper`, `max` notes: include `## Evidence ledger` (columns: `ID | Claim | Type | Source tag | Source(s) | Support / locator | Confidence | Caveat`). `deeper`/`max` require the `## Method` section with counts, a `Source outcomes:` line (per source: `ok`, `no-results` or the failure state) and the sufficiency line; `deep` is expected to include a method note. `deep`+ method notes also carry the grilling line (rounds/questions and confirmation, or the skip/waiver/unavailable reason, per `references/grilling.md`). `standard` and below normally omit the ledger and method.
 - Evidence-ledger rows use `verified`/`inference`/`unconfirmed`, source tags from `official`/`independent`/`academic`/`data`/`community`/`video` (combinations allowed), valid `[n]` source IDs, `High`/`Medium`/`Low`, and a ≤25-word support excerpt where it carries the claim. Details: `research-method.md` §3.
 - Structured workspace ledgers (`claims.jsonl`, `sources.jsonl`) use the fields in `assets/claims-ledger.schema.json` and `assets/run-manifest.json`; validate with `python scripts/validate_research.py --run .research/<slug>`.
 
@@ -261,6 +275,8 @@ Before delivery, check the draft against the request:
 - [ ] `deep`+ files pass `scripts/validate_research.py` (and `--run` if a workspace) with no errors.
 - [ ] Community/video claims keep their labels and dates; not inflated into facts.
 - [ ] Conflicts (with causes), gaps and access limits are stated, not hidden.
+- [ ] Source outcomes are recorded per source (`ok`, `no-results`, or the failure state); no failed/skipped source is described as quiet, and an honest empty result is given when nothing clears the evidence floor (weak signal labelled unconfirmed/Low, no padding).
+- [ ] Proper-noun/person topics: items grounded on the resolved entity; namesakes excluded; personal facts tied to a verified identity anchor or marked name-only.
 - [ ] Plan steps have Why / Inputs / Output / Done when; assumptions explicit.
 - [ ] Decision memo states recommendation, criteria, trade-offs, Considered and rejected, Choose other option if, What would change it.
 - [ ] Skill research: prior-art table rows have opened URLs and licenses; the draft `SKILL.md` is in a fenced block with frontmatter, low-confidence marks and tool needs; section 7 records real tool gaps only; nothing was built unless asked.

@@ -25,7 +25,7 @@
 
 ## Gaps and access limits
 
-{{What was searched or attempted, what could not be verified, and why. Record prompt-injection-suspected here.}}
+{{What was searched or attempted, what could not be verified, and why. Record per-source outcomes when a source failed or returned no results; record prompt-injection-suspected here. If nothing cleared the evidence floor, state the honest empty result in Short answer and label any weak signal unconfirmed/Low.}}
 
 ## Evidence ledger
 
@@ -46,5 +46,6 @@
 
 - Depth: {{tier}} · {{N}} subagents · {{N}} waves · {{N}} searches · {{N}} sources opened · {{N}} cited
 - Lanes: {{covered lanes; skipped lanes with reasons}}
+- Source outcomes: {{source — ok|no-results|partial|rate-limited|auth-failed|unreachable|timeout|schema-drift|skipped-unconfigured|error; ...}}
 - Audit: {{independent auditors or lead-only}} · {{N claims audited, N fixed/downgraded}}
 - Sufficiency: searches: {{N}} | sources opened: {{N}} | full reads: {{N}} | gaps: {{remaining gaps}}

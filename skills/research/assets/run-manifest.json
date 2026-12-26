@@ -25,6 +25,13 @@
       "notes": "{{user answer; if unavailable/waived, road kept and why}}"
     }
   ],
+  "source_outcomes": [
+    {
+      "source": "{{source or lane, e.g. Reddit / X / official docs}}",
+      "outcome": "{{ok | no-results | partial | rate-limited | auth-failed | unreachable | timeout | schema-drift | skipped-unconfigured | error}}",
+      "notes": "{{what was tried / confidence effect; empty if ok}}"
+    }
+  ],
   "status": "in-progress",
   "waves": [
     {"wave": 1, "status": "pending", "lanes": []},
