@@ -21,7 +21,7 @@ Read this when the request is the `skill` result form: researching a new or impr
 - **Default path:** `research/<topic-slug>-prior-art.md`. Follow the repo's convention if it keeps research notes elsewhere; read an existing file before touching it and never clobber earlier notes (use a `-2`/date suffix and say which path).
 - **Default depth:** `standard`. Use `deep`, `deeper` or `max` only for an exhaustive survey or when the user asks; the normal grilling gate and `.research/<slug>/` workspace then apply, and the prior-art note is the deliverable.
 - **Draft only:** do not create `skills/<name>/`, edit the README or change an existing skill unless the user asked you to build the skill, not just research it. If they did ask to build it, do that only after the note passes the final gate.
-- **Topic and goal:** take both from the request. If the topic is clear but the goal is genuinely ambiguous (two different skills would satisfy it), ask one question; otherwise state the assumption in the note.
+- **Topic and goal:** take both from the request. If the topic is clear but the goal is genuinely ambiguous before search (two different skills would satisfy it), ask one question; otherwise state the assumption in the note. If prior-art or source search later opens two genuinely viable, materially different skill directions that would produce different drafts, apply the forked-road gate in `references/research-method.md` §5 — ask whether to pursue both (two separate results) or which one.
 - **As-of date:** today; write in the language of the request.
 
 ## 2. Frame the skill research

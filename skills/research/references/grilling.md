@@ -2,7 +2,7 @@
 
 Read this before any `deep`, `deeper` or `max` run. Grilling settles the research brief with the user before the tier's budget is spent. It adapts Matt Pocock's `grill-me` / `grilling` interview: map the decisions as a design tree, ask the whole **frontier** in rounds, give a recommended answer for every question, look up facts yourself, and act only after the user confirms the shared decision sheet.
 
-`quick`, `light` and `standard` do not grill; they keep the one-clarifying-question rule in `output-contracts.md`.
+`quick`, `light` and `standard` do not grill; they keep the one-clarifying-question rule in `output-contracts.md`, plus the mid-research forked-road gate in `research-method.md` §5, which applies at every tier.
 
 ## Contents
 
@@ -82,6 +82,8 @@ Only after the token: proceed to frame the question, write the decision sheet in
 
 **`max`:** proposing `max` in the decision sheet and receiving the go-ahead token counts as the explicit trigger/confirmation `max` requires; never move to `max` without it.
 
+**Mid-research forks:** grilling settles the brief; it cannot pre-answer forks that only evidence reveals. If search later opens two genuinely viable, materially different roads that would lead to different results, stop and ask the user whether to follow both (two separate results) or which road to take — a fresh confirmation for that fork. Record the question and choice in `plan.md`/`run.json` (`forks`) and the method note, and see `research-method.md` §5 for what is (and is not) a fork. A grilling waiver settles the brief only; the fork gate still applies unless the user explicitly waived all further questions or the run is non-interactive.
+
 ## 5. Record the outcome
 
 - **File runs (`deep`+ default):** create `.research/<slug>/` only after the gate (or the recorded waiver/skip/unavailable path). `plan.md` starts with `## Decision sheet` — every question, chosen answer, open items and assumptions — then the contract, governing question, sub-questions, lanes and stop conditions. Add a `grilling` object to `run.json` with `status` (`confirmed` | `waived` | `skipped` | `unavailable`), `rounds`, `questions`, `confirmed` (`YYYY-MM-DD` or empty) and `notes`.
@@ -139,6 +141,7 @@ Open items: none.
 - Starting searches, subagents, files or a workspace before the confirmation token (or recorded waiver/skip/unavailable path).
 - Skipping the decision sheet, or treating a per-question answer as the go-ahead.
 - Re-asking settled decisions; ignoring a revision or a waiver; grinding on decisions that do not change the research.
+- Silently taking one side of a mid-research fork, blending both, or researching both without asking; treating a source conflict as a fork; or claiming the fork gate was unavailable/waived in an interactive chat to avoid asking.
 - Claiming `confirmed` for a self-grill, or `unavailable` in an interactive chat to dodge asking.
 
 **Done when:** the frontier is empty, the decision sheet is restated (or skip/waiver/non-interactive status recorded), an explicit go-ahead token was received unless a skip/waiver/unavailable path applied, and the outcome is recorded in `plan.md` and the method note.

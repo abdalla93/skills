@@ -16,6 +16,15 @@
     "confirmed": "{{YYYY-MM-DD or empty}}",
     "notes": "{{decision sheet in plan.md; skip/waiver reason}}"
   },
+  "forks": [
+    {
+      "asked": "{{YYYY-MM-DD}}",
+      "road_a": "{{short road A label}}",
+      "road_b": "{{short road B label}}",
+      "decision": "{{both | a | b | other | unavailable | waived}}",
+      "notes": "{{user answer; if unavailable/waived, road kept and why}}"
+    }
+  ],
   "status": "in-progress",
   "waves": [
     {"wave": 1, "status": "pending", "lanes": []},
