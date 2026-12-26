@@ -54,7 +54,7 @@ Run 2–3 different queries (platform name, data domain, vendor) and open the be
 
 1. **Official MCP Registry** — `https://registry.modelcontextprotocol.io`. Read-only, no key: `GET https://registry.modelcontextprotocol.io/v0.1/servers?search=<term>&version=latest`. Search matches server names only; the registry verifies namespace ownership, not code or safety, and is in preview.
 2. **GitHub** — `"mcp server" <topic>`, `<vendor> mcp server`, `mcp-server-<topic>`. Check org ownership and repo activity; the vendor's own org beats a community fork.
-3. **Directories for breadth** — Glama (`glama.ai/mcp/servers`), mcp.so (`mcp.so`), PulseMCP (`pulsemcp.com`), awesome-mcp-servers lists on GitHub. Smithery (`smithery.ai`) is directory-only since its hosted connection layer shut down on 31 Oct 2026. Listings, counts, ranks and letter grades are leads, not vetting.
+3. **Directories for breadth** — Glama (`glama.ai/mcp/servers`), mcp.so (`mcp.so`), PulseMCP (`pulsemcp.com`), and the community `punkpeye/awesome-mcp-servers` list (https://github.com/punkpeye/awesome-mcp-servers, MIT). Smithery (`smithery.ai`) is directory-only since its hosted connection layer shut down on 31 Oct 2026. Directory entries, counts, ranks, stars, badges and letter grades are leads, not vetting — open the server's own repo/README and verify per §4.
 4. **Vendor docs** — search `<product> MCP server` or read the product's developer docs. A first-party server beats a community wrapper when both exist.
 5. **Host connector directory**, if the host has one.
 

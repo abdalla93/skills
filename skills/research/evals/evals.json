@@ -1,6 +1,6 @@
 {
   "skill_name": "research",
-  "skill_version": "1.4.0",
+  "skill_version": "1.5.0",
   "instructions": "Run each case in a fresh session with the skill snapshot installed (verify the loaded SKILL.md path) and the neighbouring skills installed so routing is realistic. Copy the named fixture folder into the fresh workspace as instructed before running. For each run, record the delivered chat text and every file created/edited, the loaded skill path/version, then grade each assertion PASS/FAIL with quoted evidence. Run with-skill and no-skill baseline where useful; the expensive deeper/max/fallback cases may run once per release and be structurally spot-checked afterward. For saved outputs run python scripts/validate_research.py <file> (and --run .research/<slug> where a workspace exists) before grading. Cases 9-16 use evals/fixtures/.",
   "evals": [
     {
@@ -301,5 +301,5 @@
       ]
     }
   ],
-  "version": "1.4.0"
+  "version": "1.5.0"
 }
