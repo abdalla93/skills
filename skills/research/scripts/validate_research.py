@@ -33,6 +33,19 @@ TIERS = ("quick", "light", "standard", "deep", "deeper", "max")
 TYPES = {"verified", "inference", "unconfirmed"}
 CONFIDENCES = {"High", "Medium", "Low"}
 SOURCE_TAGS = {"official", "independent", "academic", "data", "community", "video"}
+SOURCE_OUTCOMES = (
+    "ok",
+    "no-results",
+    "partial",
+    "rate-limited",
+    "auth-failed",
+    "unreachable",
+    "timeout",
+    "schema-drift",
+    "skipped-unconfigured",
+    "error",
+)
+SOURCE_OUTCOME_LIST = "/".join(SOURCE_OUTCOMES)
 TAG_SPLIT = re.compile(r"\s*(?:\+|/|,|&|\band\b)\s*", re.I)
 DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 URL_RE = re.compile(r"https?://[^\s<>)\]]+")
@@ -321,6 +334,8 @@ def validate_method(text: str, depth: str | None, errors: list[str], warnings: l
             warnings.append("method note has no 'sources cited' count")
         if not re.search(r"Lanes?\s*:", sec, re.I):
             errors.append("method note is missing 'Lanes:' line (covered/skipped lanes)")
+        if not re.search(r"Source outcomes?\s*:", sec, re.I):
+            errors.append("method note is missing 'Source outcomes:' line (per-source outcomes)")
         if not re.search(r"Audit\s*:", sec, re.I):
             errors.append("method note is missing 'Audit:' line")
         if not re.search(r"Sufficiency\s*:", sec, re.I):
@@ -590,7 +605,7 @@ def check_links(sources: dict[int, str], errors: list[str], warnings: list[str])
                 req = urllib.request.Request(
                     url,
                     method="GET",
-                    headers={"User-Agent": "research-skill-validator/1.4 (link status only)"},
+                    headers={"User-Agent": "research-skill-validator/1.6 (link status only)"},
                 )
                 with urllib.request.urlopen(req, timeout=12) as resp:
                     status = getattr(resp, "status", None) or resp.getcode()
@@ -760,6 +775,23 @@ def validate_run(run_dir: Path) -> tuple[list[str], list[str], dict[str, Any]]:
                     val = fork.get(key)
                     if not isinstance(val, str) or not val.strip():
                         errors.append(f"run.json forks[{i}].{key} must be a non-empty string")
+    source_outcomes = manifest.get("source_outcomes")
+    if source_outcomes is not None:
+        if not isinstance(source_outcomes, list):
+            errors.append("run.json source_outcomes must be a list")
+        else:
+            for i, row in enumerate(source_outcomes, 1):
+                if not isinstance(row, dict):
+                    errors.append(f"run.json source_outcomes[{i}] must be an object")
+                    continue
+                src = row.get("source")
+                if not isinstance(src, str) or not src.strip():
+                    errors.append(f"run.json source_outcomes[{i}].source must be a non-empty string")
+                if row.get("outcome") not in SOURCE_OUTCOMES:
+                    errors.append(f"run.json source_outcomes[{i}].outcome must be one of {SOURCE_OUTCOME_LIST}")
+                notes = row.get("notes")
+                if notes is not None and not isinstance(notes, str):
+                    errors.append(f"run.json source_outcomes[{i}].notes must be a string")
     counts = manifest.get("counts")
     if isinstance(counts, dict):
         for key in ("subagents", "searches", "sources_opened", "sources_cited"):

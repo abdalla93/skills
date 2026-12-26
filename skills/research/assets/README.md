@@ -12,7 +12,7 @@ Copy the matching file for the output shape; replace every `{{PLACEHOLDER}}` mar
 | `note-plan-bundle.md` | Assembly guide for a research note + derived plan pair |
 | `claims-ledger.csv` | CSV header/example for the structured claim ledger |
 | `claims-ledger.schema.json` | Field/enum documentation for `claims.jsonl` and `sources.jsonl` |
-| `run-manifest.json` | `run.json` template for a resumable `deep`+ workspace, including the `grilling` outcome and optional `forks` records |
+| `run-manifest.json` | `run.json` template for a resumable `deep`+ workspace, including the `grilling` outcome, optional `forks` records and `source_outcomes` |
 
 Notes:
 
@@ -22,3 +22,5 @@ Notes:
 - `support_excerpt` must be ≤25 words; for `verified` claims it is required in `claims.jsonl`.
 - `deep`/`deeper`/`max` notes require the evidence ledger; `deeper`/`max` also require the Method section with counts and the sufficiency line. `deep`+ notes and workspaces record the grilling outcome (`plan.md` starts with the confirmed `## Decision sheet`; `run.json` has the `grilling` object).
 - `forks` is optional: delete the template entry when no two-road fork occurred. When one did, keep one object per fork with `asked` (YYYY-MM-DD), `road_a`, `road_b`, `decision` (`both` | `a` | `b` | `other` | `unavailable` | `waived`) and `notes`; add the matching fork line to the method note and the choice to `plan.md` (`## Fork decisions`).
+- `source_outcomes` records one object per source/lane consulted: `source` (non-empty), `outcome` (`ok` | `no-results` | `partial` | `rate-limited` | `auth-failed` | `unreachable` | `timeout` | `schema-drift` | `skipped-unconfigured` | `error`) and optional `notes`. Only `no-results` is a clean zero; mirror the summary in the method note's `Source outcomes:` line.
+- **Honest empty:** if nothing clears the evidence floor, keep the normal sections, state the honest empty in `## Short answer`, list searches and outcomes in Gaps, and mark any weak signal `unconfirmed` / `Low` — never invent a verified row.
