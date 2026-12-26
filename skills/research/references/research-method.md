@@ -88,6 +88,15 @@ A prompt-level rule is not a security boundary, but the skill must still encode 
 - **Retry budget:** at most one retry or fallback ladder per source; if it still fails, record the access limit and continue through public alternatives.
 - **Date grounding:** every “current” claim is as of the as-of date; check publication/update dates and version numbers; prefer the original official page over a search snippet or translated summary.
 
+### Curated lists — only when the topic needs them
+
+- **When useful:** a software, tooling or ecosystem question needs a map of options, alternatives or resources (self-hosted apps, a framework's tooling, a language's libraries, agent skills). For an MCP tool gap, use `punkpeye/awesome-mcp-servers` with `mcp-sourcing.md`; do not force a list lookup when the topic is factual, historical or scientific.
+- **Where to look:** open `sindresorhus/awesome` (https://github.com/sindresorhus/awesome) and follow the matching topic list's own README; for MCP servers open `punkpeye/awesome-mcp-servers` (https://github.com/punkpeye/awesome-mcp-servers).
+- **Leads, never evidence:** a list only tells you which candidates exist. Open each cited entry's own repo, docs, release page, pricing page or `SKILL.md` for every load-bearing claim. Inclusion, ordering, stars, badges and “official” marks are not proof of quality, safety, maintenance or endorsement; absence from a list is not proof no tool exists.
+- **Check freshness and fit:** note the list's last update and whether entries still match the topic, version and date; skip stale or out-of-scope entries rather than citing the list's description.
+- **Licenses:** check the list's and entry's license before copying wording (checked 2026-12-26: `sindresorhus/awesome` is CC0-1.0, `punkpeye/awesome-mcp-servers` is MIT; individual lists vary).
+- **Budget:** a list lookup counts as a search/page open in the tier cap; use it only when it saves work, not on every run.
+
 ### Forked roads — ask the user before choosing
 
 Search sometimes surfaces two genuinely viable, materially different roads that would lead to different results — for example two live versions or regimes a question could apply to, two defensible interpretations of the question, or two distinct approaches whose evidence leads to different recommendations. When that happens, the user chooses the road; do not pick silently, blend the two or research both by default.
