@@ -9,6 +9,13 @@
     "as_of": "{{YYYY-MM-DD}}",
     "language": "{{en}}"
   },
+  "grilling": {
+    "status": "{{confirmed | waived | skipped | unavailable}}",
+    "rounds": 0,
+    "questions": 0,
+    "confirmed": "{{YYYY-MM-DD or empty}}",
+    "notes": "{{decision sheet in plan.md; skip/waiver reason}}"
+  },
   "status": "in-progress",
   "waves": [
     {"wave": 1, "status": "pending", "lanes": []},

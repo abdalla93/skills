@@ -1,6 +1,6 @@
 # Depth tiers, waves and subagent briefs
 
-Read this before any `deep`, `deeper` or `max` run. This file is canonical for subagent ceilings, waves, search caps, concurrency, timeouts, workspace and briefs. Budgets are authorisation ceilings, never quotas: stop at saturation and never pad with low-value searches or sources.
+Read this before any `deep`, `deeper` or `max` run. This file is canonical for subagent ceilings, waves, search caps, concurrency, timeouts, workspace and briefs. Budgets are authorisation ceilings, never quotas: stop at saturation and never pad with low-value searches or sources. Every `deep`+ run also starts with the grilling gate in `references/grilling.md`.
 
 ## Contents
 
@@ -23,6 +23,8 @@ Read this before any `deep`, `deeper` or `max` run. This file is canonical for s
 | `deeper` | “Go deeper”, “really thorough”, “include Reddit/YouTube takes”, “what do real users say?” | Wave 1 ≤6, wave 2 ≤3 (total ≤9) | 2 | 45 searches, 15–25 sources opened | Primary + systematic community/video lanes + counter-evidence | Full note + evidence table + method note + short chat version |
 | `max` | “Exhaustive”, “deepest possible”, “no stone unturned”, “go all out” (explicit trigger or confirmation) | Wave 1 ≤10, wave 2 ≤5, wave 3 ≤2 (≤17 research agents; final auditors separate) | 3 | 100 searches, 25–50+ sources opened | All applicable lanes: primary, academic, community, video (YouTube, Bilibili), regional/non-English, critical, data | Dossier + evidence ledger + method/access appendix + short chat version; optional derived plan/memo |
 
+**Grilling gate (`deep`, `deeper`, `max`):** before any search (beyond small grilling fact lookups, which count against the team cap), subagent, output file or workspace, the lead grills the brief in frontier rounds and gets an explicit go-ahead on the decision sheet — or records a skip, waiver or non-interactive self-grill as defined in `references/grilling.md`. `quick`, `light` and `standard` keep the one-clarifying-question rule instead.
+
 **Hard caps** (any exception needs explicit user approval and a note in `run.json` / the method note):
 
 - **Concurrency:** at most **5 research subagents running at once** (or the host’s lower limit).
@@ -38,10 +40,11 @@ Read this before any `deep`, `deeper` or `max` run. This file is canonical for s
 ## 2. Trigger, confirmation and fan-out gate
 
 - Move up a tier on explicit depth words, or when the user names source types (“check Reddit”, “see what YouTube says”, “look at Bilibili”).
-- **Never jump to `max` silently.** It needs an explicit trigger or one confirmation question on a clearly high-stakes request: “Deep dive or exhaustive (multi-wave, community + video lanes)?” Offer a recommended default.
+- **Grill before spending (Step 2):** for `deep`, `deeper` and `max`, run the grilling rounds and confirmation gate in `references/grilling.md` before launching anything; if the user waives grilling, the brief is already fully specified, or the run is non-interactive, record that path and proceed per `grilling.md`. The confirmed decision sheet is the contract.
+- **Never jump to `max` silently.** It needs an explicit trigger or confirmation: either the user's words ask for it, the decision sheet proposes `max` and receives the go-ahead token, or one confirmation question on a clearly high-stakes request offers it with a recommended default.
 - If the user asks for a higher tier than the question warrants, honour the tier but focus extra capacity on counter-evidence, community experience and edge cases — not on padding easy areas. If a tier is too costly for the context, say which tier you actually ran and what was cut; never claim a tier you did not run.
 - **Fan-out gate before headcount:** subagent ceilings are authorisation limits, not targets. Start broad topics with 3–5 parallel lanes and add a worker only for an independent uncovered area; `deep` may use a single lead for a tightly coupled or single-facet question. Follow-up waves come from documented gaps/conflicts and may use **zero** workers — unused budget is success. For coherence-critical work, use one lead with many tool calls even at `deeper`/`max`.
-- **Budget card:** before launching `deeper` or `max`, print one line in chat: tier · wave ceilings · research-subagent cap · team search cap · output shape/path · cost risk. If a cap is reached before coverage, deliver a partial result with explicit gaps and state which tier was completed; never relabel it `max`.
+- **Budget card:** for `deeper` or `max`, put one line in the grilling decision sheet: tier · wave ceilings · research-subagent cap · team search cap · output shape/path · cost risk. If grilling was skipped, waived or unavailable, print that line in chat before launching. If a cap is reached before coverage, deliver a partial result with explicit gaps and state which tier was completed; never relabel it `max`.
 - Partition lane scopes (questions and source surfaces) explicitly in every brief to prevent duplicate work; record each lane’s owner in `run.json`.
 
 ## 3. Tier playbooks
@@ -64,7 +67,8 @@ Read this before any `deep`, `deeper` or `max` run. This file is canonical for s
 
 ### `deep`
 
-- **Default output is a file:** note + evidence table + standalone short chat version, plus a brief method note. Only if the user explicitly asks for chat-only: no file/workspace, compact evidence in the reply.
+- **Grill first:** confirm the decision sheet (or record a skip/waiver/non-interactive path) before any search, subagent or file; the confirmed brief seeds Step 3 framing and `.research/<slug>/plan.md`. Usually 1–3 rounds.
+- **Default output is a file:** note + evidence table + standalone short chat version, plus a brief method note. Only if the user explicitly asks for chat-only: no file/workspace, compact evidence in the reply (the decision sheet stays in the conversation).
 - **1 wave + optional gap-fill:** 1–4 subagents, usually 2–4 for separable areas; if no separable area, the lead researches alone with multiple tool calls. Each brief gets 3–6 questions and a 5–8 search cap (opens pages).
 - If wave 1 leaves a load-bearing gap or surprising claim, re-brief **at most one** gap-fill worker (or do it yourself) with a sharper question.
 - Lead verifies load-bearing claims, spot-checks the rest, builds the evidence table and runs the final audit with **1 independent auditor** on load-bearing claims and short/long consistency.
@@ -73,6 +77,8 @@ Read this before any `deep`, `deeper` or `max` run. This file is canonical for s
 ### `deeper`
 
 Use for experience-driven or multi-angle questions where official docs alone are not enough. Default output is a file.
+
+- **Grill first:** confirm the decision sheet — including the budget-card line — before Wave 1; record the grilling outcome in `run.json` and the method note.
 
 **Wave 1 — parallel fan-out (ceiling 6; start 3–5).**
 
@@ -98,6 +104,8 @@ Use for experience-driven or multi-angle questions where official docs alone are
 ### `max` (exhaustive)
 
 Use only on explicit request or confirmation. `max` is a small research team, not “deeper with more searches”.
+
+- **Grill first and confirm `max` explicitly:** the decision sheet must name `max`, its budget-card line and the requested lanes; the go-ahead token is the explicit confirmation `max` requires. Record it in `run.json` and the method note.
 
 **Wave 1 — broad lane fan-out (ceiling 10; start 3–5, add up to 10 only for independent lanes).**
 
@@ -147,8 +155,8 @@ For `deep`, `deeper` and `max` runs that produce a file, create a local run dire
 
 ```text
 .research/<slug>/
-  plan.md                 # contract, governing question, sub-questions, lanes, stop conditions
-  run.json                # manifest: contract, depth, wave status, counts, audit (see assets/run-manifest.json)
+  plan.md                 # confirmed decision sheet, contract, governing question, sub-questions, lanes, stop conditions
+  run.json                # manifest: contract, grilling, depth, wave status, counts, audit (see assets/run-manifest.json)
   claims.jsonl            # one claim per line: id, claim, type, source_tag, source_ids, locator, support_excerpt (<=25 words), confidence, caveat
   sources.jsonl           # one opened source per line: id, title, url, publisher, date, accessed, source_tag, notes
   wave-1/<lane>.md        # full structured findings written by each worker
@@ -157,6 +165,7 @@ For `deep`, `deeper` and `max` runs that produce a file, create a local run dire
   audit/                  # validator result and independent auditor verdicts
 ```
 
+- **Created after the gate:** the workspace and any output file start only after the grilling confirmation (or a recorded skip/waiver/unavailable path); grilling writes nothing. `plan.md` opens with `## Decision sheet` (every question, chosen answer, open items and assumptions) copied from the confirmed sheet; `run.json` carries `grilling: {status, rounds, questions, confirmed, notes}`.
 - **Subagent handoff:** the brief names the exact lane file. The worker writes its full structured return there and replies only with the file path, a ≤10-line summary, counts (searches, sources opened) and access limits. It never returns the whole report in its final message. This avoids the “game of telephone” and keeps the lead’s context clean.
 - **Checkpoints:** after each wave, update `run.json` (`waves[].status`, `counts`, gaps). A resumed run reads `plan.md`, `run.json`, `claims.jsonl`, `sources.jsonl` and wave files; it runs only missing/pending lanes instead of restarting.
 - **Validation:** run `python scripts/validate_research.py --run .research/<slug>` before synthesis; it checks the manifest, wave dirs, `sources.jsonl` and `claims.jsonl` fields, allowed labels, source-ID resolution and 25-word excerpts.
@@ -177,6 +186,7 @@ QUESTIONS TO ANSWER:
 - <specific sub-question>
 ...
 CONTEXT: <1–3 lines: audience, as-of date, what is known from earlier waves, what is still missing>.
+CONFIRMED BRIEF: <confirmed governing question, scope/out-of-scope, reader/decision, stopping bar and any grilling decisions that constrain this lane>.
 SOURCE LANES: <primary / academic / community / video / regional / critical / data>. Label community/video claims as experience or opinion, check dates/versions, triangulate before calling a claim established.
 OUTPUT FILE: <workspace>/wave-<N>/<lane>.md — write your full structured return here. Do not edit other repo files.
 SEARCH BUDGET: hard cap <5–8 | 8–12> searches total; stop and return partial verified findings plus remaining gaps when the budget is reached. Do not loop or pad.
@@ -230,7 +240,7 @@ Use the final-auditor brief in `research-method.md`, scoped to the draft after `
 
 ## 6. Budget accounting and saturation
 
-- Count and record in `run.json` and the method note: subagents used, waves, searches run, pages/threads/videos opened, sources cited, access limits hit, and worker partial returns. Report real counts; if estimated, say so.
+- Count and record in `run.json` and the method note: the grilling outcome (status, rounds, questions, confirmation date), subagents used, waves, searches run, pages/threads/videos opened, sources cited, access limits hit, and worker partial returns. Report real counts; if estimated, say so.
 - **Stop at saturation** — canonical checklist in `research-method.md` § “Stopping rules”. If one sub-question consumes more than about a third of the tier’s budget without resolving, cap it, mark it unknown, and move on.
 - A skipped lane is recorded with the reason (`no relevant videos found`, `no non-English coverage exists`, `not applicable to a pure standards question`). Never claim a lane was searched when it was not.
 - The method note includes the sufficiency line: `searches: N | sources opened: M | full reads: K | gaps: ...`.
@@ -239,6 +249,7 @@ Use the final-auditor brief in `research-method.md`, scoped to the draft after `
 
 When subagents are not available:
 
+- Grilling still applies (it is lead ↔ user); if the run is non-interactive, use the self-grill fallback in `grilling.md` and record it.
 - Run the same wave structure sequentially yourself, using the same briefs as checklists.
 - Keep the same source-lane expectations (community, video, counter-evidence) for `deeper`/`max`, but expect fewer searches and say so.
 - Write `no subagents used — sequential fallback` in the method note and `lead-only audit` for the audit line. Never report imaginary subagent counts.

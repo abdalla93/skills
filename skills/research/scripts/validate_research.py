@@ -635,6 +635,17 @@ def validate_run(run_dir: Path) -> tuple[list[str], list[str], dict[str, Any]]:
             warnings.append(f"wave numbers are not a clean 1..N run: {nums}")
     elif waves is not None:
         errors.append("run.json waves must be a list")
+    grilling = manifest.get("grilling")
+    if grilling is not None:
+        if not isinstance(grilling, dict):
+            errors.append("run.json grilling must be an object")
+        else:
+            if grilling.get("status") not in {"confirmed", "waived", "skipped", "unavailable"}:
+                errors.append("run.json grilling.status must be confirmed/waived/skipped/unavailable")
+            for key in ("rounds", "questions"):
+                val = grilling.get(key, 0)
+                if not isinstance(val, int) or isinstance(val, bool) or val < 0:
+                    errors.append(f"run.json grilling.{key} must be a non-negative integer")
     counts = manifest.get("counts")
     if isinstance(counts, dict):
         for key in ("subagents", "searches", "sources_opened", "sources_cited"):

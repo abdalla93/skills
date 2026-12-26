@@ -28,11 +28,11 @@ Read this when choosing the output shape or formatting a delivery. Explicit requ
 2. **Explicit depth words** — “quick”, “thorough”, “deep dive”, “go deeper”, “exhaustive”, community/video source requests.
 3. **The job** — factual check vs learning vs decision vs action; plan requests yield a plan; comparison requests yield a recommendation.
 4. **Size auto-promotion** — if the answer would run past roughly 600–800 words or cover 4+ independent questions, write a research note and keep the chat reply short, unless the user explicitly asked for a long chat answer.
-5. **Defaults** — plain “research X” → chat short brief (≤300 words) + a one-line offer to save the full note. Never create a file the user did not ask for unless auto-promotion applies or the depth defaults to a file (`deep`, `deeper`, `max`).
+5. **Defaults** — plain “research X” → chat short brief (≤300 words) + a one-line offer to save the full note. Never create a file the user did not ask for unless auto-promotion applies or the depth defaults to a file (`deep`, `deeper`, `max`); for `deep`+ the file/workspace is created only after the grilling gate (`references/grilling.md`).
 
-**Clarifying question rule:** ask **at most one** question, only when guessing wrong would waste real work or produce the wrong artifact (for example, “research the market for X” could mean a two-minute scan or a multi-wave study). Offer a recommended default; otherwise infer, state the assumption in one line and proceed.
+**Clarifying question rule:** for `quick`, `light` and `standard`, ask **at most one** question, only when guessing wrong would waste real work or produce the wrong artifact (for example, “research the market for X” could mean a two-minute scan or a multi-wave study). Offer a recommended default; otherwise infer, state the assumption in one line and proceed. For `deep`, `deeper` and `max`, grilling replaces this rule: interview the user in frontier rounds and confirm the decision sheet before research starts (`references/grilling.md`).
 
-**Contract line:** write one line when the contract is inferred or non-obvious, both in the file header and briefly at the top of chat:
+**Contract line:** write one line when the contract is inferred or non-obvious, both in the file header and briefly at the top of chat (for `deep`+ it is confirmed through the grilling decision sheet):
 
 ```text
 Output: research/foo.md + short chat summary · Depth: deep · As of YYYY-MM-DD
@@ -98,7 +98,7 @@ Use when the user asks for depth, explanation or detail but wants it in chat (�
 
 - Target: **500–1200 words** unless the user names a length.
 - If the material would exceed that range or needs many tables/sources, say so and save a note file with the short version in chat (unless the user insists on everything in chat).
-- For an explicitly chat-only `deep`+ request, honour it: no file or workspace; keep the evidence compact (e.g. a compact evidence table or claim/source pairs) and still include conflicts, gaps and sources.
+- For an explicitly chat-only `deep`+ request, honour it: no file or workspace; keep the evidence compact (e.g. a compact evidence table or claim/source pairs) and still include conflicts, gaps and sources. The grilling gate still applies, with the decision sheet kept in the conversation.
 
 ## 3. Layered recipes
 
@@ -167,7 +167,7 @@ See `assets/note-plan-bundle.md`. If the request is only “make a plan”, writ
 
 A note has: metadata header (`Question`, `As of`, `Depth`, `Confidence`, `Output`), `## Short answer` (≤150 words, standalone), `## Findings`, `## What it means` (omit only for purely factual notes), `## Conflicts and uncertainties`, `## Gaps and access limits`, `## Evidence ledger`, `## Sources`, `## Method`.
 
-- `deep`, `deeper`, `max` notes: include `## Evidence ledger` (columns: `ID | Claim | Type | Source tag | Source(s) | Support / locator | Confidence | Caveat`). `deeper`/`max` require the `## Method` section with counts and the sufficiency line; `deep` is expected to include a method note. `standard` and below normally omit the ledger and method.
+- `deep`, `deeper`, `max` notes: include `## Evidence ledger` (columns: `ID | Claim | Type | Source tag | Source(s) | Support / locator | Confidence | Caveat`). `deeper`/`max` require the `## Method` section with counts and the sufficiency line; `deep` is expected to include a method note. `deep`+ method notes also carry the grilling line (rounds/questions and confirmation, or the skip/waiver/unavailable reason, per `references/grilling.md`). `standard` and below normally omit the ledger and method.
 - Evidence-ledger rows use `verified`/`inference`/`unconfirmed`, source tags from `official`/`independent`/`academic`/`data`/`community`/`video` (combinations allowed), valid `[n]` source IDs, `High`/`Medium`/`Low`, and a ≤25-word support excerpt where it carries the claim. Details: `research-method.md` §3.
 - Structured workspace ledgers (`claims.jsonl`, `sources.jsonl`) use the fields in `assets/claims-ledger.schema.json` and `assets/run-manifest.json`; validate with `python scripts/validate_research.py --run .research/<slug>`.
 
@@ -226,6 +226,7 @@ Before delivery, check the draft against the request:
 - [ ] The short version is standalone and agrees with the long version.
 - [ ] Every load-bearing claim has an opened source; citations resolve; dates and versions are present where relevant.
 - [ ] Evidence ledger (when required) uses allowed labels, valid source IDs, ≤25-word excerpts and no placeholders.
+- [ ] For `deep`/`deeper`/`max`: the decision sheet was confirmed (or skip/waiver/unavailable was recorded) before research began; `plan.md` and the method note record the grilling outcome.
 - [ ] `deep`+ files pass `scripts/validate_research.py` (and `--run` if a workspace) with no errors.
 - [ ] Community/video claims keep their labels and dates; not inflated into facts.
 - [ ] Conflicts (with causes), gaps and access limits are stated, not hidden.
