@@ -90,7 +90,7 @@ class ParityTests(unittest.TestCase):
         self.assertEqual(cp.stdout, cp2.stdout)
 
     def test_numbers_mismatch(self):
-        self.assert_category_mismatch(self.html.replace('<bdi dir="ltr">25</bdi>', '<bdi dir="ltr">26</bdi>', 1), "numbers")
+        self.assert_category_mismatch(self.html.replace('<bdi dir="ltr">25%</bdi>', '<bdi dir="ltr">26%</bdi>', 1), "numbers")
 
     def test_code_block_mismatch(self):
         self.assert_category_mismatch(self.html.replace("max_workers = 12", "max_workers = 13"), "code_blocks")

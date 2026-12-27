@@ -445,7 +445,23 @@ def parse_blocks(lines, ctx, depth=0):
 # ---------------------------------------------------------------------------
 
 ESCAPABLE = set("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
-LTR_RUN_RE = re.compile(r"-?(?:[A-Za-z0-9][A-Za-z0-9._:/@#%+\-]*[A-Za-z0-9]|[A-Za-z0-9])")
+# Bidi isolation for RTL prose: maximal Latin/number runs (including signs,
+# thousands separators, %, ranges, multi-word Latin names and Latin-only
+# quotations) go into ONE <bdi dir="ltr"> each; splitting a run into several
+# isolates makes RTL browsers reverse the words/amounts.
+LTR_ATTACHED_OPENERS = set("\"'([{$€£¥#@+-−±")
+LTR_CONNECTORS = set(" \t.,:;/@#%+-–—−_=()[]{}'\"$&*<>?|~^\\€£¥→←↔…≈×·°≤≥÷±")
+
+
+def _is_ltr_core(ch: str) -> bool:
+    if "0" <= ch <= "9":
+        return True
+    if ch.isalpha():
+        try:
+            return "LATIN" in unicodedata.name(ch)
+        except ValueError:
+            return False
+    return False
 AUTOLINK_RE = re.compile(r"^<([A-Za-z][A-Za-z0-9+.-]{1,31}:[^ <>]*)>")
 EMAIL_AUTOLINK_RE = re.compile(r"^<([A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)>")
 BARE_URL_RE = re.compile(r"^(https?://[^\s<>]+|www\.[^\s<>]+)")
@@ -545,15 +561,51 @@ def find_inline_math_end(text: str, start: int) -> int:
 
 
 def isolate_rtl_text(raw: str, ctx=None) -> str:
+    """Escape text and wrap maximal LTR runs in a single <bdi dir="ltr"> each."""
     if ctx is not None:
         raw = localize_digits(raw, ctx)
     parts = []
-    last = 0
-    for m in LTR_RUN_RE.finditer(raw):
-        parts.append(esc_text(raw[last : m.start()]))
-        parts.append('<bdi dir="ltr">' + esc_text(m.group(0)) + "</bdi>")
-        last = m.end()
-    parts.append(esc_text(raw[last:]))
+    i = 0
+    n = len(raw)
+    while i < n:
+        if not (_is_ltr_core(raw[i]) or raw[i] in LTR_CONNECTORS):
+            parts.append(esc_text(raw[i]))
+            i += 1
+            continue
+        j = i
+        while j < n and (_is_ltr_core(raw[j]) or raw[j] in LTR_CONNECTORS):
+            j += 1
+        seg_start = i
+        seg = raw[i:j]
+        i = j
+        cores = [k for k, ch in enumerate(seg) if _is_ltr_core(ch)]
+        if not cores:
+            parts.append(esc_text(seg))
+            continue
+        first, last = cores[0], cores[-1]
+        start = first
+        while start > 0 and seg[start - 1] in LTR_ATTACHED_OPENERS:
+            ch = seg[start - 1]
+            if ch in "-−":
+                abs_prev = seg_start + start - 2
+                prev = raw[abs_prev] if abs_prev >= 0 else ""
+                # A hyphen/sign glued to a preceding Arabic word ("أواخر-2026")
+                # belongs to the RTL context, not to the isolated number.
+                if prev and not (prev.isspace() or prev in "\"'([{$€£¥#@+-−"):
+                    break
+            start -= 1
+        end = last + 1
+        while end < len(seg) and seg[end] in "%‰\"')]}.+±":
+            if seg[end] == "." and not (
+                end + 1 < len(seg) and (_is_ltr_core(seg[end + 1]) or seg[end + 1] in "\"')]}")
+            ):
+                break
+            end += 1
+        if seg[:start]:
+            parts.append(esc_text(seg[:start]))
+        parts.append('<bdi dir="ltr">' + esc_text(seg[start:end]) + "</bdi>")
+        if seg[end:]:
+            parts.append(esc_text(seg[end:]))
     return "".join(parts)
 
 
@@ -2040,17 +2092,31 @@ __R__ a {
 }
 __R__ .__P__skip {
   position: absolute;
-  inset-inline-start: -9999px;
-  top: 0;
-  z-index: 20;
-  padding: 0.5rem 0.75rem;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
   background: var(--__P__surface);
   color: var(--__P__ink);
-  border: 2px solid var(--__P__accent);
 }
 __R__ .__P__skip:focus {
   position: static;
   display: inline-block;
+  inline-size: auto;
+  block-size: auto;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+  white-space: normal;
+  border: 2px solid var(--__P__accent);
+  z-index: 20;
 }
 __R__ .__P__wrap {
   max-width: 72rem;

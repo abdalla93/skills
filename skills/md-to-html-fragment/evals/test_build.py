@@ -592,6 +592,77 @@ Q1,not-a-number
         self.assertEqual(info["themeAfter2"], "light")
         self.assertEqual(info["bgAfter2"], "rgb(247, 249, 252)")
 
+    def test_rtl_bidi_runs_are_grouped(self):
+        md = (
+            "# اختبار الاتجاه\n\n"
+            "التكلفة 50,000 جنيه (0.368%) لبيع T+2، ومؤشر EGX30 +40.65%، واسم Beltone Asset Management، "
+            "وفترة 2004–2024، و«Providing the serves of Robo - advisor to traders» و«'5X'd real money»، "
+            "و«introduce software … to … generate queries»، وMenthum Wealth+ و300+ وClaude 4.7+، "
+            "وهبطت 6.54 → 1.22 (2021–2024)، و±20% وو+14.1%، وأواخر-2026.\n"
+        )
+        data, _ = T.build_ok(self.tmp, md, name="bidi", extra=["--lang", "ar", "--dir", "rtl"], env=NO_TOOLS_ENV)
+        frag = Path(data["outputs"]["fragment"]).read_text(encoding="utf-8")
+        self.assertIn('<bdi dir="ltr">50,000</bdi>', frag)
+        self.assertNotIn("<bdi dir=\"ltr\">50</bdi>,", frag)
+        self.assertIn('<bdi dir="ltr">(0.368%)</bdi>', frag)
+        self.assertIn('<bdi dir="ltr">EGX30 +40.65%</bdi>', frag)
+        self.assertIn('<bdi dir="ltr">Beltone Asset Management</bdi>', frag)
+        self.assertIn('<bdi dir="ltr">2004–2024</bdi>', frag)
+        self.assertIn('<bdi dir="ltr">Menthum Wealth+</bdi>', frag)
+        self.assertIn('<bdi dir="ltr">300+</bdi>', frag)
+        self.assertIn('<bdi dir="ltr">Claude 4.7+</bdi>', frag)
+        self.assertIn('<bdi dir="ltr">6.54 → 1.22 (2021–2024)</bdi>', frag)
+        self.assertIn('<bdi dir="ltr">±20%</bdi>', frag)
+        self.assertIn('<bdi dir="ltr">+14.1%</bdi>', frag)
+        self.assertIn('<bdi dir="ltr">introduce software … to … generate queries</bdi>', frag)
+        self.assertIn('<bdi dir="ltr">Providing the serves of Robo - advisor to traders</bdi>', frag)
+        self.assertIn("<bdi dir=\"ltr\">'5X'd real money</bdi>", frag)
+        # hyphen glued to an Arabic word stays in RTL context; the digits remain one isolate
+        self.assertIn("وأواخر-<bdi dir=\"ltr\">2026</bdi>", frag)
+        # skip link must be visually hidden without direction-dependent off-screen offsets
+        self.assertNotIn("-9999px", frag)
+        self.assertIn("clip-path: inset(50%)", frag)
+        cp, report = self._validate(data)
+        self.assertEqual(cp.returncode, 0, report)
+
+    def test_browser_rtl_page_has_no_horizontal_overflow(self):
+        browser = self._find_local_browser()
+        if not browser:
+            self.skipTest("no local Chromium-based browser available")
+        md = (
+            "# صفحة عربية للاختبار\n\n"
+            "## القسم\n\n"
+            "نص عربي مع رقم 50,000 ورابط https://example.com/very/long/path/that/keeps/going/and/going "
+            "و`code_token` و\"English quote with 14% and (ASR) text\" ثم المزيد من النص العربي.\n\n"
+            "| العمود | القيمة |\n| --- | --- |\n| صف | 0.368% |\n"
+        )
+        data, _ = T.build_ok(self.tmp, md, name="rtlbrowser", extra=["--lang", "ar", "--dir", "rtl"], env=NO_TOOLS_ENV)
+        frag = Path(data["outputs"]["fragment"]).read_text(encoding="utf-8")
+        probe_js = (
+            "<pre id='probe-out'></pre><script>(function(){var r=document.querySelector('article.mdoc');"
+            "var out={dir:r.getAttribute('dir'),scrollW:document.documentElement.scrollWidth,"
+            "clientW:document.documentElement.clientWidth,"
+            "overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,"
+            "bdi:r.querySelectorAll('bdi[dir=\"ltr\"]').length};"
+            "document.getElementById('probe-out').textContent=JSON.stringify(out);})();</script>"
+        )
+        page = self.tmp / "rtl_browser_probe.html"
+        page.write_text("<!doctype html><html><body>\n" + frag + "\n" + probe_js + "\n</body></html>", encoding="utf-8")
+        import subprocess
+
+        cp = subprocess.run(
+            [browser, "--headless=new", "--disable-gpu", "--no-sandbox", "--window-size=1280,900", "--dump-dom", page.resolve().as_uri()],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90,
+        )
+        m = re.search(r"<pre id=\"probe-out\">(.*?)</pre>", cp.stdout, re.S)
+        self.assertIsNotNone(m, "browser produced no RTL probe output")
+        import html as html_lib
+
+        info = json.loads(html_lib.unescape(m.group(1)))
+        self.assertEqual(info["dir"], "rtl")
+        self.assertFalse(info["overflow"], info)
+        self.assertGreater(info["bdi"], 3)
+
     def test_missing_input_exit_codes(self):
         cp = T.run_script("build.py", [self.tmp / "missing.md"])
         self.assertEqual(cp.returncode, 2)
