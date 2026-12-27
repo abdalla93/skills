@@ -17,6 +17,10 @@
     "confirmed": "{{YYYY-MM-DD or empty}}",
     "notes": "{{decision sheet in plan.md; skip/waiver reason}}"
   },
+  "budget": {
+    "subagents_requested": 0,
+    "notes": "{{max only: user-confirmed wave-1 research subagents (ceiling 10; recommended 3-5; inferred default when waived/non-interactive); delete this object for deep/deeper}}"
+  },
   "forks": [
     {
       "asked": "{{YYYY-MM-DD}}",

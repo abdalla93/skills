@@ -12,14 +12,16 @@ Copy the matching file for the output shape; replace every `{{PLACEHOLDER}}` mar
 | `note-plan-bundle.md` | Assembly guide for a research note + derived plan pair |
 | `claims-ledger.csv` | CSV header/example for the structured claim ledger |
 | `claims-ledger.schema.json` | Field/enum documentation for `claims.jsonl` and `sources.jsonl` |
-| `run-manifest.json` | `run.json` template for a resumable `deep`+ workspace, including the `contract.decided_by` origin (Step 1 answer, explicit request or inferred), `grilling` outcome, optional `forks` records and `source_outcomes` |
+| `sources-registry.example.json` | Example source registry for `scripts/build_ledgers.py` (`[[source-key]]` markers → numbered `[n]` citations, Sources list, `sources.jsonl`, `claims.jsonl`) |
+| `run-manifest.json` | `run.json` template for a resumable `deep`+ workspace, including the `contract.decided_by` origin (Step 1 answer, explicit request or inferred), `grilling` outcome, `budget.subagents_requested`, optional `forks` records and `source_outcomes` |
 
 Notes:
 
 - Placeholders use double braces (`{{...}}`); the validator fails if any remain.
-- Dates: use `YYYY-MM-DD` (or `undated` with an `accessed` date for source list entries).
-- Evidence ledger types: `verified` | `inference` | `unconfirmed`; confidence: `High` | `Medium` | `Low`; source tags: `official` | `independent` | `academic` | `data` | `community` | `video` (combinations allowed with `+`).
-- `support_excerpt` must be ≤25 words; for `verified` claims it is required in `claims.jsonl`.
+- Dates: use `YYYY-MM-DD` (a qualifier such as `(approx.)` is allowed); `undated` or `n.d.` — optionally followed by a note such as `undated (law of 1992)` — is accepted for source dates with an `accessed` date.
+- Evidence ledger types: `verified` | `inference` | `unconfirmed`; confidence: `High` | `Medium` | `Low` (a qualified prefix such as `High (exclusion)` or `Medium-High` is accepted and normalised to its leading level with a warning); source tags: `official` | `independent` | `academic` | `data` | `community` | `video` (combinations allowed with `+`).
+- `support_excerpt` must be ≤25 words; for `verified` claims it is required in `claims.jsonl`. `scripts/build_ledgers.py` emits both ledgers and pre-checks these limits before `validate_research.py`.
+- `budget.subagents_requested` records the answer to the mandatory `max` wave-1 research-subagent count question (ceiling 10; recommended 3–5; recommended default, noted as assumed, when waived/non-interactive). Delete the `budget` object for `deep`/`deeper`; a missing value on a `max` run is a validator warning.
 - `deep`/`deeper`/`max` notes require the evidence ledger; `deeper`/`max` also require the Method section with counts and the sufficiency line. `deep`+ notes and workspaces record the grilling outcome (`plan.md` starts with the confirmed `## Decision sheet`; `run.json` has the `grilling` object).
 - `forks` is optional: delete the template entry when no two-road fork occurred. When one did, keep one object per fork with `asked` (YYYY-MM-DD), `road_a`, `road_b`, `decision` (`both` | `a` | `b` | `other` | `unavailable` | `waived`) and `notes`; add the matching fork line to the method note and the choice to `plan.md` (`## Fork decisions`).
 - `source_outcomes` records one object per source/lane consulted: `source` (non-empty), `outcome` (`ok` | `no-results` | `partial` | `rate-limited` | `auth-failed` | `unreachable` | `timeout` | `schema-drift` | `skipped-unconfigured` | `error`) and optional `notes`. Only `no-results` is a clean zero; mirror the summary in the method note's `Source outcomes:` line. When a load-bearing public page needed the browser fallback, keep the standard outcome value and put `ok via Lightpanda render` (URL + access date) or the access limit in `notes` (`references/browser-fallback.md`).

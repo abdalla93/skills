@@ -45,7 +45,7 @@
 <!-- Deep/deeper/max only; required for deeper/max. -->
 
 - Depth: {{tier}} · {{N}} subagents · {{N}} waves · {{N}} searches · {{N}} sources opened · {{N}} cited
-- Lanes: {{covered lanes; skipped lanes with reasons}}
+- Lanes: {{covered lanes; skipped lanes and venues with reasons (e.g. Bilibili, X/Twitter, Facebook not searched)}}
 - Source outcomes: {{source — ok|no-results|partial|rate-limited|auth-failed|unreachable|timeout|schema-drift|skipped-unconfigured|error; ...}}
 - Audit: {{independent auditors or lead-only}} · {{N claims audited, N fixed/downgraded}}
 - Sufficiency: searches: {{N}} | sources opened: {{N}} | full reads: {{N}} | gaps: {{remaining gaps}}

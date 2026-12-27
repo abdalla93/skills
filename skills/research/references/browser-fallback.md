@@ -30,7 +30,9 @@ Do **not** use it:
 
 ## 2. Installed setup and availability check
 
-Installed layout on this machine (checked 2026-12-26):
+**Connected Lightpanda MCP server (equivalent when present):** if the host exposes a Lightpanda MCP server — a tool namespace like `t3u-…-lightpanda` with `markdown {url}` and `download` tools — use it in place of the CLI wrapper; it needs no Docker check. In the 2026-12-26 Egyptian-stocks run it retrieved FRA Decision 332/2025's Gazette PDF, while EGX still refused it (HTTP status 0). Fall back to the CLI wrapper below when the MCP server is absent or its tools are not exposed, and record which route rendered the page.
+
+Installed CLI layout on this machine (checked 2026-12-26):
 
 | Piece | What it is |
 | --- | --- |
@@ -38,7 +40,7 @@ Installed layout on this machine (checked 2026-12-26):
 | `C:\Users\abdal\.local\bin\lightpanda-serve.cmd` (`lightpanda-serve` on PATH) | Starts or reuses container `lightpanda`, publishing a CDP endpoint at `ws://127.0.0.1:9222`. Only needed when a CDP browser-automation tool connects to it; one-shot `fetch` needs no server. Stop it later with `docker stop lightpanda`. |
 | Docker image `lightpanda/browser:latest` | Runs the browser CLI. It is a `:latest` tag, so flags can drift between updates — check `lightpanda --help` before relying on a flag. |
 
-Check before fetching (read-only checks):
+Check for the connected Lightpanda MCP server first (its tools need no Docker check); when it is absent, check the CLI setup before fetching (read-only checks):
 
 ```powershell
 Get-Command lightpanda                                         # wrapper on PATH?
@@ -94,6 +96,7 @@ Flags worth knowing (from `lightpanda help fetch`):
 | `--fail-on-http-error` | Exit 22 when the page returns HTTP 400+. |
 
 - In PowerShell, wrap URLs that contain `&` in double quotes.
+- Via a connected Lightpanda MCP server, call `markdown` with `{url}` for page text or `download` with `{url}` for a PDF; the same public-pages-only limits, one-ladder-per-source rule and outcome recording apply — note `ok via Lightpanda render (MCP)` with the URL and access date.
 - `--cookie` / `--cookie-jar` exist, but do not load account cookies; the fallback is for public pages only.
 - `lightpanda-serve` (CDP at `ws://127.0.0.1:9222`) is only for a tool that actually speaks CDP; stop the container with `docker stop lightpanda` when done.
 
