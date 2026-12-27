@@ -19,7 +19,7 @@
   },
   "budget": {
     "subagents_requested": 0,
-    "notes": "{{max only: user-confirmed wave-1 research subagents (ceiling 10; recommended 3-5; inferred default when waived/non-interactive); delete this object for deep/deeper}}"
+    "notes": "{{max only: user-confirmed wave-1 research subagents (ceiling 30; recommended 5-10; inferred default when waived/non-interactive); delete this object for deep/deeper}}"
   },
   "forks": [
     {

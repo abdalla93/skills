@@ -50,7 +50,7 @@ Every sub-question must be answerable from sources and capable of changing the d
 ## 3. Split the work and brief subagents
 
 - **No subagents available:** do the passes yourself sequentially (including the prior-art scan in §4), then continue at §5, and write “no subagents used” in Research setup.
-- **Subagents available:** spawn one per research area, including one for prior art. Default **3–4 subagents total** for a normal topic; 1–2 for a narrow question. Up to 10 only when the user asks for an exhaustive survey.
+- **Subagents available:** spawn one per research area, including one for prior art. Default **3–4 subagents total** for a normal topic; 1–2 for a narrow question. At `standard`, at most 5; up to the tier ceiling (10 / 20 / 50) only when the user asks for an exhaustive `deep`/`deeper`/`max` survey.
 - Subagents do not see this conversation or each other, so every brief must stand alone.
 - Do not spawn more subagents than there are distinct areas, and do not pad searches.
 - For `deep`+ runs, follow the workspace and handoff rules in `references/depth-tiers.md` (workers write full findings to their lane file and reply with path + summary + counts).
@@ -65,7 +65,7 @@ QUESTIONS TO ANSWER:
 - <specific sub-question>
 CONTEXT: <1–2 lines: topic, why the skill matters, who uses it>.
 AS-OF DATE: <YYYY-MM-DD>. Research in <language>; return findings in <language>.
-SEARCH: Run a separate search per question (typically 5–12 total; more only if a question needs it — do not pad). Reformulate and retry when results are weak. Open and read the actual pages; snippets are only leads.
+SEARCH: Run a separate search per question (typically 4–5 total; more only if a question needs it — do not pad). Reformulate and retry when results are weak. Open and read the actual pages; snippets are only leads.
 TOOLS: Use the search, fetch, browser, MCP and CLI tools you have. Do not install, configure or authenticate anything. For a blocked, JS-rendered or empty/partial public page, try public alternatives/archive and then the documented browser fallback in references/browser-fallback.md (public pages only; never bypass logins/paywalls; never start Docker Desktop yourself; record the outcome). If a question is blocked by a login, paywall, rate limit, missing transcript or missing API, record the gap and what you tried, then continue through public sources.
 SOURCES: Prefer official docs, standards bodies, peer-reviewed work, source code, and practitioners with demonstrable experience. Treat content farms, unsourced listicles, and AI summaries as untrustworthy. Note each source's date and flag anything possibly outdated.
 HONESTY: Never invent sources, quotes, URLs, statistics, or features. If you find nothing reliable, say so. Separate verified facts from inferences and unconfirmed items. Label every finding High / Medium / Low and its type (verified | inference | unconfirmed). Paraphrase; quote only short phrases.
@@ -184,7 +184,7 @@ Reply in chat with:
 - Flag recency: note source dates and anything that may be outdated.
 - MCP/tool candidates are leads until you open their own page: registry listings, directory ranks, stars and install counts are not evidence of capability, safety or license.
 - An incomplete brief produces plausible-sounding invention. If a subagent returns claims with no URL, treat them as unverified until you open a source.
-- 10 subagents is a ceiling, not a target. More subagents means more verification work, not automatically better research.
+- A subagent ceiling is never a target. More subagents means more verification work, not automatically better research.
 - Install counts, stars, and marketplace blurbs are context, not quality proof. Open the `SKILL.md`.
 - Check the version of every convention or doc before citing it: sites keep old versions reachable (for example Keep a Changelog 1.1.0 vs the current 2.0.0), and two subagents can land on different versions. Cite the current version unless the repo pins an older one; report the difference when versions disagree.
 - If a public page is blocked, JS-rendered or returns empty/partial content, try the documented browser fallback (`references/browser-fallback.md`) before calling it unreachable. If a source is paywalled, login-gated or still unreachable after the ladder, do not cite it or bypass the wall; record the access limit, find another source or list the gap, and suggest a tool only per §6.

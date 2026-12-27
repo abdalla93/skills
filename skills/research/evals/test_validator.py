@@ -494,6 +494,13 @@ class ValidatorTests(unittest.TestCase):
         r = run_validator("--run", str(run))
         self.assertEqual(r.returncode, 1)
         self.assertIn("budget.subagents_requested must be a non-negative integer", r.stdout)
+        # a count above the max wave-1 ceiling warns at 30
+        over_budget = dict(manifest, budget={"subagents_requested": 31})
+        (run / "run.json").write_text(json.dumps(over_budget), encoding="utf-8")
+        r = run_validator("--run", str(run), "--json")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        data = json.loads(r.stdout)
+        self.assertTrue(any("ceiling of 30" in w for w in data["warnings"]))
 
 
 if __name__ == "__main__":

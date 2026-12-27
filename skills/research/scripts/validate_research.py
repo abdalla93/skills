@@ -786,9 +786,9 @@ def validate_run(run_dir: Path) -> tuple[list[str], list[str], dict[str, Any]]:
             val = budget.get("subagents_requested")
             if not isinstance(val, int) or isinstance(val, bool) or val < 0:
                 errors.append("run.json budget.subagents_requested must be a non-negative integer")
-            elif val > 10:
+            elif val > 30:
                 warnings.append(
-                    f"run.json budget.subagents_requested is {val}, above the max wave-1 ceiling of 10 "
+                    f"run.json budget.subagents_requested is {val}, above the max wave-1 ceiling of 30 "
                     "(record explicit user approval)"
                 )
         elif is_max:

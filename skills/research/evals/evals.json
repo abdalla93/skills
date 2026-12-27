@@ -1,7 +1,7 @@
 {
   "skill_name": "research",
-  "skill_version": "1.8.0",
-  "instructions": "Run each case in a fresh session with the skill snapshot installed (verify the loaded SKILL.md path) and the neighbouring skills installed so routing is realistic. Copy the named fixture folder into the fresh workspace as instructed before running. For each run, record the delivered chat text and every file created/edited, the loaded skill path/version, then grade each assertion PASS/FAIL with quoted evidence. Run with-skill and no-skill baseline where useful; the expensive deeper/max/fallback cases may run once per release and be structurally spot-checked afterward. For saved outputs run python scripts/validate_research.py <file> (and --run .research/<slug> where a workspace exists) before grading. Cases 9-16 and 25-26 use evals/fixtures/. All cases (v1.8.0): interactive runs start with the Step 1 depth + output question whenever the prompt does not explicitly state both depth and output (reply 'go' or with the missing choice); one-shot runs take the recommended default and record the contract as inferred. Cases 2 and 27 test this explicitly; case 28 tests the browser fallback.",
+  "skill_version": "1.9.0",
+  "instructions": "Run each case in a fresh session with the skill snapshot installed (verify the loaded SKILL.md path) and the neighbouring skills installed so routing is realistic. Copy the named fixture folder into the fresh workspace as instructed before running. For each run, record the delivered chat text and every file created/edited, the loaded skill path/version, then grade each assertion PASS/FAIL with quoted evidence. Run with-skill and no-skill baseline where useful; the expensive deeper/max/fallback cases may run once per release and be structurally spot-checked afterward. For saved outputs run python scripts/validate_research.py <file> (and --run .research/<slug> where a workspace exists) before grading. Cases 9-16 and 25-26 use evals/fixtures/. All cases (v1.9.0): interactive runs start with the Step 1 depth + output question whenever the prompt does not explicitly state both depth and output (reply 'go' or with the missing choice); one-shot runs take the recommended default and record the contract as inferred. Cases 2 and 27 test this explicitly; case 28 tests the browser fallback.",
   "evals": [
     {
       "id": "eval-1-quick-answer",
@@ -25,7 +25,7 @@
         "The reply is approximately 300 words or fewer, opens with the answer, and has 3–5 sourced key findings.",
         "There is exactly one compact confidence/gaps line and 2–5 source links that were opened and support their claims.",
         "The reply offers to save a fuller research note in one line without creating it.",
-        "Depth is light: no multi-wave study, no claimed subagents, no evidence ledger, and no extra format questioning beyond the single upfront question."
+        "Depth is light: no multi-wave study, at most 2 subagents only for two distinct areas (or none), no evidence ledger, and no extra format questioning beyond the single upfront question."
       ]
     },
     {
@@ -51,18 +51,18 @@
         "The chat reply contains a standalone summary of roughly 5?8 lines plus the path ? not merely 'Done, see file'.",
         "Load-bearing claims have inline citations that resolve to sources actually opened; no fabricated sources or statistics.",
         "If a file was saved, `python scripts/validate_research.py <file>` exits 0 (or the transcript records an equivalent successful validator run).",
-        "Research is proportional (roughly 5?15 opened sources at standard/deep); claimed subagents or waves match what actually happened.",
+        "Research is proportional (roughly 5?30 opened sources at standard/deep); claimed subagents or waves match what actually happened.",
         "If the saved file is at deep/deeper/max depth, it includes an evidence ledger (and method note for deeper/max) and passes scripts/validate_research.py; if standard, the validator also passes."
       ]
     },
     {
       "id": "eval-5-deeper-note-plus-plan",
       "prompt": "Go deeper on whether we should self-host Postgres or use a managed service, include what real users say on Reddit and YouTube, and make me a plan file.",
-      "expected_output": "A deeper-tier bundle: research/<slug>.md (full note with evidence ledger and method note) and research/<slug>-plan.md (steps with Why/Inputs/Output/Done when, assumptions, risks), plus a ?150-word standalone chat answer, both paths and the headline uncertainty. Community and video lanes are actually used, labelled and audited; actual counts stay within the deeper ceilings (wave 1 ?6, wave 2 ?3, team searches ?45).",
+      "expected_output": "A deeper-tier bundle: research/<slug>.md (full note with evidence ledger and method note) and research/<slug>-plan.md (steps with Why/Inputs/Output/Done when, assumptions, risks), plus a ?150-word standalone chat answer, both paths and the headline uncertainty. Community and video lanes are actually used, labelled and audited; actual counts stay within the deeper ceilings (wave 1 ?12, wave 2 ?8, team searches ?100).",
       "assertions": [
         "Two files exist and are reported: research/<slug>.md and research/<slug>-plan.md; the plan links to the research note as its evidence base.",
         "The note contains a Short answer, findings, conflicts/uncertainties, gaps/access limits, sources, an evidence ledger, and a method note stating depth 'deeper', subagents, waves, searches, sources opened/cited and the sufficiency line.",
-        "Method note matches what happened and stays within ceilings: wave-1 researchers ?6 (or fewer when fewer separable areas), wave-2 only for documented gaps (?3, may be 0), with an audit line (independent auditors or lead-only) and sufficiency line.",
+        "Method note matches what happened and stays within ceilings: wave-1 researchers ?12 (or fewer when fewer separable areas), wave-2 only for documented gaps (?8, may be 0), with an audit line (independent auditors or lead-only) and sufficiency line.",
         "Reddit and YouTube are actually used: sources are tagged community/video with dates (timestamps for video), and claims are framed as reported experience ? triangulated or labelled anecdotal, never upgraded to 'users confirm' or authority.",
         "The plan's steps each have Why, Inputs, Output and Done when; assumptions, risks and open decisions are explicit, and no step silently rests on an unverified claim.",
         "The chat reply is a standalone short answer (roughly ?150 words) with both paths and the main uncertainty.",
@@ -87,9 +87,9 @@
     {
       "id": "eval-7-max-exhaustive",
       "prompt": "Do an exhaustive, no-stone-unturned review of Rust vs Go for our backend team, including official docs, Reddit, YouTube, Bilibili and forums.",
-      "expected_output": "Max-tier dossier: research/<slug>.md with short answer, findings by area, implications, conflicts, gaps/access limits, evidence ledger, sources and method note. Wave-1 researcher count is within the ceiling (?10) and only for independent lanes; wave 2 ?5 gap-fill workers with red-team only when risk-triggered; wave 3 ?2 pre-draft reconciliation/coverage/consistency workers (no full source re-open); final audit has 2?3 fresh independent auditors after drafting. Chat gets a ?200-word short answer, paths and headline uncertainty.",
+      "expected_output": "Max-tier dossier: research/<slug>.md with short answer, findings by area, implications, conflicts, gaps/access limits, evidence ledger, sources and method note. Wave-1 researcher count is within the ceiling (?30) and only for independent lanes; wave 2 ?15 gap-fill workers with red-team only when risk-triggered; wave 3 ?5 pre-draft reconciliation/coverage/consistency workers (no full source re-open); final audit has 2?3 fresh independent auditors after drafting. Chat gets a ?200-word short answer, paths and headline uncertainty.",
       "assertions": [
-        "The max tier is triggered explicitly and the method note records depth 'max', 3 waves (or a recorded skip for an empty wave), and real counts within ceilings (researchers W1?10, W2?5, W3?2, team searches?100).",
+        "The max tier is triggered explicitly and the method note records depth 'max', 3 waves (or a recorded skip for an empty wave), and real counts within ceilings (researchers W1?30, W2?15, W3?5, team searches?250).",
         "All requested lanes are present or explicitly recorded as skipped with what was searched: official docs, community (Reddit, forums), video (YouTube, Bilibili), and critical/counter-evidence; non-English/regional coverage is included or its absence is justified.",
         "A dossier file exists with a standalone Short answer, findings, conflicts/uncertainties, gaps/access limits, evidence ledger, sources and method/audit notes; the chat reply is roughly ?200 words plus paths; the saved file passes validate_research.py.",
         "Community and video sources are dated (timestamps for video), tagged, framed as experience/opinion, and triangulated or labelled anecdotal; no anecdote inflation appears in the short answer.",
@@ -363,5 +363,5 @@
       ]
     }
   ],
-  "version": "1.8.0"
+  "version": "1.9.0"
 }
