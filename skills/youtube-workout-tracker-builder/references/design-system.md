@@ -18,9 +18,13 @@ unobstructed video stills. All of it lives in `assets/template.html`; change it 
 | `--shadow-card` | `0 1px 2px rgba(15,23,18,.035), 0 14px 34px -22px rgba(15,23,18,.22)` | exercise cards, session card |
 | `--accent*`, `--done-bg`, `--on-dark-accent` | generated per session from `theme` | buttons, active tab, ring, pills, done rows |
 
-Fonts: **Archivo** (500–900) for display/headings/numbers; **DM Sans** (400–700) for body/UI. Loaded
-from one Google Fonts `<link>` with `preconnect`; system fallbacks (`Segoe UI`, `system-ui`) keep
-the app usable offline.
+Fonts: **Archivo** (variable 500–900) for display/headings/numbers; **DM Sans** (variable
+opsz 9–40, 400–700) for body/UI. Both are **embedded** in every artifact as base64 woff2
+`@font-face` rules in `<style id="embedded-fonts">` (latin + latin-ext subsets from
+`assets/fonts/`, injected by `build_app.py`; `build_pwa.py` injects the same faces into wrapped
+older builds). No Google Fonts `<link>`, no network request — fonts resolve on `file://`, offline
+and in the installed app. System fallbacks (`Segoe UI`, `system-ui`) stay in the stack. Cost:
+roughly +215 KB per HTML file (the PWA `index.html` for a typical tracker is ~0.5–0.7 MB).
 
 ## Type scale
 
@@ -141,6 +145,31 @@ at 320px (weight input ≥ 60px wide).
   inputs swap border + 3px ring on focus; skip link slides in on focus.
 - **Motion**: 160–260 ms ease transitions; `@keyframes rise` entrance on day switch (staggered
   0/.05/.09s); all animations/transitions collapse under `prefers-reduced-motion: reduce`.
+
+## PWA install UI (wrapped copy only)
+
+Injected by `build_pwa.py` between `pwa:*` comment markers plus `<style id="pwa-style">`; never
+present in the single-file `workout-tracker.html`. CSS is self-contained (uses the theme tokens
+with literal fallbacks) so wrapped older builds match too.
+
+- **Install button** (`#installAppBtn`, `.foot .install-app-btn`): quiet pill at the end of the
+  footer — `min-height: 44px`, padding `8px 16px 8px 12px`, `1px solid var(--line-strong)`,
+  `border-radius: 999px`, `var(--surface)` on `var(--ink-2)`, 13px/600, 15px download icon. Hover:
+  accent border + `--accent-soft` fill + `--accent-deep` text. Carries `hidden` until Chrome/Edge
+  fires `beforeinstallprompt`; clicking calls `prompt()`, hides itself, and is hidden for good on
+  `appinstalled`. Never rendered in the single-file HTML, in a browser tab without a pending
+  prompt, or inside the installed app.
+- **iOS hint** (`#installAppHint`, `.foot .install-app-hint`): one line on its own footer row —
+  `Tap Share, then Add to Home Screen.` — 12.5px, `var(--ink-2)`. Shown only on iOS Safari (not
+  CriOS/FxiOS/EdgiOS/OPiOS) when not standalone.
+- **Standalone app**: manifest `display: standalone`, `theme_color`/`background_color` =
+  `#F3F4F0` (splash + Android status bar), icons = the dumbbell mark white on ink `#131816`
+  (`192`, `512`, maskable `512` with the mark at 72% inside the safe zone, apple-touch `180` at
+  82% full-bleed). In `@media (display-mode: standalone)` the top bar takes
+  `env(safe-area-inset-top)` padding and `body` takes `env(safe-area-inset-bottom)` so content
+  clears the notch/status bar and home indicator.
+- **Footer at 320–390 px**: button and hint sit below the footer note and credit; QA checks no
+  horizontal overflow and the 44 px tap height at 390 px.
 
 ## Accessibility notes
 

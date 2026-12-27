@@ -5,7 +5,8 @@ Builds a synthetic 4-session tracker (Push / Pull / Legs / Full body) from scrat
   <out>/config.json          valid config with 4 days, mixed section counts, 13 exercises
   <out>/screenshots/*.jpg    synthetic 480x270 stills (solid gradient + label)
   <out>/workout-tracker.html built via build_app.py --strict
-With --qa it also runs scripts/qa_tracker.mjs against the synthetic build.
+  <out>/pwa/ + pwa.zip       installable PWA bundle via build_pwa.py
+With --qa it also runs scripts/qa_tracker.mjs and scripts/qa_pwa.mjs against the synthetic build.
 
   python selftest_generic.py --out ../work/generic-selftest --qa
 """
@@ -146,10 +147,12 @@ def main() -> int:
     shots = os.path.join(out, "screenshots")
     if os.path.isdir(out) and os.path.basename(out) not in ("", "generic-selftest"):
         # Be careful with --out pointing at an existing non-selftest folder.
-        for sub in ("screenshots", "evidence"):
+        for sub in ("screenshots", "evidence", "pwa"):
             p = os.path.join(out, sub)
             if os.path.isdir(p):
                 shutil.rmtree(p)
+        if os.path.exists(os.path.join(out, "pwa.zip")):
+            os.remove(os.path.join(out, "pwa.zip"))
     os.makedirs(shots, exist_ok=True)
 
     cfg = build_config()
@@ -173,17 +176,31 @@ def main() -> int:
     if r.returncode != 0:
         print("build_app failed for synthetic config", file=sys.stderr)
         return 1
+
+    pwa_dir = os.path.join(out, "pwa")
+    pwa_cmd = [sys.executable, os.path.join(SCRIPTS, "build_pwa.py"), "--html", html_path, "--out", pwa_dir]
+    r = subprocess.run(pwa_cmd)
+    if r.returncode != 0:
+        print("build_pwa failed for synthetic config", file=sys.stderr)
+        return 1
     if not args.qa:
-        print("Built. Re-run with --qa to execute the Playwright suite against it.")
+        print("Built. Re-run with --qa to execute the Playwright suites against it.")
         return 0
 
     env = dict(os.environ)
     if args.playwright_module:
         env["PLAYWRIGHT_MODULE"] = args.playwright_module
+    pw = ["--playwright", args.playwright_module] if args.playwright_module else []
     qa = [args.node, os.path.join(SCRIPTS, "qa_tracker.mjs"), "--html", html_path, "--config", cfg_path,
-          "--out", os.path.join(out, "evidence"), "--no-screenshots"]
-    print("Running QA:", " ".join(qa))
-    return subprocess.run(qa, env=env).returncode
+          "--out", os.path.join(out, "evidence"), "--no-screenshots"] + pw
+    print("Running QA (single-file):", " ".join(qa))
+    rc = subprocess.run(qa, env=env).returncode
+    if rc != 0:
+        return rc
+    qa_pwa = [args.node, os.path.join(SCRIPTS, "qa_pwa.mjs"), "--pwa", pwa_dir,
+              "--out", os.path.join(out, "evidence", "pwa"), "--no-screenshots"] + pw
+    print("Running QA (PWA):", " ".join(qa_pwa))
+    return subprocess.run(qa_pwa, env=env).returncode
 
 
 if __name__ == "__main__":

@@ -49,3 +49,34 @@ One Exercise with its saved Sets inside a Session in History.
 **Volume**:
 The sum of load × reps over Sets, summed across a session for the history stats. Bodyweight sets
 contribute nothing.
+
+## Mobile app (PWA)
+
+**PWA bundle**:
+The installable form of a tracker: the built tracker plus everything a browser needs to install it
+and run it offline. The single-file `workout-tracker.html` remains the portable artifact.
+_Avoid_: mobile export, app package, APK, native app.
+
+**App URL**:
+The stable HTTPS address a PWA bundle is served from. It is the identity of the installed app: the
+phone's logged sets and history live under that address, so a different URL is a different, empty
+app.
+_Avoid_: install link, deploy URL, host.
+
+**Install**:
+Adding a tracker to a device's home screen or app launcher so it opens as an Installed app.
+_Avoid_: save as app, download, shortcut, bookmark.
+
+**Installed app**:
+A tracker opened from the home screen or app launcher, full-screen and without browser chrome.
+_Avoid_: shortcut, bookmark, native app, web view.
+
+**Install button**:
+The footer control that appears only while the browser offers installation; it opens the browser's
+install prompt. Absent in the single-file HTML and inside an installed app.
+_Avoid_: install banner, PWA button, get-the-app popup.
+
+**App update**:
+A newer PWA bundle deployed to the same App URL. An installed app adopts it silently on the next
+launch and keeps its data.
+_Avoid_: reload, sync, reinstall.
