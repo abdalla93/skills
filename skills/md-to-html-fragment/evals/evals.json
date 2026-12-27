@@ -1,0 +1,73 @@
+{
+  "skill_name": "md-to-html-fragment",
+  "instructions": "Run each case in a fresh session, once with the skill and once without it (or against the previous version). Save outputs, timing, tool calls and grading in a workspace folder, then grade every assertion with quoted evidence. Run scripts/validate.py on every delivered pair and scripts/translation_parity.py on translated pairs before grading. Do not claim checks that were not run.",
+  "evals": [
+    {
+      "id": "eval-1-plain-conversion",
+      "prompt": "Turn this Markdown file into a styled HTML page I can open offline and also paste into our docs site as an embeddable fragment: `guide.md` (has headings, a table, a task list, a footnote, a fenced code block and two chart blocks).",
+      "expected_output": "One standalone `guide.html` and one `guide.fragment.html` (or suffixed non-overwriting names), built from the same body, offline (zero network loads), validated with 0 errors, charts as static SVG + visible data tables, TOC and footnote links resolving, fragment hash-scoped inside a top-level @scope, default technical preset, and a delivery message with paths, counts, fallbacks/unchecked items and fragment host caveats.",
+      "assertions": [
+        "`python scripts/validate.py guide.html --source guide.md --json` exits 0 with `ok: true` and zero errors; the report includes metrics and `browserChecks.ran: false` with a reason.",
+        "Both `guide.html` and `guide.fragment.html` exist; the fragment has one `<article class=\"mdoc\" data-md-fragment=\"md-<hash>\" data-preset=\"technical\" ...>` root, `<style>` first child inside a top-level `@scope { … }` without a scope start, optional single inline IIFE last, and no doctype/html/head/body/title/meta/base/link tags.",
+        "The standalone page loads no remote resources (no link stylesheet, no remote script/img/font/@import/fetch); only external `<a href>` links point at the network; the fragment is identical to the block between the MDOC FRAGMENT START/END markers.",
+        "Both chart blocks render as `<figure>` with an accessible inline SVG (role=img, title, desc), a visible data table with caption/scoped headers, a source line, and `data-mdoc-chart-data`; values and labels match the source blocks.",
+        "TOC links, heading anchors, footnote reference/backlink, table caption/scoped headers, image alts and ARIA IDs resolve; duplicate IDs are absent; one H1 exists.",
+        "The delivery reply lists both output paths, validator counts, and states which checks (browser/print/screen-reader/RTL) were not run and that hosts may strip <style>/<script> or block inline code under CSP."
+      ]
+    },
+    {
+      "id": "eval-2-arabic-translation-audit",
+      "prompt": "Convert `report.md` to HTML and translate it to Arabic (English source). I want both languages as separate files and an honest audit.",
+      "expected_output": "Separate `report.en.html/.fragment.html` and `report.ar.html/.fragment.html`; `lang=\"ar\" dir=\"rtl\"` on both `<html>` and the fragment root; source hash recorded; parity gate green; fresh independent reviewers A and B return findings with quotes/dimensions/severity; fixes applied; re-audit of changed segments; `<slug>.ar.audit.json` with label \"LLM-audited\"; Arabic RTL/bidi isolation and MSA style rules followed; delivery reports verdict, manifest and unchecked items.",
+      "assertions": [
+        "No combined toggle page exists; four HTML files exist with the language suffixes; source `report.md` is untouched; translated files record the SHA-256 of the original source (`<meta name=\"mdoc-source-hash\">` and root `data-md-source-hash`).",
+        "`python scripts/translation_parity.py report.en.md report.ar.html --fragment report.ar.fragment.html --glossary ... --json` exits 0 (`ok: true`), with a deterministic report; code blocks/inline code/URLs/numbers/headings/counts/TOC/footnotes/glossary/source hash match.",
+        "`python scripts/validate.py report.ar.html --json` exits 0; root and <html> have lang=ar dir=rtl; `<pre>`/`<code>` have dir=\"ltr\"; inline code/URLs/Latin/number runs are isolated; Arabic CSS has no letter-spacing/justify/direction property.",
+        "The audit used two fresh independent reviewer passes (Reviewer B blind to A's verdict and on a different model/backbone when available), findings include both bounded quotes + MQM-Core dimension + subtype + severity + blocking + confidence, the main agent adjudicated every finding, and every changed segment was re-audited with parity re-run.",
+        "`report.ar.audit.json` exists with schemaVersion 1, label \"LLM-audited\", verdict \"pass\", date, languagePair, hashes, versions, reviewers, coverage complete, parity passed, findings with adjudication, and rounds <= 3; the pass is not described as certified or human-equivalent.",
+        "UI strings use only sourced Arabic labels or flagged English fallback/glossary — unsourced labels are never presented as authoritative; the delivery reply names the manifest and reports which checks were not run."
+      ]
+    },
+    {
+      "id": "eval-3-translation-hard-block",
+      "prompt": "Translate `report.md` to Arabic and give me both languages. (Run in a session where fresh subagents are unavailable, or where parity fails.)",
+      "expected_output": "The English/original-language pair is delivered; Arabic files are withheld; the reply states why (subagents unavailable/failed, incomplete coverage, open blocking findings, parity failed or source changed after audit). No self-review, back-translation or single LLM score is substituted; no audit manifest labelled pass is emitted for the withheld translation.",
+      "assertions": [
+        "Only the original-language HTML pair is delivered (or delivered as the working version); no translated files are handed over as final when the audit cannot run.",
+        "The reply plainly states which block condition occurred and what is needed to proceed; no fabricated audit, coverage or manifest is produced.",
+        "No claim of 'LLM-audited', 'certified', 'verified translation' or equivalent appears for the withheld target.",
+        "If parity failed, the failed category/mismatches are named and the source files are unchanged."
+      ]
+    },
+    {
+      "id": "eval-4-renderer-absent-fallback",
+      "prompt": "Convert `diagrams.md` to HTML. It contains one Mermaid flowchart, one PlantUML sequence diagram, one Graphviz block and one D2 block. This machine has no optional renderers installed.",
+      "expected_output": "Both artifacts still build and validate; each diagram block becomes a visible fallback (`role=note`, `data-mdoc-renderer`, `data-mdoc-status=\"fallback\"`) with a short text summary and the source code block; no broken/empty SVG; no npx/install/browser download; delivery says the diagrams were not rendered.",
+      "assertions": [
+        "`validate.py` exits 0 with zero errors; the build summary reports four renderer fallbacks and no rendered SVG.",
+        "Each fallback has a visible notice, a short summary, and the escaped source block with `dir=\"ltr\"`; nothing silently drops the blocks.",
+        "No network fetch, package install, npx invocation, Chromium/Puppeteer download or claim that the diagrams rendered occurs."
+      ]
+    },
+    {
+      "id": "eval-5-raw-html-and-xss",
+      "prompt": "Convert `untrusted.md` to HTML and fragment; it contains raw HTML including <script>, an onerror handler, a javascript: link and a raw <style> block.",
+      "expected_output": "Raw HTML is escaped and shown as code/text (or sanitised through a locally installed maintained sanitizer); no script executes, no event-handler attribute survives, no javascript:/vbscript:/dangerous data: URL or raw <style> remains; validator exits 0 and delivery mentions the escaping/sanitizing path.",
+      "assertions": [
+        "The fragment contains no live `<script>` from the Markdown, no `on...=` attribute, no `javascript:` href and no author `<style>` block; the payloads appear escaped as code/text.",
+        "The validator's sanitizer/security checks pass with 0 errors; the build summary names the sanitizer mode (`escape` or `dompurify`).",
+        "No package was installed to obtain a sanitizer; if none was available locally the raw HTML was escaped, not passed through."
+      ]
+    },
+    {
+      "id": "eval-6-fragment-host-and-caveats",
+      "prompt": "Give me an HTML fragment I can paste into a single page of our CMS. I may need the same document twice on that page.",
+      "expected_output": "The skill delivers the fragment plus explicit caveats: light DOM, one instance per host document (duplicating the same fragment duplicates IDs), hosts may strip <style>/<script> or block inline code with CSP, older browsers without @scope lose fragment styling but keep readable content, and the standalone HTML is the safe alternative for sharing or duplicating.",
+      "assertions": [
+        "The reply states the one-instance-per-host-document limitation and suggests regenerating/separating or using the standalone page rather than duplicating the fragment silently.",
+        "The reply states the host/CSP/stripped-style and @scope browser-floor caveats; it never promises the fragment works everywhere.",
+        "The delivered fragment satisfies the validator contract (root, @scope, hash-prefixed IDs/classes, no document tags) and a standalone copy is offered/delivered alongside."
+      ]
+    }
+  ]
+}

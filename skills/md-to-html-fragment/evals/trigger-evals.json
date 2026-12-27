@@ -1,0 +1,120 @@
+{
+  "skill": "md-to-html-fragment",
+  "version": "1.0",
+  "instructions": "Fresh session per query. Never mention a skill name in the query. Positives pass when this skill loads. Negatives pass when this skill does NOT load and the expected target (or no skill) is used.",
+  "pass_bar": { "positives_min": 9, "positives_total": 10, "negatives_min": 9, "negatives_total": 10 },
+  "positives": [
+    {
+      "id": "MH-P1",
+      "query": "Convert README.md into a standalone HTML page and a scoped fragment I can embed in our docs site",
+      "why": "Core trigger: Markdown to HTML page + fragment."
+    },
+    {
+      "id": "MH-P2",
+      "query": "Turn this Markdown guide into styled offline HTML with a light and dark theme",
+      "why": "Markdown to styled offline HTML; theme presets."
+    },
+    {
+      "id": "MH-P3",
+      "query": "Render report.md as a self-contained HTML file with charts and also give me the copy-paste snippet",
+      "why": "Self-contained HTML + fragment + charts from Markdown."
+    },
+    {
+      "id": "MH-P4",
+      "query": "Translate my English Markdown doc into Arabic and give me both as separate HTML files",
+      "why": "Bilingual English/Arabic HTML conversion from Markdown."
+    },
+    {
+      "id": "MH-P5",
+      "query": "Make an HTML fragment from notes.md — one scoped block I can paste into a CMS page",
+      "why": "Scoped HTML fragment from Markdown."
+    },
+    {
+      "id": "MH-P6",
+      "query": "Export spec.md to an offline HTML page with a table of contents, footnotes and dark mode",
+      "why": "Markdown export with TOC/footnotes/theme."
+    },
+    {
+      "id": "MH-P7",
+      "query": "I have a Markdown file with Mermaid diagrams and a CSV chart block — build it as one HTML file",
+      "why": "Markdown to HTML with Mermaid/chart blocks."
+    },
+    {
+      "id": "MH-P8",
+      "query": "Convert this Arabic Markdown article to a right-to-left HTML page and an embeddable fragment",
+      "why": "Arabic/RTL Markdown to HTML page + fragment."
+    },
+    {
+      "id": "MH-P9",
+      "query": "Turn release-notes.md into a single HTML file I can email and a fragment variant",
+      "why": "Markdown to standalone HTML + fragment."
+    },
+    {
+      "id": "MH-P10",
+      "query": "Style this Markdown doc with the editorial preset and export it as HTML",
+      "why": "Preset-styled Markdown to HTML."
+    }
+  ],
+  "negatives": [
+    {
+      "id": "MH-N1",
+      "query": "Research the economics of heat pumps and write me a shareable report with sources",
+      "expected": "research-report",
+      "why": "Research report, not a faithful Markdown converter."
+    },
+    {
+      "id": "MH-N2",
+      "query": "Research whether there is prior art for a Markdown converter skill and draft a SKILL.md",
+      "expected": "research",
+      "why": "Skill research, not conversion."
+    },
+    {
+      "id": "MH-N3",
+      "query": "Make me a slide deck about our Q3 results",
+      "expected": "slides",
+      "why": "Slides are out of scope."
+    },
+    {
+      "id": "MH-N4",
+      "query": "Write a short status update I can send my manager about this session",
+      "expected": "manager-update",
+      "why": "Status update, not conversion."
+    },
+    {
+      "id": "MH-N5",
+      "query": "Write a tech lead update about the migration work",
+      "expected": "tech-lead-update",
+      "why": "Status update, not conversion."
+    },
+    {
+      "id": "MH-N6",
+      "query": "Build me a single-file workout tracker from these YouTube playlists",
+      "expected": "youtube-workout-tracker-builder",
+      "why": "Workout tracker, not Markdown conversion."
+    },
+    {
+      "id": "MH-N7",
+      "query": "Turn this floor plan photo into a realistic furnished 3D render",
+      "expected": "floorplan-to-realistic-renders",
+      "why": "Floor plan rendering."
+    },
+    {
+      "id": "MH-N8",
+      "query": "Review my pull request for bugs and style issues",
+      "expected": "code-review",
+      "why": "Code review, not conversion."
+    },
+    {
+      "id": "MH-N9",
+      "query": "Rewrite this messy Markdown article to be shorter and better organised",
+      "expected": "none",
+      "why": "Rewriting — this skill only converts faithfully."
+    },
+    {
+      "id": "MH-N10",
+      "query": "Convert this Markdown file to a Word document and PDF",
+      "expected": "none",
+      "why": "Word/PDF output is out of scope (HTML only)."
+    }
+  ]
+}
