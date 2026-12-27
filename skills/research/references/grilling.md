@@ -88,7 +88,7 @@ Only after the token: proceed to frame the question, write the decision sheet in
 
 ## 5. Record the outcome
 
-- **File runs (`deep`+ default):** create `.research/<slug>/` only after the gate (or the recorded waiver/skip/unavailable path). `plan.md` starts with `## Decision sheet` — every question, chosen answer, open items and assumptions — then the contract, governing question, sub-questions, lanes and stop conditions. Add a `grilling` object to `run.json` with `status` (`confirmed` | `waived` | `skipped` | `unavailable`), `rounds`, `questions`, `confirmed` (`YYYY-MM-DD` or empty) and `notes`. For `max`, also record the confirmed wave-1 subagent count in `run.json` `budget.subagents_requested` (the recommended default, noted as assumed, when waived/non-interactive).
+- **File runs (`deep`+ default):** create `.research/<slug>/` only after the gate (or the recorded waiver/skip/unavailable path). `plan.md` starts with `## Decision sheet` — every question, chosen answer, open items and assumptions — then the contract, governing question, sub-questions, lanes and stop conditions. Add `"skill_version"` (read from `SKILL.md` `metadata.version` on disk) and a `grilling` object to `run.json` with `status` (`confirmed` | `waived` | `skipped` | `unavailable`), `rounds`, `questions`, `confirmed` (`YYYY-MM-DD` or empty) and `notes`. For `max`, also record the confirmed wave-1 subagent count in `run.json` `budget.subagents_requested` (the recommended default, noted as assumed, when waived/non-interactive).
 - **Method note** (all `deep`+ deliveries, including chat-only): one line, for example:
   - `grilling: 2 rounds, 7 questions | confirmed 2026-12-26`
   - `grilling: skipped — brief fully specified`

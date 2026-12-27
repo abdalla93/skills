@@ -38,4 +38,4 @@
 
 ## Sources
 
-1. {{Title}} — {{Publisher/Author}} — {{URL or local path}} — {{date}} — accessed {{YYYY-MM-DD}}
+1. {{Title}} — {{Publisher/Author}} — {{URL, file:// URI, or durable local evidence path}} — {{date}} — accessed {{YYYY-MM-DD}}

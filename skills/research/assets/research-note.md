@@ -37,7 +37,7 @@
 
 ## Sources
 
-1. {{Title}} — {{Publisher/Author/Channel}} — {{URL or local path}} — {{date}} — accessed {{YYYY-MM-DD}}
+1. {{Title}} — {{Publisher/Author/Channel}} — {{URL, file:// URI, or durable local evidence path — not .research/ scratch}} — {{date}} — accessed {{YYYY-MM-DD}}
    - {{Optional locator, timestamp, source tag}}
 
 ## Method
@@ -47,5 +47,7 @@
 - Depth: {{tier}} · {{N}} subagents · {{N}} waves · {{N}} searches · {{N}} sources opened · {{N}} cited
 - Lanes: {{covered lanes; skipped lanes and venues with reasons (e.g. Bilibili, X/Twitter, Facebook not searched)}}
 - Source outcomes: {{source — ok|no-results|partial|rate-limited|auth-failed|unreachable|timeout|schema-drift|skipped-unconfigured|error; ...}}
-- Audit: {{independent auditors or lead-only}} · {{N claims audited, N fixed/downgraded}}
+- Grilling: {{deep/deeper/max: rounds, questions | confirmed YYYY-MM-DD; or skipped/waived/unavailable reason — required when grilling.status is confirmed}}
+- Forks: {{only if a forked road occurred: asked YYYY-MM-DD; road A vs road B; user chose both/a/b/unavailable; delete this line if none}}
+- Audit: {{independent auditors or lead-only}} · {{N claims audited, N fixed/downgraded}} · {{blockers fixed, nits closed, re-audits}}
 - Sufficiency: searches: {{N}} | sources opened: {{N}} | full reads: {{N}} | gaps: {{remaining gaps}}
