@@ -2,11 +2,14 @@
 """Validate a saved research output or a research run workspace.
 
 Checks the mechanical parts of the output contract: required headings and
-metadata, short-answer word limit, source list and citation resolution,
-evidence-ledger labels and source IDs, method-note counts, unresolved template
-placeholders, plan/memo structure, the skill-research prior-art note (table
+metadata, short-answer word limit, source list and citation resolution
+(HTTP(S), file:// URIs, local paths including .db), evidence-ledger labels and
+source IDs, method-note counts, unresolved template placeholders, drafting
+artifacts, plan/memo structure, the skill-research prior-art note (table
 URLs/licenses, draft SKILL.md frontmatter, tool-gap section), and the
-structured workspace manifest (including the max budget record) and ledgers.
+structured workspace manifest (including skill_version and the max budget
+record), ledgers and claim/source tag consistency. FILE --run DIR also
+cross-checks the note's Method/Sources against run.json.
 Qualified confidence prefixes such as "High (exclusion)" are accepted with a
 warning after normalisation. It does NOT verify that a source supports a
 claim. A green result is not a truth check — keep the claim-support audit and
@@ -14,9 +17,11 @@ human spot-check.
 
 Usage:
   python validate_research.py FILE [--kind auto|note|plan|memo|research-plan|skill-research]
-                                   [--json] [--check-links]
+                                   [--run DIR] [--json] [--check-links]
   python validate_research.py --run DIR [--json]
 
+Passing --run DIR with FILE validates the workspace and cross-checks the note's
+Method line and Sources count against run.json (grilling, forks, audit, counts).
 Exit codes: 0 = pass (warnings allowed), 1 = errors found, 2 = usage/read/parse error.
 Stdlib only.
 """
@@ -52,14 +57,44 @@ SOURCE_OUTCOME_LIST = "/".join(SOURCE_OUTCOMES)
 TAG_SPLIT = re.compile(r"\s*(?:\+|/|,|&|\band\b)\s*", re.I)
 DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 URL_RE = re.compile(r"https?://[^\s<>)\]]+")
+FILE_URI_RE = re.compile(r"file://[^\s<>)\]]+", re.I)
 CITATION_RE = re.compile(r"\[(\d+)\]")
 PLACEHOLDER_RE = re.compile(r"\{\{[^{}\n]+\}\}|\b(?:TODO|TBD|FIXME)\b")
 QUOTE_RE = re.compile(r"[\"“]([^\"”\n]{1,300})[\"”]")
+LOCAL_PATH_EXT = r"(?:md|markdown|html?|pdf|jsonl?|csv|tsv|xlsx?|py|js|ts|txt|db|sqlite3?)"
 LOCAL_REF_RE = re.compile(
-    r"`[^`\n]+`|(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+\.(?:md|html?|pdf|jsonl?|csv|py|js|ts|txt)"
+    r"`[^`\n]+`"
+    rf"|(?:[A-Za-z]:[\\/]|\\\\|/)[^\s`<>()\[\]]*?\.{LOCAL_PATH_EXT}\b"
+    rf"|(?:[A-Za-z0-9_.-]+[\\/])+[A-Za-z0-9_.-]+\.{LOCAL_PATH_EXT}\b",
+    re.I,
 )
 LINK_SOURCE_RE = re.compile(
-    r"https?://|`[^`\n]+`|(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+\.(?:md|html?|pdf|jsonl?|csv|py|js|ts|txt)"
+    rf"https?://|file://|`[^`\n]+`|(?:[A-Za-z0-9_.-]+[\\/])+[A-Za-z0-9_.-]+\.{LOCAL_PATH_EXT}\b",
+    re.I,
+)
+SCRATCH_SOURCE_RE = re.compile(r"(?<![A-Za-z0-9_])\.research[\\/]", re.I)
+DRAFT_ARTIFACT_RES = (
+    (re.compile(r"\bHmm+\b", re.I), "drafting artifact 'Hmm'"),
+    (re.compile(r"\?\s+no\b"), "self-correction '? no'"),
+    (re.compile(r"\bput in gaps\b", re.I), "note-to-self 'put in Gaps'"),
+    (
+        re.compile(
+            r"\[\s*(?:self[- ]?review|review|check|verify|double[- ]?check|revisit|confirm|"
+            r"draft note|maybe|unsure|note to self|needs? (?:checking|citation|work|review|verification|source)|"
+            r"to check|to verify)\b[^\]\n]*\]",
+            re.I,
+        ),
+        "self-review bracket",
+    ),
+    (re.compile(r"\[\s*\?+\s*\]"), "stray question bracket"),
+)
+AUDIT_PENDING_RE = re.compile(
+    r"\b(pending|not[- ]started|to[- ]?do|tbd|todo|planned|not yet|awaiting)\b", re.I
+)
+AUDIT_OUTCOME_RE = re.compile(
+    r"\b(audited|checked|fixed|downgraded|verified|supported|"
+    r"complete[d]?|clean|pass(?:ed)?|lead-only|no (?:issues|errors|changes|fixes)|0 fixed)\b",
+    re.I,
 )
 
 
@@ -177,6 +212,22 @@ def find_placeholder_lines(text: str) -> list[tuple[int, str]]:
     return hits
 
 
+def find_draft_artifacts(text: str) -> list[tuple[int, str]]:
+    """Find drafting/self-correction artifacts in deliverable prose (outside fences)."""
+    hits: list[tuple[int, str]] = []
+    in_fence = False
+    for i, line in enumerate(text.splitlines(), 1):
+        if re.match(r"^\s*(```+|~~~+)", line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        for rx, label in DRAFT_ARTIFACT_RES:
+            if rx.search(line):
+                hits.append((i, label))
+    return hits
+
+
 def parse_sources(text: str, sections: dict[str, str], errors: list[str], warnings: list[str]) -> dict[int, str]:
     src = section_ci(sections, "Sources")
     if src is None:
@@ -204,8 +255,14 @@ def parse_sources(text: str, sections: dict[str, str], errors: list[str], warnin
         entry = norm_space(" ".join(parts))
         sources[n] = entry
         urls = URL_RE.findall(entry)
-        if not urls and not LOCAL_REF_RE.search(entry):
+        file_uris = FILE_URI_RE.findall(entry)
+        if not urls and not file_uris and not LOCAL_REF_RE.search(entry):
             errors.append(f"source [{n}] has no URL or local file reference")
+        if SCRATCH_SOURCE_RE.search(entry):
+            warnings.append(
+                f"source [{n}] points into .research/ scratch; copy the evidence into the durable "
+                "evidence folder and cite that path"
+            )
         if not DATE_RE.search(entry):
             errors.append(f"source [{n}] has no YYYY-MM-DD date or accessed marker")
         if not re.search(r"accessed\s+\d{4}-\d{2}-\d{2}", entry, re.I):
@@ -215,7 +272,7 @@ def parse_sources(text: str, sections: dict[str, str], errors: list[str], warnin
             errors.append(f"source [{n}] is missing a title/description")
         if not COPY_RE.search(entry):
             warnings.append(f"source [{n}] is missing a publisher/author/channel")
-        for u in urls:
+        for u in urls + file_uris:
             u_key = u.rstrip(".,;")
             if u_key in seen_urls:
                 warnings.append(f"source [{n}] repeats URL from source [{seen_urls[u_key]}]")
@@ -651,6 +708,8 @@ def validate_file(path: Path, kind: str, do_links: bool) -> tuple[list[str], lis
     placeholders = find_placeholder_lines(text)
     for line_no, tok in placeholders:
         errors.append(f"line {line_no}: unresolved template placeholder {tok!r}")
+    for line_no, label in find_draft_artifacts(text):
+        errors.append(f"line {line_no}: {label} in deliverable (remove drafting/self-review note)")
     if kind == "note":
         stats = validate_note(text, errors, warnings)
     elif kind == "plan":
@@ -700,15 +759,20 @@ def parse_jsonl(path: Path, errors: list[str], label: str) -> list[dict[str, Any
     return rows
 
 
-def validate_tags(value: Any, label: str, errors: list[str]) -> None:
+def tag_tokens(value: Any) -> list[str]:
     if isinstance(value, list):
-        tokens = [str(v) for v in value]
+        raw = [str(v) for v in value]
     else:
-        tokens = [t for t in TAG_SPLIT.split(str(value or "")) if t]
+        raw = TAG_SPLIT.split(str(value or ""))
+    return [t.lower() for t in raw if t]
+
+
+def validate_tags(value: Any, label: str, errors: list[str]) -> None:
+    tokens = tag_tokens(value)
     if not tokens:
         errors.append(f"{label}: source_tag is empty")
     for t in tokens:
-        if t.lower() not in SOURCE_TAGS:
+        if t not in SOURCE_TAGS:
             errors.append(f"{label}: source_tag {t!r} is not allowed")
 
 
@@ -730,6 +794,9 @@ def validate_run(run_dir: Path) -> tuple[list[str], list[str], dict[str, Any]]:
     for key in ("contract", "status", "waves", "counts", "audit"):
         if key not in manifest:
             errors.append(f"run.json missing required key: {key}")
+    skill_version = manifest.get("skill_version")
+    if not isinstance(skill_version, str) or not re.fullmatch(r"\d+\.\d+\.\d+", skill_version):
+        errors.append("run.json skill_version must be a semantic version such as '1.10.0'")
     status = manifest.get("status")
     if status not in {"in-progress", "paused", "complete", "blocked"}:
         errors.append(f"run.json status {status!r} must be in-progress/paused/complete/blocked")
@@ -934,6 +1001,18 @@ def validate_run(run_dir: Path) -> tuple[list[str], list[str], dict[str, Any]]:
                 errors.append(f"{label}: confidence {conf_raw!r} is not High/Medium/Low")
             if not isinstance(row.get("caveat"), str):
                 errors.append(f"{label}: caveat must be a string (use '' if none)")
+            sids = row.get("source_ids") if isinstance(row.get("source_ids"), list) else []
+            source_tags: set[str] = set()
+            for sid in sids:
+                source_row = sources.get(sid)
+                if isinstance(source_row, dict):
+                    source_tags.update(tag_tokens(source_row.get("source_tag")))
+            missing_tags = sorted(source_tags - set(tag_tokens(row.get("source_tag"))))
+            if missing_tags:
+                warnings.append(
+                    f"{label}: source_tag {row.get('source_tag')!r} omits tag(s) "
+                    f"{', '.join(missing_tags)} present in its sources"
+                )
         stats["claims"] = len(claims)
     if status == "complete":
         if not src_path.exists():
@@ -953,6 +1032,85 @@ def validate_run(run_dir: Path) -> tuple[list[str], list[str], dict[str, Any]]:
     stats["status"] = status
     stats["depth"] = contract.get("depth") if isinstance(contract, dict) else None
     return errors, warnings, stats
+
+
+def method_line(method: str, label_pattern: str) -> str | None:
+    match = re.search(
+        rf"(?im)^\s*(?:[-*]\s+)?(?:\*\*)?{label_pattern}(?:\*\*)?\s*:\s*(.*)$", method
+    )
+    return match.group(1).strip() if match else None
+
+
+def parse_method_cited(method: str) -> int | None:
+    match = re.search(r"(\d[\d,]*)\s+cited\b", method, re.I) or re.search(
+        r"\bcited\s*[:=]\s*(\d[\d,]*)", method, re.I
+    )
+    if not match:
+        return None
+    try:
+        return int(match.group(1).replace(",", ""))
+    except ValueError:
+        return None
+
+
+def cross_check_note_run(
+    text: str, kind: str, manifest: dict[str, Any], errors: list[str], warnings: list[str]
+) -> None:
+    """Cross-check a note's Method/Sources against its run.json manifest."""
+    if kind != "note":
+        return
+    sections = split_sections(text)[1]
+    method = section_ci(sections, "Method")
+    sources_text = section_ci(sections, "Sources") or ""
+    source_count = len(re.findall(r"(?m)^\s*\d+\.\s+", sources_text))
+    counts = manifest.get("counts") if isinstance(manifest.get("counts"), dict) else {}
+    manifest_cited = counts.get("sources_cited") if isinstance(counts, dict) else None
+    if isinstance(manifest_cited, bool) or not isinstance(manifest_cited, int):
+        manifest_cited = None
+    elif manifest_cited != source_count:
+        errors.append(
+            f"run.json counts.sources_cited ({manifest_cited}) does not match note Sources count ({source_count})"
+        )
+    grilling = manifest.get("grilling")
+    if isinstance(grilling, dict) and grilling.get("status") == "confirmed":
+        line = method_line(method or "", "grilling")
+        if line is None or not line:
+            errors.append("run.json grilling.status is 'confirmed' but ## Method has no 'Grilling:' line")
+    forks = manifest.get("forks")
+    if isinstance(forks, list) and forks:
+        line = method_line(method or "", r"forks?")
+        if line is None or not line:
+            errors.append("run.json records forks but ## Method has no 'Forks:' line")
+    audit = manifest.get("audit")
+    if isinstance(audit, dict) and audit.get("mode") in {"lead-only", "independent"}:
+        mode = str(audit.get("mode"))
+        line = method_line(method or "", "audit")
+        if line is None:
+            errors.append(f"run.json audit.mode is {mode!r} but ## Method has no 'Audit:' line")
+        else:
+            if AUDIT_PENDING_RE.search(line):
+                errors.append(
+                    f"Audit line still says pending/unfinished while run.json audit.mode is {mode!r}: {line[:80]!r}"
+                )
+            if mode == "independent" and not re.search(r"independent|auditor", line, re.I):
+                errors.append("Audit line does not reflect run.json audit.mode 'independent'")
+            if mode == "lead-only" and not re.search(r"\blead\b", line, re.I):
+                errors.append("Audit line does not reflect run.json audit.mode 'lead-only'")
+            if not AUDIT_OUTCOME_RE.search(line):
+                errors.append("Audit line does not record an audit outcome (audited/checked/fixed/downgraded)")
+    if method is not None:
+        cited = parse_method_cited(method)
+        if cited is None:
+            errors.append("## Method has no 'cited' count to match run.json counts.sources_cited")
+        else:
+            if manifest_cited is not None and cited != manifest_cited:
+                errors.append(
+                    f"method note cited count ({cited}) does not match run.json counts.sources_cited ({manifest_cited})"
+                )
+            if cited != source_count:
+                errors.append(f"method note cited count ({cited}) does not match note Sources count ({source_count})")
+    elif manifest_cited is not None:
+        warnings.append("cannot cross-check Method cited count: note has no ## Method section")
 
 
 def print_text(result: dict[str, Any]) -> None:
@@ -980,12 +1138,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("file", nargs="?", help="Markdown output file to validate")
     parser.add_argument("--kind", choices=["auto", "note", "plan", "memo", "research-plan", "skill-research"], default="auto", help="Output kind (default: auto-detect)")
-    parser.add_argument("--run", metavar="DIR", help="Validate a run workspace directory (run.json + ledgers)")
+    parser.add_argument("--run", metavar="DIR", help="Validate a run workspace directory (run.json + ledgers), or with FILE cross-check the note against it")
     parser.add_argument("--json", action="store_true", help="Emit JSON result")
     parser.add_argument("--check-links", action="store_true", help="Also HTTP-check source URLs (status/redirect only; never proves claim support)")
     args = parser.parse_args(argv)
-    if args.run and args.file:
-        parser.error("pass either FILE or --run DIR, not both")
     if not args.run and not args.file:
         parser.error("pass FILE or --run DIR")
     for stream in (sys.stdout, sys.stderr):
@@ -995,7 +1151,7 @@ def main(argv: list[str] | None = None) -> int:
             pass
     result: dict[str, Any]
     try:
-        if args.run:
+        if args.run and not args.file:
             target = Path(args.run)
             errors, warnings, stats = validate_run(target)
             result = {"ok": not errors, "mode": "run", "target": str(target), "errors": errors, "warnings": warnings, "stats": stats}
@@ -1005,7 +1161,27 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"ERROR: file not found: {target}", file=sys.stderr)
                 return 2
             errors, warnings, stats = validate_file(target, args.kind, args.check_links)
-            result = {"ok": not errors, "mode": "file", "target": str(target), "kind": stats.get("kind"), "errors": errors, "warnings": warnings, "stats": stats}
+            if args.run:
+                run_dir = Path(args.run)
+                run_errors, run_warnings, run_stats = validate_run(run_dir)
+                errors.extend(run_errors)
+                warnings.extend(run_warnings)
+                stats["run"] = run_stats
+                manifest: Any = None
+                try:
+                    manifest = json.loads((run_dir / "run.json").read_text(encoding="utf-8-sig"))
+                except Exception:
+                    manifest = None
+                if isinstance(manifest, dict):
+                    try:
+                        note_text = target.read_text(encoding="utf-8-sig")
+                    except Exception:
+                        note_text = ""
+                    cross_check_note_run(
+                        note_text, str(stats.get("kind") or args.kind), manifest, errors, warnings
+                    )
+            mode = "file+run" if args.run else "file"
+            result = {"ok": not errors, "mode": mode, "target": str(target), "kind": stats.get("kind"), "errors": errors, "warnings": warnings, "stats": stats}
     except SystemExit as exc:
         print(str(exc), file=sys.stderr)
         return 2

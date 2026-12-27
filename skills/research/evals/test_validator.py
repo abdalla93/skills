@@ -365,6 +365,7 @@ class ValidatorTests(unittest.TestCase):
         manifest = {
             "schema_version": 1,
             "slug": "sky",
+            "skill_version": "1.10.0",
             "contract": {"delivery": "file + summary", "shape": "note", "depth": "deep", "layering": "short + file", "as_of": "2026-12-22", "language": "en"},
             "grilling": {"status": "confirmed", "rounds": 1, "questions": 2, "confirmed": "2026-12-22", "notes": "decision sheet in plan.md"},
             "status": "complete",
@@ -464,6 +465,7 @@ class ValidatorTests(unittest.TestCase):
         manifest = {
             "schema_version": 1,
             "slug": "sky",
+            "skill_version": "1.10.0",
             "contract": {"delivery": "file + summary", "shape": "note", "depth": "max", "layering": "short + file", "as_of": "2026-12-22", "language": "en"},
             "grilling": {"status": "confirmed", "rounds": 1, "questions": 2, "confirmed": "2026-12-22", "notes": "decision sheet in plan.md"},
             "budget": {"subagents_requested": 4, "notes": "user answer"},
@@ -501,6 +503,171 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         data = json.loads(r.stdout)
         self.assertTrue(any("ceiling of 30" in w for w in data["warnings"]))
+
+
+    def test_sources_accept_file_uri_absolute_db_and_warn_scratch(self) -> None:
+        src_line = "1. Rayleigh scattering explained — NOAA — https://example.com/sky — 2026-01-02 — accessed 2026-12-22"
+        for idx, ref in enumerate(
+            ("file:///H:/SkillsOutput/research/sky-evidence/raw.db", r"H:\SkillsOutput\research\sky-evidence\raw.db")
+        ):
+            note = GOOD_NOTE.replace(
+                src_line, f"1. Sky dataset — NOAA — {ref} — 2026-01-02 — accessed 2026-12-22"
+            )
+            r = run_validator(str(self.write(f"local-{idx}.md", note)))
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        scratch = GOOD_NOTE.replace(
+            src_line,
+            "1. Lane report — NOAA — file:///H:/proj/.research/sky/wave-1/primary.md — 2026-01-02 — accessed 2026-12-22",
+        )
+        r = run_validator(str(self.write("scratch.md", scratch)), "--json")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        data = json.loads(r.stdout)
+        self.assertTrue(any(".research/ scratch" in w for w in data["warnings"]))
+
+    def test_draft_artifacts_and_self_review_notes_fail(self) -> None:
+        bad = GOOD_NOTE.replace(
+            "No access limits encountered.",
+            "Hmm, No access limits encountered? no — put in Gaps] [verify this] TBD",
+        )
+        r = run_validator(str(self.write("artifacts.md", bad)))
+        self.assertEqual(r.returncode, 1)
+        for needle in (
+            "drafting artifact 'Hmm'",
+            "self-correction '? no'",
+            "note-to-self 'put in Gaps'",
+            "self-review bracket",
+            "placeholder 'TBD'",
+        ):
+            self.assertIn(needle, r.stdout)
+
+    def test_note_run_cross_check_skill_version_and_tag_consistency(self) -> None:
+        run = self.dir / "run-cross"
+        (run / "wave-1").mkdir(parents=True)
+        (run / "audit").mkdir()
+        (run / "plan.md").write_text("# Plan\n\nDecision sheet.\n", encoding="utf-8")
+        (run / "wave-1" / "primary.md").write_text("# Primary\n", encoding="utf-8")
+        manifest = {
+            "schema_version": 1,
+            "slug": "sky",
+            "skill_version": "1.10.0",
+            "contract": {
+                "delivery": "file + summary",
+                "shape": "note",
+                "depth": "deep",
+                "layering": "short + file",
+                "as_of": "2026-12-22",
+                "language": "en",
+            },
+            "grilling": {
+                "status": "confirmed",
+                "rounds": 1,
+                "questions": 2,
+                "confirmed": "2026-12-22",
+                "notes": "decision sheet in plan.md",
+            },
+            "forks": [
+                {
+                    "asked": "2026-12-22",
+                    "road_a": "road A",
+                    "road_b": "road B",
+                    "decision": "both",
+                    "notes": "two results",
+                }
+            ],
+            "status": "complete",
+            "waves": [{"wave": 1, "status": "done", "lanes": ["primary"]}],
+            "counts": {"subagents": 1, "searches": 4, "sources_opened": 1, "sources_cited": 1},
+            "audit": {
+                "mode": "independent",
+                "auditors": 1,
+                "verdicts": [{"claim": "C1", "verdict": "supported"}],
+            },
+            "gaps": [],
+        }
+        source = {
+            "id": "S1",
+            "title": "Rayleigh scattering",
+            "url": "https://example.com/sky",
+            "publisher": "NOAA",
+            "date": "2026-01-02",
+            "accessed": "2026-12-22",
+            "source_tag": "academic",
+        }
+        claim = {
+            "id": "C1",
+            "claim": "Blue light scatters more.",
+            "type": "verified",
+            "source_tag": "academic",
+            "source_ids": ["S1"],
+            "locator": "§1",
+            "support_excerpt": "shorter wavelengths are scattered more",
+            "confidence": "High",
+            "caveat": "",
+        }
+        (run / "run.json").write_text(json.dumps(manifest), encoding="utf-8")
+        (run / "sources.jsonl").write_text(json.dumps(source) + "\n", encoding="utf-8")
+        (run / "claims.jsonl").write_text(json.dumps(claim) + "\n", encoding="utf-8")
+        note = GOOD_NOTE.replace("3 sources opened · 2 cited", "1 sources opened · 1 cited").replace(
+            "- Lanes: primary, academic\n- Audit:",
+            "- Lanes: primary, academic\n"
+            "- Grilling: 1 round, 2 questions | confirmed 2026-12-22\n"
+            "- Forks: 1 — asked 2026-12-22; road A vs road B; user chose both\n"
+            "- Audit:",
+        )
+        note_path = self.write("cross-note.md", note)
+        r = run_validator(str(note_path), "--run", str(run))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        # sources_cited mismatch
+        bad = dict(manifest, counts=dict(manifest["counts"], sources_cited=2))
+        (run / "run.json").write_text(json.dumps(bad), encoding="utf-8")
+        r = run_validator(str(note_path), "--run", str(run))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("does not match note Sources count", r.stdout)
+        (run / "run.json").write_text(json.dumps(manifest), encoding="utf-8")
+        # Method cited count mismatch
+        bad_note = note.replace("1 sources opened · 1 cited", "1 sources opened · 3 cited")
+        r = run_validator(str(self.write("bad-cited.md", bad_note)), "--run", str(run))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("method note cited count (3)", r.stdout)
+        # Audit line pending while audit recorded
+        bad_note = note.replace(
+            "Audit: 1 independent auditor · 1 claim audited, 0 fixed", "Audit: pending"
+        )
+        r = run_validator(str(self.write("pending-audit.md", bad_note)), "--run", str(run))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("Audit line still says pending", r.stdout)
+        # Audit line only names auditors without an outcome
+        bad_note = note.replace(
+            "Audit: 1 independent auditor · 1 claim audited, 0 fixed",
+            "Audit: 1 independent auditor",
+        )
+        r = run_validator(str(self.write("no-audit-outcome.md", bad_note)), "--run", str(run))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("does not record an audit outcome", r.stdout)
+        # Confirmed grilling missing from Method
+        bad_note = note.replace("- Grilling: 1 round, 2 questions | confirmed 2026-12-22\n", "")
+        r = run_validator(str(self.write("no-grilling.md", bad_note)), "--run", str(run))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("no 'Grilling:' line", r.stdout)
+        # Fork recorded in run.json but missing from Method
+        bad_note = note.replace("- Forks: 1 — asked 2026-12-22; road A vs road B; user chose both\n", "")
+        r = run_validator(str(self.write("no-fork.md", bad_note)), "--run", str(run))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("no 'Forks:' line", r.stdout)
+        # Missing skill_version
+        no_version = {k: v for k, v in manifest.items() if k != "skill_version"}
+        (run / "run.json").write_text(json.dumps(no_version), encoding="utf-8")
+        r = run_validator("--run", str(run))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("skill_version must be a semantic version", r.stdout)
+        (run / "run.json").write_text(json.dumps(manifest), encoding="utf-8")
+        # Claim source_tag omits a class present in its sources
+        bad_source = dict(source, source_tag="community")
+        (run / "sources.jsonl").write_text(json.dumps(bad_source) + "\n", encoding="utf-8")
+        r = run_validator("--run", str(run), "--json")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        data = json.loads(r.stdout)
+        self.assertTrue(any("omits tag(s) community" in w for w in data["warnings"]))
 
 
 if __name__ == "__main__":

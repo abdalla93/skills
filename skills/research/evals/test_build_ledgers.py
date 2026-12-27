@@ -82,6 +82,7 @@ GOOD_REGISTRY = {
 GOOD_MANIFEST = {
     "schema_version": 1,
     "slug": "sky",
+    "skill_version": "1.10.0",
     "contract": {
         "delivery": "file + summary",
         "shape": "note",

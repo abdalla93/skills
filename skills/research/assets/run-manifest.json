@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "slug": "{{slug}}",
+  "skill_version": "{{1.10.0}}",
   "contract": {
     "delivery": "{{file + chat summary | chat short + file long | bundle etc.}}",
     "shape": "{{research note | action plan | decision memo | ...}}",
