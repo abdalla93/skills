@@ -157,7 +157,6 @@ function attachDiagnostics(page, label) {
   page.on('request', (req) => {
     const u = req.url();
     if (u.startsWith('data:') || u.startsWith('blob:') || u.startsWith('file:') || u.startsWith(FILE_URL)) return;
-    if (u.startsWith('https://fonts.googleapis.com') || u.startsWith('https://fonts.gstatic.com')) return;
     externalRequests.add(u.slice(0, 160));
   });
 }
@@ -1536,13 +1535,15 @@ async function groupPerf() {
       resources: res.map((r) => ({ name: r.name.slice(0, 90), ms: Math.round(r.duration), bytes: r.transferSize })),
       fontsLoaded: document.fonts ? document.fonts.size : 0,
       archivo: document.fonts ? document.fonts.check('700 20px Archivo') : null,
+      dmSans: document.fonts ? document.fonts.check('500 16px "DM Sans"') : null,
+      embeddedFonts: !!document.getElementById('embedded-fonts'),
     };
   });
   const sizeBytes = fs.statSync(HTML_PATH).size;
   metrics.performance = { sizeBytes, loadMs, ...perf };
-  record('H1', 'Page loads without console errors and fonts resolve (Archivo + DM Sans or system fallback)',
-    consoleErrors.filter((c) => c.label === 'performance').length === 0 && perf.domNodes > 100,
-    `file=${(sizeBytes / 1024).toFixed(1)} KB, load~${loadMs} ms, DOM nodes=${perf.domNodes}, resources=${perf.resources.length}, Archivo ready=${perf.archivo}`);
+  record('H1', 'Page loads without console errors and embedded Archivo + DM Sans fonts resolve',
+    consoleErrors.filter((c) => c.label === 'performance').length === 0 && perf.domNodes > 100 && perf.archivo === true && perf.dmSans === true && perf.embeddedFonts === true,
+    `file=${(sizeBytes / 1024).toFixed(1)} KB, load~${loadMs} ms, DOM nodes=${perf.domNodes}, resources=${perf.resources.length}, Archivo=${perf.archivo}, DM Sans=${perf.dmSans}, embedded=${perf.embeddedFonts}, faces=${perf.fontsLoaded}`);
   await ctx.close();
 }
 
@@ -1570,8 +1571,8 @@ try {
   group('diagnostics');
   record('I1', 'Zero console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).map((c) => `${c.label}: ${c.text}`).join(' | ') || 'none');
   record('I2', 'Zero uncaught page errors', pageErrors.length === 0, pageErrors.slice(0, 3).map((c) => c.text).join(' | ') || 'none');
-  record('I3', 'Zero failed network requests (fonts or otherwise)', requestFailures.length === 0, requestFailures.slice(0, 3).map((c) => `${c.label}: ${c.url} (${c.error})`).join(' | ') || 'none');
-  record('I4', 'No unexpected external requests beyond Google Fonts', externalRequests.size === 0, Array.from(externalRequests).slice(0, 4).join(' | ') || 'none');
+  record('I3', 'Zero failed network requests', requestFailures.length === 0, requestFailures.slice(0, 3).map((c) => `${c.label}: ${c.url} (${c.error})`).join(' | ') || 'none');
+  record('I4', 'Zero external network requests (fonts, stills and scripts are all embedded)', externalRequests.size === 0, Array.from(externalRequests).slice(0, 4).join(' | ') || 'none');
 } catch (err) {
   record('FATAL', 'QA runner completed without crashing', false, String(err && err.stack ? err.stack : err).slice(0, 600));
   console.error(err);

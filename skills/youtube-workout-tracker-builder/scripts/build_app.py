@@ -6,6 +6,7 @@
 
 The template (assets/template.html) receives:
   __DOC_TITLE__ __META_DESCRIPTION__ __APP_NAME__ __FOOTER_NOTE__ __CREDIT__
+  /*__FONTS_CSS__*/  embedded Archivo + DM Sans @font-face rules (assets/fonts/, base64 woff2)
   /*__THEME_CSS__*/  per-day accent palettes keyed by body[data-day="<id>"]
   /*__BOOT_JSON__*/  app + days + sections + exercises (no screenshots)
   /*__SHOTS_JSON__*/ { "<videoId>": "data:image/jpeg;base64,..." }
@@ -27,6 +28,8 @@ from PIL import Image
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_TEMPLATE = os.path.join(SKILL_DIR, "assets", "template.html")
+FONTS_DIR = os.path.join(SKILL_DIR, "assets", "fonts")
+FONTS_JSON = os.path.join(FONTS_DIR, "fonts.json")
 
 THEMES = {
     "cobalt":   {"accent": "#2547F5", "deep": "#1B37CE", "soft": "#E8ECFF", "ring": "rgba(37, 71, 245, .26)",  "done": "#F4F6FF", "on_dark": "#BFCBFF"},
@@ -63,6 +66,35 @@ def js_json(value) -> str:
     text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
     return (text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
                 .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
+
+
+def fonts_css() -> str:
+    """@font-face rules for the embedded Archivo + DM Sans variable faces (latin + latin-ext).
+
+    Fonts are read from assets/fonts/ (woff2, SIL Open Font License 1.1) and inlined as base64
+    data URIs so every artifact — single-file HTML, PWA bundle and wrapped older builds — renders
+    its designed typography with no network access. Shared with build_pwa.py.
+    """
+    if not os.path.exists(FONTS_JSON):
+        raise FileNotFoundError(f"embedded font manifest missing: {FONTS_JSON}")
+    with open(FONTS_JSON, encoding="utf-8") as fh:
+        meta = json.load(fh)
+    rules = ["  /* Archivo + DM Sans (variable woff2, latin + latin-ext) embedded from assets/fonts/ — SIL OFL 1.1 */"]
+    for face in meta["fonts"]:
+        path = os.path.join(FONTS_DIR, face["file"])
+        with open(path, "rb") as fh:
+            b64 = base64.b64encode(fh.read()).decode("ascii")
+        rules.append(
+            "  @font-face {\n"
+            f"    font-family: \"{face['family']}\";\n"
+            f"    font-style: {face.get('style', 'normal')};\n"
+            f"    font-weight: {face['weight']};\n"
+            "    font-display: swap;\n"
+            f"    src: url(data:font/woff2;base64,{b64}) format(\"woff2\");\n"
+            f"    unicode-range: {face['unicodeRange']};\n"
+            "  }"
+        )
+    return "\n".join(rules)
 
 
 def theme_css(day_themes: list[tuple[str, str]]) -> str:
@@ -354,6 +386,7 @@ def main() -> int:
         "__APP_NAME__": html.escape(boot.get("appName") or ""),
         "__FOOTER_NOTE__": html.escape(footer_note),
         "__CREDIT__": html.escape(credit),
+        "/*__FONTS_CSS__*/": fonts_css(),
         "/*__THEME_CSS__*/": theme_css(day_themes),
         "/*__BOOT_JSON__*/": js_json(boot),
         "/*__SHOTS_JSON__*/": js_json(shots),

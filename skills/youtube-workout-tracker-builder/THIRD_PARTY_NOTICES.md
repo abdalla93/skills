@@ -30,10 +30,25 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Fonts
+## Fonts — Archivo & DM Sans (SIL Open Font License 1.1)
 
-The generated tracker links **Archivo** and **DM Sans** from Google Fonts (SIL Open Font License
-1.1). System fallbacks keep the app readable offline.
+The generated tracker **embeds** the variable woff2 files kept in `assets/fonts/` (latin and
+latin-ext subsets, fetched from the Google Fonts CSS2 API; manifest in `assets/fonts/fonts.json`):
+Archivo weight 500–900 by Omnibus-Type (https://www.omnibus-type.com) and DM Sans weight 400–700 by
+Colophon Foundry / The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts).
+`build_app.py` inlines them into every single-file build; `build_pwa.py` does the same for wrapped
+older builds.
+
+Both families are distributed under the **SIL Open Font License, Version 1.1**
+(https://openfontlicense.org): they may be used, embedded and redistributed with software, may not
+be sold by themselves, and modified versions may not use the reserved font names. Copyright
+notices and the full licence text live in the upstream font repositories linked above.
+
+## App icon
+
+The PWA icons (`pwa/icons/*.png`) are rendered by `build_pwa.py` from the dumbbell mark that
+`assets/template.html` already draws for the favicon and top-bar brand: white on the ink tile
+`#131816`. No third-party artwork.
 
 ## Exercise stills
 

@@ -9,17 +9,28 @@ or number of sessions. It launches headless Chromium through `playwright-core`.
 ```bash
 # Playwright resolution: --playwright <path>, PLAYWRIGHT_MODULE=<path>, local node_modules, or global npm root
 node scripts/qa_tracker.mjs --html workout-tracker.html --config config.json --out evidence
+node scripts/qa_pwa.mjs --pwa pwa --out evidence/pwa
 
-# Genericity check: synthetic 4-session build (Push / Pull / Legs / Full body, 13 exercises) + QA
+# Genericity check: synthetic 4-session build (Push / Pull / Legs / Full body, 13 exercises) + PWA + both QA suites
 python scripts/selftest_generic.py --out work/generic-selftest --qa
 ```
 
-Useful flags: `--no-screenshots` (fast logic-only runs), `--storage-key KEY` (override),
-`--playwright PATH`. Exit code 0 means every test passed.
+Two suites, both config-driven / identity-driven:
+
+- `qa_tracker.mjs` reads `config.json` and opens the single-file `workout-tracker.html` from
+  `file://`.
+- `qa_pwa.mjs` reads the built HTML boot data, serves a **temporary copy** of `pwa/` from a local
+  Node server under a subpath (`/gym/tracker/`) and runs Chromium against it (HTTP, offline,
+  updates, install UI).
+
+Useful flags: `--no-screenshots` (fast logic-only runs), `--storage-key KEY` (qa_tracker),
+`--playwright PATH` (both). Exit code 0 means every test passed.
 
 Outputs in `--out`: `qa-results.json` (totals, per-test status/detail, metrics, diagnostics),
 PNG screenshots (`desktop-1440-*`, `tablet-768-*`, `mobile-390/360/320-*`,
 `detail-thumb-hover`), `downloads/` (exported backup), `tmp/` (import fixtures).
+`qa_pwa.mjs` writes `pwa-qa-results.json` + `pwa-desktop-1440-install-button.png`,
+`pwa-mobile-390-install-button.png`, `pwa-mobile-390-ios-hint.png`, `pwa-offline-1440.png`.
 
 ## Automated test matrix
 
@@ -33,14 +44,32 @@ PNG screenshots (`desktop-1440-*`, `tablet-768-*`, `mobile-390/360/320-*`,
 | History | F0–F11 | empty state; logged session with varied/bodyweight/weight-only sets + stats (Sessions, Exercises, Total volume summed over every set, Split with full day names); item values use grouped notation (`60 kg × 10, 10 · 62.5 kg × 8`, `15, 12 reps`, `12.5 kg`); Export downloads `<prefix>-YYYY-MM-DD.json` with `version: 2` and sets arrays in logs/history; Delete shows empty state + Undo toast **inside the open dialog**; Undo restores session, stats, badge; valid import asks confirmation, replaces state, closes dialogs, updates chips + Last time; legacy v1 backup asks confirmation and imports losslessly as one-set lists (stored v2); re-import restores the v2 backup; invalid JSON / wrong shape / foreign `app` are rejected with specific toasts and no state change; Reset all shows danger confirm, Cancel keeps data, confirm clears logs+history+UI (ghost chips return, no Last time) and survives reload |
 | Migration | M1–M2 | v1 localStorage (single `weightKg`/`reps` pairs in logs + history) loads as one-set lists: chips `60×10` / `15 reps`, done row kept, grouped Last time, history volume intact, next save writes `version: 2` with `sets` arrays, reload keeps data; 25 seeded sets are trimmed to 20, the row's `+` chip disables, and the dialog shows 20 rows with Add set disabled + "Maximum 20 sets" note |
 | Responsive | G-1440, G-1024, G-768, G-390, G-360, G-320 (+ `-row`, `-tap`, `-stats`) | `documentElement.scrollWidth ≤ viewport`, no visible element crosses the viewport edge, no row or log bar overflows (set strips wrap inside the cell); play/thumb never overlap (gaps: 14 / 14 / 12 / 10 / 9 / 9 px); ≤900 px touch targets: play 36×36, check ≥40, set chips ≥42 high and ≥40 wide, muscle button ≥36×36; history summary stats never clip or ellipsize (`Split` wraps) |
-| Performance | H1 | page loads with 0 console errors, DOM builds, fonts resolve (Archivo ready) or fall back cleanly; metrics recorded (file size, load ms, DOM nodes, resources) |
-| Diagnostics | I1–I4 | zero console errors, zero page errors, zero failed requests, zero external requests beyond Google Fonts |
+| Performance | H1 | page loads with 0 console errors, DOM builds, **embedded** Archivo + DM Sans resolve (`#embedded-fonts` present, both `document.fonts.check` true, 4 faces); metrics recorded (file size, load ms, DOM nodes, resources; `resources=0` expected) |
+| Diagnostics | I1–I4 | zero console errors, zero page errors, zero failed requests, **zero external requests** (fonts are embedded; only YouTube `<a href>`s are external) |
 
 Screenshots captured on the seeded demo state (v2 state: 2 history sessions with multi-set entries, 3 prefilled set strips — 3 varying sets, 2 sets done, 2 bodyweight sets):
 `desktop-1440-upper-top / -upper-full / -upper-rows / -lower-top / -lower-rows / -preview / -muscle /
 -set-dialog / -history / -history-empty / -history-undo-toast / -import-confirm / -checked / -logged`,
 `tablet-768-*`, `mobile-390-*` (top, rows, preview, muscle, set-dialog, history), `mobile-360-*`, `mobile-320-*`,
 `detail-thumb-hover`.
+
+## PWA QA matrix (`qa_pwa.mjs`)
+
+The bundle is served from a temp copy under `/gym/tracker/` (relative URLs + SW scope), with a
+mutable copy so the update test can deploy a "new build" to the same URL. 36 tests:
+
+| Group | IDs | What must pass |
+|---|---|---|
+| Bundle | B1–B3 | `index.html`, `manifest.webmanifest`, `sw.js` and 4 icons exist; wrapped copy carries manifest link, apple meta + apple-touch-icon, hidden install button/hint, install script, SW registration and embedded `data:font/woff2` faces; no Google Fonts references, iframes, remote scripts/images/stylesheets |
+| Manifest | M1–M3 | `name` = boot `appName`, `short_name` 1–12 chars, description, `id`/`start_url`/`scope` = `./`, `display: standalone`, `theme_color` = meta theme-color = `background_color`; icons 192 + 512 (`any`) + 512 (`maskable`) declared as PNG; real PNGs at 192/512/512/180; `sw.js` declares `VERSION` + `tracker-shell-` cache prefix |
+| Served | S1–S2 | all 7 files serve 200 under the subpath; relative manifest URLs resolve to `http://127.0.0.1:<port>/gym/tracker/` and stay in scope |
+| Load | L1–L5 | default-day rows match boot; embedded Archivo + DM Sans resolve (`faces=4`, `resources=0`), no external stylesheet; every visible still is 480×270; no live iframes/remote images/links; install button + iOS hint hidden by default on desktop |
+| Service worker | W1–W2 | registers, activates, controls the page (`controller`), scope = subpath, script URL = `<app>/sw.js`; one `tracker-shell-<version>` cache holds exactly the 6 precache entries (index, manifest, 4 icons), all ok |
+| Installability | I1 | Chromium `Page.getInstallabilityErrors` returns zero errors (if the CDP method is unavailable in a runner, the pass records that with manifest/icon/SW checks standing in) |
+| Install UI | U1–U8 | `beforeinstallprompt` (synthetic) reveals the footer button, keeps hint hidden, is `preventDefault`ed; click calls `prompt()` once and hides on accepted; `appinstalled` hides; mobile 390: button visible in footer, ≥44 px tall, labelled `Install app`, inside the viewport, no horizontal overflow; iOS Safari UA: hint visible (`Tap Share, then Add to Home Screen.`), button hidden, fits 390; CriOS: neither; iOS standalone (`navigator.standalone`): both hidden; Chromium standalone (`display-mode: standalone` matchMedia): both hidden even when a prompt event fires |
+| Offline | O1–O4 | online: set logging + `Log workout` writes a v2 history item and keeps sets; go offline + reload: all default-day rows render from cache, chip (`60×10`), `Last time`, history badge intact; fonts + 480×270 stills render offline; toggling Done offline writes `localStorage` and survives another offline reload |
+| Update | V1–V4 | after deploying v2 (`index.html` marker + new `sw.js` VERSION) launch #1 still serves the cached v1 while the new worker activates, cleans the old cache and leaves only the new cache; launch #2 serves v2 (build marker, rows, chip); `localStorage` history/sets/done preserved; offline launch of v2 still works with data + fonts |
+| Diagnostics | D1–D4 | zero console errors, zero page errors, zero failed online requests, zero external requests (expected offline `ERR_INTERNET_DISCONNECTED` attempts from the SW's background refresh are counted separately in metrics, not failures) |
 
 ## Manual visual review (do this every time)
 
@@ -67,28 +96,48 @@ Open the evidence screenshots and check what machines can't:
    high and comfortably tappable, wrapped strips keep the Done check reachable, dialogs inside the
    viewport.
 8. **Contact sheet** (`screenshots/contact-sheet.jpg`) — every tile is a clean mid-rep frame.
+9. **PWA screenshots** (`evidence/pwa/`) — `pwa-mobile-390-install-button`: the palette icon +
+   `Install app` pill sits centered under the footer note/credit, 44 px tall, quiet border, no
+   crowding; `pwa-mobile-390-ios-hint`: single muted line `Tap Share, then Add to Home Screen.`
+   under the footer credit, nothing clipped at 390 px; `pwa-offline-1440`: offline launch shows the
+   embedded Archivo/DM Sans typography (not system fallback), stills and logged set chip.
 
 ## Acceptance criteria
 
 - `qa_tracker.mjs` exits 0 with **0 failed** tests and 0 console/page errors, on the final build.
+- `qa_pwa.mjs` exits 0 with **0 failed** tests (36/36), zero console/page errors and zero external
+  requests, on the bundled PWA.
+- `build_app.py --strict --forbid-storage-key dud-log-v1` exits 0; `shots embedded: N/N`; output
+  contains `<style id="embedded-fonts">` with the 4 `data:font/woff2` faces and no Google Fonts link.
+- `build_pwa.py --html <tracker.html> --out pwa` exits 0 and prints launcher name, version hash,
+  7 files and the zip path; `pwa/index.html` carries the PWA head/install/SW markers; the
+  single-file HTML carries none of them.
 - `selftest_generic.py --qa` exits 0 (proves the pipeline is not tied to one playlist pair or to
-  2 sessions / upper-lower naming).
-- `build_app.py --strict --forbid-storage-key dud-log-v1` exits 0; `shots embedded: N/N`.
+  2 sessions / upper-lower naming; runs both suites on the synthetic 4-session build).
 - All N stills are 480×270, ≤60 KB each (target ≤40 KB), visually checked in the contact sheet.
 - No horizontal overflow at 320/360/390/768/1024/1440; play button outside the still at all widths.
 - Baseline/reference files untouched (hash before/after when building alongside an existing artifact).
 - Workspace tidy: no clips, no `node_modules`, no generated tracker inside the skill folder.
+- Hosted bundle (when published): Page URL returns 200 for `index.html`,
+  `manifest.webmanifest`, `sw.js` and the icons; the phone install is a manual tap by the user.
 
 ## Known acceptable exceptions
 
-- **Google Fonts unreachable** (offline QA): layout falls back to Segoe UI/system fonts; the only
-  related noise is the stylesheet request failure — record it rather than failing typography checks
-  that depend on Archivo metrics.
+- **Installability CDP unavailable**: if `Page.getInstallabilityErrors` is missing in a runner,
+  test I1 records a pass with the manifest/icon/service-worker checks standing in; on this machine
+  headless Chromium returns the method and zero errors.
+- **Offline background refresh**: while offline the service worker's stale-while-revalidate
+  `fetch()` rejects (`net::ERR_INTERNET_DISCONNECTED`); it is caught inside the worker, never a
+  page error, and counted in `metrics.offlineNetworkFailures`, not in D3.
+- **iOS is emulated**: `qa_pwa.mjs` checks the iOS Safari hint / standalone hiding with an iPhone UA
+  and `navigator.standalone`; a real home-screen install on an iPhone is a manual check.
 - **Thumbnail-only stills** for bot-checked videos: documented in the manifest (`source:
   "thumbnail"`, `variant`), visually reviewed like any other still.
 - **Fonts/emoji in source titles**: provenance text keeps the raw source title (clamped to one line,
   full text in `title`); do not strip it from `config.json`.
 - **Small viewports with 5–6 sessions**: tab labels ellipsize; provide `tabShort` values.
+- **Wrapped older builds**: `build_pwa.py` strips their Google Fonts links and injects the embedded
+  faces + install UI + SW; their JS/feature set is whatever that HTML was built with.
 
 ## Re-run loop after changes
 
@@ -96,6 +145,9 @@ Open the evidence screenshots and check what machines can't:
 |---|---|
 | `shot` / stills | `process_stills.py --only <ids>` → `build_app.py --strict` → `qa_tracker.mjs` (A3/A4/A5 + screenshots) |
 | `heat` / `heatLabels` | `build_app.py --strict` → `qa_tracker.mjs` (C1) |
-| names/tags/days/blurbs | `build_app.py --strict` → `qa_tracker.mjs` |
-| `assets/template.html` | `build_app.py --strict` → full `qa_tracker.mjs` → `selftest_generic.py --qa` → visual review |
-| scripts | full QA + genericity selftest |
+| names/tags/days/blurbs | `build_app.py --strict` → `build_pwa.py` → `qa_tracker.mjs` + `qa_pwa.mjs` |
+| `assets/template.html` | `build_app.py --strict` → `build_pwa.py` → full `qa_tracker.mjs` + `qa_pwa.mjs` → `selftest_generic.py --qa` → visual review |
+| `assets/fonts/` | `build_app.py --strict` → `build_pwa.py` → `qa_tracker.mjs` (H1) + `qa_pwa.mjs` (L2/O3) |
+| `build_pwa.py` / `qa_pwa.mjs` | `build_pwa.py` on a build (and on an existing tracker HTML) → `qa_pwa.mjs` → `selftest_generic.py --qa` → PWA screenshots review |
+| `references/pwa-hosting.md` only | no rebuild; re-verify a hosted URL returns 200 for index, manifest, sw.js, icons |
+| scripts | full QA (both suites) + genericity selftest |

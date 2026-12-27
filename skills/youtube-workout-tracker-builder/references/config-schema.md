@@ -17,9 +17,9 @@ before injecting it into `assets/template.html`; fix every reported error and re
 
 | Field | Required | Notes |
 |---|---|---|
-| `name` | yes | Brand in the top bar (e.g. `Dud Log`). Plain text. |
+| `name` | yes | Brand in the top bar (e.g. `Dud Log`). Plain text; also the PWA launcher `name` / `short_name` (trimmed to 12 chars for `short_name` when longer). |
 | `title` | yes | `<title>` and document title prefix (`<title> · <session title>` on each tab). |
-| `description` | yes | `<meta name="description">`. |
+| `description` | yes | `<meta name="description">`; also the PWA manifest `description`. |
 | `storageKey` | yes | `localStorage` key, `[A-Za-z0-9_.:-]{3,80}`. **Must differ from `dud-log-v1`**; pass `--forbid-storage-key dud-log-v1` to `build_app.py` to enforce. |
 | `exportPrefix` | yes | Download filename prefix: `<prefix>-YYYY-MM-DD.json`. |
 | `exportApp` | yes | Marker written as `app` in exports; imports from another `app` are rejected. |
@@ -28,6 +28,11 @@ before injecting it into `assets/template.html`; fix every reported error and re
 | `kicker` | no | Hero eyebrow text, default `Training log`. |
 | `footerNote` | no | Footer line, default `Saved in this browser only. Back up or reset your data from History.` |
 | `credit` | no | Footer credit line. Keep the react-body-highlighter (MIT) + YouTube stills attribution. |
+| `brandIcon` | no | `dumbbell` (default, written by `init_config.py`). The only supported mark: `build_pwa.py` renders it into the PWA/app icons (white on `#131816`). |
+
+`build_pwa.py` needs no config: it reads the launcher name from the built HTML's embedded boot data
+(`appName`), the description from `<meta name="description">` and the chrome colour from
+`<meta name="theme-color">` (`#F3F4F0`).
 
 ## `days[]` (any training session)
 
