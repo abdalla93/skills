@@ -172,7 +172,7 @@ Keep the engine options: **Sweet Home 3D** (free, GPL; auto-cut openings, catalo
 
 ## Step 7 — Package and report
 
-Deliver a folder containing (as applicable):
+Deliver a folder — default `H:\SkillsOutput\floorplan-to-realistic-renders\<slug>\` (or a folder in the working directory if `H:` is unavailable) unless the user names another path — containing (as applicable):
 - `input_original.*`, `rectified_plan.png`;
 - `plan_spec.json`, `plan_vector.svg/png`, `furniture_plan.json`, `added_items.md` (or registry section) and `proposed_additions` if any;
 - `assumptions_and_limits.md`, `qa_geometry.md`, `qa_2d.md`, `qa_3d.md`, `qa_semantic.md` (or one `qa_report.md`);

@@ -108,7 +108,7 @@ Use for experience-driven or multi-angle questions where official docs alone are
 - Open every source behind headline claims and plan dependencies; spot-check 2–3 other claims per worker; re-test any “blocked” wall yourself.
 - Build/verify `claims.jsonl`, write the note, validate it with `scripts/validate_research.py`, then run the final audit with **1–2 independent auditors** (claim/source audit and contract/coverage check) and adjudicate fixes.
 
-**Default output:** `research/<slug>.md` with note template, evidence table, method note and access limits; chat gets a standalone ≤150-word answer plus the path.
+**Default output:** `H:\SkillsOutput\research\<slug>.md` with note template, evidence table, method note and access limits; chat gets a standalone ≤150-word answer plus the path.
 
 ### `max` (exhaustive)
 
