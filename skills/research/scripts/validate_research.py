@@ -6,9 +6,11 @@ metadata, short-answer word limit, source list and citation resolution,
 evidence-ledger labels and source IDs, method-note counts, unresolved template
 placeholders, plan/memo structure, the skill-research prior-art note (table
 URLs/licenses, draft SKILL.md frontmatter, tool-gap section), and the
-structured workspace manifest and ledgers. It does NOT verify that a source
-supports a claim. A green result is not a truth check — keep the claim-support
-audit and human spot-check.
+structured workspace manifest (including the max budget record) and ledgers.
+Qualified confidence prefixes such as "High (exclusion)" are accepted with a
+warning after normalisation. It does NOT verify that a source supports a
+claim. A green result is not a truth check — keep the claim-support audit and
+human spot-check.
 
 Usage:
   python validate_research.py FILE [--kind auto|note|plan|memo|research-plan|skill-research]
@@ -32,6 +34,7 @@ from typing import Any
 TIERS = ("quick", "light", "standard", "deep", "deeper", "max")
 TYPES = {"verified", "inference", "unconfirmed"}
 CONFIDENCES = {"High", "Medium", "Low"}
+CONFIDENCE_PREFIX_RE = re.compile(r"^(High|Medium|Low)(?=$|[\s(\-,/;:])", re.I)
 SOURCE_TAGS = {"official", "independent", "academic", "data", "community", "video"}
 SOURCE_OUTCOMES = (
     "ok",
@@ -62,6 +65,19 @@ LINK_SOURCE_RE = re.compile(
 
 def words(text: str) -> int:
     return len(re.findall(r"\S+", text))
+
+
+def normalise_confidence(value: Any, label: str, warnings: list[str]) -> str:
+    """Return a canonical confidence level; accept a qualified prefix with a warning."""
+    raw = str(value or "").strip()
+    if raw in CONFIDENCES:
+        return raw
+    m = CONFIDENCE_PREFIX_RE.match(raw)
+    if m:
+        canon = m.group(1).capitalize()
+        warnings.append(f"{label}: confidence {raw!r} normalised to {canon!r}")
+        return canon
+    return raw
 
 
 def norm_space(text: str) -> str:
@@ -295,9 +311,10 @@ def validate_ledger(text: str, sources: dict[int, str], errors: list[str], warni
         for q in QUOTE_RE.findall(support):
             if words(q) > 25:
                 errors.append(f"{cid or 'row'}: quoted support excerpt is {words(q)} words (max 25)")
-        conf = col(row, "confidence")
+        conf_raw = col(row, "confidence")
+        conf = normalise_confidence(conf_raw, cid or "row", warnings)
         if conf not in CONFIDENCES:
-            errors.append(f"{cid or 'row'}: confidence {conf!r} is not High/Medium/Low")
+            errors.append(f"{cid or 'row'}: confidence {conf_raw!r} is not High/Medium/Low")
         caveat = col(row, "caveat")
         if not caveat:
             errors.append(f"{cid or 'row'}: caveat cell is empty (use — if none)")
@@ -605,7 +622,7 @@ def check_links(sources: dict[int, str], errors: list[str], warnings: list[str])
                 req = urllib.request.Request(
                     url,
                     method="GET",
-                    headers={"User-Agent": "research-skill-validator/1.7 (link status only)"},
+                    headers={"User-Agent": "research-skill-validator/1.8 (link status only)"},
                 )
                 with urllib.request.urlopen(req, timeout=12) as resp:
                     status = getattr(resp, "status", None) or resp.getcode()
@@ -760,6 +777,33 @@ def validate_run(run_dir: Path) -> tuple[list[str], list[str], dict[str, Any]]:
                 val = grilling.get(key, 0)
                 if not isinstance(val, int) or isinstance(val, bool) or val < 0:
                     errors.append(f"run.json grilling.{key} must be a non-negative integer")
+    budget = manifest.get("budget")
+    is_max = isinstance(contract, dict) and contract.get("depth") == "max"
+    if budget is not None and not isinstance(budget, dict):
+        errors.append("run.json budget must be an object")
+    elif isinstance(budget, dict):
+        if "subagents_requested" in budget:
+            val = budget.get("subagents_requested")
+            if not isinstance(val, int) or isinstance(val, bool) or val < 0:
+                errors.append("run.json budget.subagents_requested must be a non-negative integer")
+            elif val > 10:
+                warnings.append(
+                    f"run.json budget.subagents_requested is {val}, above the max wave-1 ceiling of 10 "
+                    "(record explicit user approval)"
+                )
+        elif is_max:
+            warnings.append(
+                "run.json budget.subagents_requested is missing for a max run "
+                "(record the user-confirmed subagent count)"
+            )
+        notes = budget.get("notes")
+        if notes is not None and not isinstance(notes, str):
+            errors.append("run.json budget.notes must be a string")
+    elif is_max:
+        warnings.append(
+            "run.json budget.subagents_requested is missing for a max run "
+            "(record the user-confirmed subagent count)"
+        )
     forks = manifest.get("forks")
     if forks is not None:
         if not isinstance(forks, list):
@@ -834,8 +878,17 @@ def validate_run(run_dir: Path) -> tuple[list[str], list[str], dict[str, Any]]:
                     errors.append(f"{label}: missing {key}")
             if row.get("url") and not re.search(r"https?://|[/\\]", str(row["url"])):
                 errors.append(f"{label}: url must be a URL or file path")
-            if row.get("date") and not (DATE_RE.search(str(row["date"])) or str(row["date"]).lower() in {"n.d.", "undated"}):
-                errors.append(f"{label}: date must include YYYY-MM-DD or be n.d.")
+            if row.get("date"):
+                raw_date = str(row["date"]).strip()
+                low_date = raw_date.lower()
+                if not (
+                    DATE_RE.search(raw_date)
+                    or low_date.startswith("undated")
+                    or low_date.startswith("n.d.")
+                ):
+                    errors.append(
+                        f"{label}: date must include YYYY-MM-DD or start with 'undated'/'n.d.'"
+                    )
             if row.get("accessed") and not DATE_RE.fullmatch(str(row["accessed"])):
                 errors.append(f"{label}: accessed must be YYYY-MM-DD")
             validate_tags(row.get("source_tag"), label, errors)
@@ -875,8 +928,10 @@ def validate_run(run_dir: Path) -> tuple[list[str], list[str], dict[str, Any]]:
                 errors.append(f"{label}: verified claim needs a short support_excerpt")
             if excerpt and words(excerpt) > 25:
                 errors.append(f"{label}: support_excerpt is {words(excerpt)} words (max 25)")
-            if row.get("confidence") not in CONFIDENCES:
-                errors.append(f"{label}: confidence {row.get('confidence')!r} is not High/Medium/Low")
+            conf_raw = row.get("confidence")
+            conf = normalise_confidence(conf_raw, label, warnings)
+            if conf not in CONFIDENCES:
+                errors.append(f"{label}: confidence {conf_raw!r} is not High/Medium/Low")
             if not isinstance(row.get("caveat"), str):
                 errors.append(f"{label}: caveat must be a string (use '' if none)")
         stats["claims"] = len(claims)

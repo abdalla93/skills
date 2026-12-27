@@ -445,6 +445,56 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("run.json source_outcomes must be a list", r.stdout)
 
+    def test_qualified_confidence_normalised_with_warning(self) -> None:
+        note = GOOD_NOTE.replace("| High | — |", "| High (exclusion) | — |")
+        r = run_validator(str(self.write("qualified.md", note)))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("confidence 'High (exclusion)' normalised to 'High'", r.stdout)
+        bad = GOOD_NOTE.replace("| High | — |", "| Very High | — |")
+        r = run_validator(str(self.write("bad-confidence.md", bad)))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("confidence 'Very High' is not High/Medium/Low", r.stdout)
+
+    def test_run_accepts_undated_date_and_qualified_confidence_and_budget(self) -> None:
+        run = self.dir / "run-max"
+        (run / "wave-1").mkdir(parents=True)
+        (run / "audit").mkdir()
+        (run / "plan.md").write_text("# Plan\n\nDecision sheet.\n", encoding="utf-8")
+        (run / "wave-1" / "primary.md").write_text("# Primary\n", encoding="utf-8")
+        manifest = {
+            "schema_version": 1,
+            "slug": "sky",
+            "contract": {"delivery": "file + summary", "shape": "note", "depth": "max", "layering": "short + file", "as_of": "2026-12-22", "language": "en"},
+            "grilling": {"status": "confirmed", "rounds": 1, "questions": 2, "confirmed": "2026-12-22", "notes": "decision sheet in plan.md"},
+            "budget": {"subagents_requested": 4, "notes": "user answer"},
+            "status": "complete",
+            "waves": [{"wave": 1, "status": "done", "lanes": ["primary"]}],
+            "counts": {"subagents": 4, "searches": 8, "sources_opened": 1, "sources_cited": 1},
+            "audit": {"mode": "independent", "auditors": 2, "verdicts": [{"claim": "C1", "verdict": "supported"}]},
+            "gaps": [],
+        }
+        (run / "run.json").write_text(json.dumps(manifest), encoding="utf-8")
+        source = {"id": "S1", "title": "Archive law", "url": "https://example.com/law", "publisher": "Archive", "date": "undated (law of 1992)", "accessed": "2026-12-22", "source_tag": "official"}
+        claim = {"id": "C1", "claim": "Blue light scatters more.", "type": "verified", "source_tag": "academic", "source_ids": ["S1"], "locator": "§1", "support_excerpt": "shorter wavelengths are scattered more", "confidence": "High (exclusion)", "caveat": ""}
+        (run / "sources.jsonl").write_text(json.dumps(source) + "\n", encoding="utf-8")
+        (run / "claims.jsonl").write_text(json.dumps(claim) + "\n", encoding="utf-8")
+        r = run_validator("--run", str(run))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("normalised to 'High'", r.stdout)
+        # a missing budget is a warning on max, not an error
+        no_budget = {k: v for k, v in manifest.items() if k != "budget"}
+        (run / "run.json").write_text(json.dumps(no_budget), encoding="utf-8")
+        r = run_validator("--run", str(run), "--json")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        data = json.loads(r.stdout)
+        self.assertTrue(any("budget.subagents_requested" in w for w in data["warnings"]))
+        # invalid budget fails
+        bad_budget = dict(manifest, budget={"subagents_requested": "four"})
+        (run / "run.json").write_text(json.dumps(bad_budget), encoding="utf-8")
+        r = run_validator("--run", str(run))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("budget.subagents_requested must be a non-negative integer", r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

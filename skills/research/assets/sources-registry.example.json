@@ -1,0 +1,22 @@
+{
+  "example-primary": {
+    "title": "Example primary document",
+    "publisher": "Example Authority",
+    "url": "https://example.gov/document",
+    "date": "2026-01-15",
+    "accessed": "2026-12-26",
+    "source_tag": "official",
+    "language": "en",
+    "original_checked": true,
+    "notes": "Section 2 checked; page 4"
+  },
+  "example-community": {
+    "title": "Example practitioner thread",
+    "publisher": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=1",
+    "date": "undated (posted 2026-11)",
+    "accessed": "2026-12-26",
+    "source_tag": "community",
+    "notes": "Single anecdote; dated 2026-11"
+  }
+}
