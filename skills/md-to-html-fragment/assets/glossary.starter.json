@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "languagePair": { "source": "en", "target": "ar" },
+  "attribution": "UI labels marked sourced come from the Arabic Content Style Guide (UX Writing بالعربي, https://csg.uxwritingar.com/), MIT licence, single practitioner source with AI-assisted edits; include this attribution if its wording is bundled or redistributed.",
+  "warnings": [
+    "Only labels marked sourced have an opened Arabic source. Labels marked unverified need a human Arabic reviewer or a user-supplied glossary.",
+    "Ten of fourteen checked document-UI labels in the prior-art research had no opened source; never present unverified Arabic wording as authoritative."
+  ],
+  "terms": [
+    { "source": "Copy", "target": "نسخ", "status": "sourced" },
+    { "source": "Dark mode", "target": "الوضع الداكن", "status": "sourced" },
+    { "source": "Light mode", "target": "الوضع الفاتح", "status": "sourced", "note": "opposite named in the Dark mode entry" },
+    { "source": "Next", "target": "التالي", "status": "sourced" },
+    { "source": "Skip to main content", "target": "الانتقال إلى المحتوى الرئيسي", "status": "sourced", "note": "close variant" },
+    { "source": "Skip", "target": "تخطي", "status": "sourced" },
+    { "source": "Back", "target": "رجوع", "status": "sourced" },
+    { "source": "Close", "target": "إغلاق", "status": "sourced" },
+    { "source": "Cancel", "target": "إلغاء", "status": "sourced" }
+  ],
+  "unverified_labels": [
+    "Contents",
+    "Print",
+    "Back to top",
+    "Note",
+    "Warning",
+    "Figure",
+    "Table",
+    "Source",
+    "On this page",
+    "Previous",
+    "Footnotes",
+    "Data table",
+    "Agent-generated visual",
+    "Copied",
+    "Diagram",
+    "Page tools"
+  ]
+}

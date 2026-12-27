@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "label": "LLM-audited",
+  "verdict": "pass",
+  "date": "YYYY-MM-DD",
+  "languagePair": { "source": "en", "target": "ar" },
+  "hashes": {
+    "source": "<sha256 of source Markdown>",
+    "outputs": {
+      "<path to target html>": "<sha256>",
+      "<path to target fragment>": "<sha256>"
+    }
+  },
+  "versions": {
+    "glossary": "<glossary version or hash>",
+    "styleSheet": "<style sheet version or hash>",
+    "rubric": "mqm-core-7"
+  },
+  "reviewers": [
+    {
+      "id": "A",
+      "role": "A",
+      "model": "<model id>",
+      "promptVersion": "<prompt version>",
+      "freshContext": true
+    }
+  ],
+  "coverage": { "segmentsTotal": 0, "segmentsAudited": 0, "complete": true },
+  "parity": { "passed": true, "reportHash": "<sha256 of parity JSON report>" },
+  "findings": [
+    {
+      "id": "F1",
+      "segmentId": "<segment id>",
+      "dimension": "Terminology | Accuracy | Linguistic conventions | Style | Locale conventions | Audience appropriateness | Design and markup",
+      "subtype": "<MQM subtype, e.g. mistranslation, omission, addition, untranslated, do-not-translate, locale format, markup/link>",
+      "severity": "minor | major | critical",
+      "blocking": false,
+      "sourceQuote": "<= 20 words",
+      "targetQuote": "<= 20 words",
+      "explanation": "<why it is a finding>",
+      "suggestedFix": "<minimal fix>",
+      "confidence": "High | Medium | Low",
+      "adjudication": "accepted | rejected",
+      "rationale": "<one line for rejected or accepted>"
+    }
+  ],
+  "rounds": 1
+}
