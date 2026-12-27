@@ -329,19 +329,24 @@ def check_custom_props(body, hash_value, report, file, where="css"):
             report.err("unprefixed-custom-property", f"{where}: var({m.group(1)}) is not hash-prefixed", file)
 
 
-def validate_selector(selector, root_selector, hash_value, report, file):
+def validate_selector(selector, hash_value, report, file):
     for raw_sel in selector.split(","):
         sel = raw_sel.strip()
         if not sel:
             continue
         if sel == "*" or re.search(r"(^|[\s>+~])(html|body|:root)(?=$|[\s>+~.:#\[])", sel, re.I):
             report.err("css-global-selector", f"selector targets a global element or reset: {sel[:100]}", file)
-        if not sel.startswith(root_selector):
-            report.err("css-scope", f"selector is not anchored under the fragment root: {sel[:100]}", file)
-        rest = sel[len(root_selector):] if sel.startswith(root_selector) else sel
-        for cm in re.finditer(r"(?<![\w-])\.([A-Za-z_][\w-]*)", rest):
-            if not cm.group(1).startswith(f"md-{hash_value}-"):
-                report.err("unprefixed-selector-class", f"selector class is not hash-prefixed: .{cm.group(1)}", file)
+        # The top-level @scope start is the fragment root; inside it :scope is
+        # the only selector that matches the root itself (a .mdoc[...] selector
+        # inside @scope would silently fail to style the root).
+        if not re.match(r"^:scope(?![\w-])", sel):
+            report.err("css-scope", f"selector must begin with :scope (the fragment root inside @scope): {sel[:100]}", file)
+        for cm in re.finditer(r"(?<![\w-])\.([A-Za-z_][\w-]*)", sel):
+            name = cm.group(1)
+            if name == "mdoc" and sel[: cm.start()].endswith(":scope"):
+                continue
+            if not name.startswith(f"md-{hash_value}-"):
+                report.err("unprefixed-selector-class", f"selector class is not hash-prefixed: .{name}", file)
         if re.search(r"#[A-Za-z_][\w-]*", sel):
             report.err("css-id-selector", f"ID selector found in fragment CSS: {sel[:100]}", file)
 
@@ -360,7 +365,7 @@ def validate_nested_css(inner, root_selector, hash_value, report, file, in_scope
         if item["kind"] == "rule":
             if not in_scope:
                 report.err("css-unscoped-rule", f"style rule outside the mandatory top-level @scope wrapper: {item['selector'][:80]}", file)
-            validate_selector(item["selector"], root_selector, hash_value, report, file)
+            validate_selector(item["selector"], hash_value, report, file)
             check_css_urls(item["body"], report, file)
             check_custom_props(item["body"], hash_value, report, file)
         else:
@@ -392,7 +397,7 @@ def validate_nested_css(inner, root_selector, hash_value, report, file, in_scope
                 if item["block"] is not None:
                     for sub in parse_css_items(item["block"]):
                         if sub["kind"] == "rule":
-                            validate_selector(sub["selector"], root_selector, hash_value, report, file)
+                            validate_selector(sub["selector"], hash_value, report, file)
                             check_css_urls(sub["body"], report, file)
                             check_custom_props(sub["body"], hash_value, report, file)
                         else:
@@ -411,14 +416,19 @@ def validate_fragment_css(css, hash_value, report, file):
     for item in items:
         if item["kind"] == "rule":
             report.err("css-unscoped-rule", f"style rule outside the mandatory top-level @scope wrapper: {item['selector'][:80]}", file)
-            validate_selector(item["selector"], root_selector, hash_value, report, file)
+            validate_selector(item["selector"], hash_value, report, file)
             check_css_urls(item["body"], report, file)
             check_custom_props(item["body"], hash_value, report, file)
             continue
         name = item["name"]
         if name == "scope":
-            if item["prelude"].strip():
-                report.err("css-scope-prelude", f"top-level @scope must not have a scope start: {item['prelude'][:80]}", file)
+            prelude = re.sub(r"\s+", " ", item["prelude"].strip())
+            if prelude != f"({root_selector})":
+                report.err(
+                    "css-scope-prelude",
+                    f"top-level @scope must start with the fragment root selector ({root_selector}): {item['prelude'][:80] or '(missing)'}",
+                    file,
+                )
             if item["block"] is not None:
                 validate_nested_css(item["block"], root_selector, hash_value, report, file, in_scope=True)
         elif name == "keyframes":

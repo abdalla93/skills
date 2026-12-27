@@ -17,8 +17,8 @@ Colour scheme: root sets `color-scheme: light dark`; dark tokens apply through `
 
 Custom CSS/tokens (`--custom-css FILE`):
 
-- Declaration form: `--accent: #114488; --radius: 6px;` → wrapped in the root rule; custom properties are prefixed to `--md-<hash>-…`.
-- Rule form: `a { text-decoration: underline; }` → prefixed with the root selector `.mdoc[data-md-fragment="md-<hash>"] `.
+- Declaration form: `--accent: #114488; --radius: 6px;` → wrapped in a `:scope { … }` rule; custom properties are prefixed to `--md-<hash>-…`.
+- Rule form: `a { text-decoration: underline; }` → `:scope a { text-decoration: underline; }` (a leading `.mdoc` becomes `:scope`).
 - Rejected: `@import`, at-rules, remote `url()`, global selectors (`html`, `body`, `:root`, bare `*`), nested blocks, malformed declarations. Re-run the validator with the same `--custom-css`.
 
 ## 2. Components and class names

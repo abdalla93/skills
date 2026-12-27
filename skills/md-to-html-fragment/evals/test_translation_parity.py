@@ -214,6 +214,64 @@ class ParityTests(unittest.TestCase):
         self.assertEqual(cp3.returncode, 0, json.dumps(data3, ensure_ascii=False)[:2500])
         self.assertTrue(data3["ok"])
 
+    def test_ordered_list_markers_prose_angle_brackets_and_autolink_pairs_are_green(self):
+        # Regression: ordered-list ordinals render as <ol> markers (not text), and
+        # "< ... >" prose comparisons must not be stripped as HTML tags across lines.
+        src = self.tmp / "lists.en.md"
+        tgt = self.tmp / "lists.ar.md"
+        src.write_text(
+            "---\n"
+            "title: List parity\n"
+            "language: en\n"
+            "description: Ordered list and angle bracket parity fixture.\n"
+            "---\n\n"
+            "# List parity\n\n"
+            "## Steps\n\n"
+            "1. First item with 12 units.\n"
+            "2. Second item with 25%.\n"
+            "   - nested bullet with 3 items\n"
+            "3. Third item with 40 units.\n\n"
+            "## Ranges\n\n"
+            "Cost is < EGP 10mn/week per trader\n"
+            "and p-values > 0.05 were ignored; costs rose 15%.\n"
+            "Also note <https://example.com/item/2026> and [docs](https://example.com/docs/2026).\n"
+            "See [ref] and 7 items.\n\n"
+            "1. Alpha 1\n"
+            "2. Beta 2\n"
+            "3. Gamma 3\n\n"
+            "[ref]: https://example.com/2029\n",
+            encoding="utf-8",
+        )
+        tgt.write_text(
+            "---\n"
+            "title: تكافؤ القوائم\n"
+            "language: ar\n"
+            "description: نموذج لتكافؤ القوائم والزوايا.\n"
+            "---\n\n"
+            "# تكافؤ القوائم\n\n"
+            "## الخطوات\n\n"
+            "1. العنصر الأول بـ 12 وحدة.\n"
+            "2. العنصر الثاني بنسبة 25%.\n"
+            "   - نقطة فرعية فيها 3 عناصر\n"
+            "3. العنصر الثالث بـ 40 وحدة.\n\n"
+            "## النطاقات\n\n"
+            "التكلفة < EGP 10mn/week لكل متداول\n"
+            "و p-values > 0.05 تم تجاهلها؛ ارتفعت التكاليف 15%.\n"
+            "لاحظ أيضًا <https://example.com/item/2026> و[الوثائق](https://example.com/docs/2026).\n"
+            "انظر [ref] و7 عناصر.\n\n"
+            "1. ألفا 1\n"
+            "2. بيتا 2\n"
+            "3. غاما 3\n\n"
+            "[ref]: https://example.com/2029\n",
+            encoding="utf-8",
+        )
+        built = build_pair(self.tmp, src, tgt, name="listpair")
+        cp, data = self.parity(src, built["outputs"]["standalone"], "--fragment", built["outputs"]["fragment"])
+        self.assertEqual(cp.returncode, 0, json.dumps(data, ensure_ascii=False)[:2500])
+        self.assertTrue(data["ok"])
+        self.assertTrue(data["categories"]["numbers"]["equal"])
+        self.assertTrue(data["categories"]["urls"]["equal"])
+
     def test_usage_and_unreadable_exit_codes(self):
         cp, _ = self.parity(self.tmp / "missing.md", self.html_path)
         self.assertEqual(cp.returncode, 2)

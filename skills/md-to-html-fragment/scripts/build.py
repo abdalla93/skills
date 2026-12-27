@@ -512,6 +512,38 @@ def bidi_prefix(text: str, rtl: bool) -> str:
     return text
 
 
+def find_inline_math_end(text: str, start: int) -> int:
+    """Return the index of a closing '$' for inline math at text[start] == '$', or -1.
+
+    Uses the usual dollar-math flanking rules so currency is not mistaken for
+    math: no whitespace after the opening '$', no whitespace before the closing
+    '$', the closing '$' must not be followed by a digit, the span stays on one
+    line, and an opening '$' directly after a letter/digit (e.g. R$9.9, US$5)
+    never opens math.
+    """
+    n = len(text)
+    if start + 1 >= n:
+        return -1
+    if text[start + 1] == "$" or text[start + 1].isspace():
+        return -1
+    if start > 0 and text[start - 1].isalnum():
+        return -1
+    j = start + 1
+    while j < n:
+        ch = text[j]
+        if ch == "\n":
+            return -1
+        if ch == "\\":
+            j += 2
+            continue
+        if ch == "$" and j > start + 1 and not text[j - 1].isspace():
+            nxt = text[j + 1] if j + 1 < n else ""
+            if not nxt.isdigit():
+                return j
+        j += 1
+    return -1
+
+
 def isolate_rtl_text(raw: str, ctx=None) -> str:
     if ctx is not None:
         raw = localize_digits(raw, ctx)
@@ -816,22 +848,16 @@ def render_inline(text: str, ctx) -> str:
             continue
 
         if ch == "$":
-            if i + 1 < n and text[i + 1] != "$" and not text[i + 1].isspace():
-                j = i + 1
-                while j < n and text[j] != "$":
-                    if text[j] == "\\":
-                        j += 2
-                        continue
-                    j += 1
-                if j < n and j > i + 1 and not text[j - 1].isspace():
-                    flush()
-                    if not ctx["math_note_emitted"]:
-                        out.append(math_note(ctx))
-                        ctx["math_note_emitted"] = True
-                    ctx["math_used"] = True
-                    out.append(f'<code class="{ctx["cls"]("math")} {ctx["cls"]("math-fallback")}" dir="ltr">{esc_code(text[i + 1 : j])}</code>')
-                    i = j + 1
-                    continue
+            j = find_inline_math_end(text, i)
+            if j != -1:
+                flush()
+                if not ctx["math_note_emitted"]:
+                    out.append(math_note(ctx))
+                    ctx["math_note_emitted"] = True
+                ctx["math_used"] = True
+                out.append(f'<code class="{ctx["cls"]("math")} {ctx["cls"]("math-fallback")}" dir="ltr">{esc_code(text[i + 1 : j])}</code>')
+                i = j + 1
+                continue
             buf.append(ch)
             i += 1
             continue
@@ -1981,7 +2007,7 @@ def render_footnotes(ctx):
 # CSS
 # ---------------------------------------------------------------------------
 
-CSS_TEMPLATE = """@scope {
+CSS_TEMPLATE = """@scope (__SCOPE_ROOT__) {
 __R__ {
   color-scheme: light dark;
   __LIGHT__
@@ -2425,11 +2451,16 @@ def build_css(hash_value: str, preset_name: str, custom_rules: str = "") -> str:
         raise ValueError(f"unknown preset: {preset_name}")
     preset = presets[preset_name]
     p = f"md-{hash_value}-"
-    R = f'.mdoc[data-md-fragment="md-{hash_value}"]'
+    root_selector = f'.mdoc[data-md-fragment="md-{hash_value}"]'
     light = vars_for(preset["light"], p)
     dark = vars_for(preset["dark"], p)
     css = CSS_TEMPLATE
-    css = css.replace("__R__", R).replace("__P__", p)
+    # The @scope start pins the scope to the fragment root (even if a host moves
+    # the <style> element), and :scope inside the block targets that root
+    # itself. A plain `.mdoc[...]` selector inside @scope would NOT match the
+    # root, so the token/root rule would silently never apply.
+    css = css.replace("__SCOPE_ROOT__", root_selector).replace("__R__", ":scope")
+    css = css.replace("__P__", p)
     css = css.replace("__LIGHT__", light).replace("__DARK__", dark)
     css = css.replace("__CUSTOM__", custom_rules.strip())
     return css
@@ -2442,7 +2473,6 @@ def scope_custom_css(raw: str, hash_value: str):
         return ""
     if "@import" in text or "@charset" in text or "@namespace" in text:
         raise ValueError("custom CSS may not contain @import/@charset/@namespace")
-    R = f'.mdoc[data-md-fragment="md-{hash_value}"]'
     p = f"md-{hash_value}-"
 
     def rename_props(body: str) -> str:
@@ -2470,7 +2500,7 @@ def scope_custom_css(raw: str, hash_value: str):
         check_urls(body)
         if not body.rstrip().endswith(";"):
             body = body.rstrip() + ";"
-        return f"{R} {{ {body} }}"
+        return f":scope {{ {body} }}"
     # Rule form
     rules = []
     i = 0
@@ -2502,7 +2532,13 @@ def scope_custom_css(raw: str, hash_value: str):
             low = sel.lower()
             if re.search(r"(^|[\s>+~])(html|body|:root)([\s>+~.:#\[]|$)", low) or sel == "*":
                 raise ValueError("custom CSS selector targets a global element")
-            scoped = sel if sel.startswith(".mdoc") else f"{R} {sel}"
+            if sel == ".mdoc" or re.match(r"^\.mdoc(?=[\s>+~.:#\[])", sel):
+                # Treat a leading `.mdoc` as the fragment root itself.
+                scoped = ":scope" + sel[len(".mdoc"):]
+            elif sel.startswith(":scope"):
+                scoped = sel
+            else:
+                scoped = f":scope {sel}"
             rules.append(f"{scoped} {{ {body} }}")
         i = close_idx + 1
     return "\n".join(rules)
@@ -2549,7 +2585,7 @@ def build_script(hash_value: str, ctx) -> str:
         "        }\n"
         "      });\n"
         "      pre.appendChild(btn);\n"
-        "    })(pre);\n"
+        "    })(blocks[i]);\n"
         "  }\n"
         "})();"
     )

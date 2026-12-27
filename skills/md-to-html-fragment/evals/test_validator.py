@@ -128,13 +128,19 @@ class ValidatorTests(unittest.TestCase):
     def test_css_scoping_faults(self):
         h = self.base_h
         root = f'.mdoc[data-md-fragment="md-{h}"]'
-        self.assert_fault(self.base_frag, lambda s: s.replace("@scope {", f"{root} {{ color: red; }}\n@scope {{", 1), "css-unscoped-rule")
-        self.assert_fault(self.base_frag, lambda s: s.replace("@scope {", f"@scope ({root}) {{", 1), "css-scope-prelude")
+        scope_open = f"@scope ({root}) {{"
+        self.assert_fault(self.base_frag, lambda s: s.replace(scope_open, f"{root} {{ color: red; }}\n{scope_open}", 1), "css-unscoped-rule")
+        # Old bare `@scope { ... }` (no scope start) and a root rule that is not :scope-anchored must fail:
+        # inside @scope, `.mdoc[...]` does not match the scoping root, so the theme silently never applies.
+        self.assert_fault(self.base_frag, lambda s: s.replace(scope_open, "@scope {", 1), "css-scope-prelude")
+        self.assert_fault(self.base_frag, lambda s: s.replace(scope_open, f"@scope ({root}) to ({root}) {{", 1), "css-scope-prelude")
+        self.assert_fault(self.base_frag, lambda s: s.replace(f":scope .md-{h}-p", f"{root} .md-{h}-p", 1), "css-scope")
         self.assert_fault(self.base_frag, lambda s: s.replace(f".md-{h}-p", ".p", 1), "unprefixed-selector-class")
+        self.assert_fault(self.base_frag, lambda s: s.replace(":scope {\n  color-scheme", f".md-{h}-forged {{\n  color-scheme", 1), "css-scope")
         self.assert_fault(self.base_frag, lambda s: s.replace(f"--md-{h}-bg:", "--bg:", 1), "unprefixed-custom-property")
         self.assert_fault(self.base_frag, lambda s: s.replace("color: var(--md-" + h + "-ink);", "color: var(--md-" + h + "-ink); background: url(https://example.com/a.png);", 1), "remote-resource")
-        self.assert_fault(self.base_frag, lambda s: s.replace("@scope {", "@import url(x.css);\n@scope {", 1), "css-atrule")
-        self.assert_fault(self.base_frag, lambda s: s.replace("@scope {", "@page { margin: 0; }\n@scope {", 1), "css-atrule")
+        self.assert_fault(self.base_frag, lambda s: s.replace(scope_open, f"@import url(x.css);\n{scope_open}", 1), "css-atrule")
+        self.assert_fault(self.base_frag, lambda s: s.replace(scope_open, f"@page {{ margin: 0; }}\n{scope_open}", 1), "css-atrule")
 
     def test_html_security_faults(self):
         h = self.base_h

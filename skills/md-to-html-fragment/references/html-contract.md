@@ -46,7 +46,7 @@ Default output directory is next to the input (or `--out-dir`); default slug is 
 ```
 <article class="mdoc" data-md-fragment="md-<hash>" data-preset="technical|editorial|minimal"
          lang="…" dir="ltr|rtl" [data-theme="light|dark"] [data-md-source-hash="<sha256>"]>
-  <style id="mdoc-<hash>-fragment-style"> … @scope { … } … </style>
+  <style id="mdoc-<hash>-fragment-style"> @scope (.mdoc[data-md-fragment="md-<hash>"]) { :scope { … } … } </style>
   <a class="md-<hash>-skip" id="mdoc-<hash>-skip" href="#mdoc-<hash>-main">…</a>
   <div class="md-<hash>-wrap">
     <nav class="md-<hash>-toc" aria-labelledby="mdoc-<hash>-toc-title">…</nav>   (when 2+ h2+ headings or [TOC])
@@ -64,19 +64,19 @@ Required root attributes: `class="mdoc"`, `data-md-fragment="md-<hash>"`, `data-
 
 ### CSS conformance and scoping
 
-Current HTML requires a `<style>` that is a descendant of `<body>` to wrap **each style rule and each scoped `@scope` rule inside a top-level `@scope { … }` rule without a `<scope-start>`**. The generated fragment has exactly one top-level `@scope { … }`. Direct style rules outside it are non-conforming.
+Current HTML requires a `<style>` that is a descendant of `<body>` to wrap **every style rule and every scoped `@scope` rule inside a top-level `@scope (<scope-start>) { … }` rule**. The generated fragment has exactly one top-level `@scope (.mdoc[data-md-fragment="md-<hash>"]) { … }` whose scope start is the fragment root selector. Direct style rules outside it are non-conforming.
 
 Inside the top-level `@scope`:
 
-- Every selector must be anchored under `.mdoc[data-md-fragment="md-<hash>"]`.
-- Every class used in selectors (other than the root `mdoc`) must start with `md-<hash>-`.
+- Every selector must begin with `:scope` — the fragment root inside the scope. `:scope { … }` styles the root itself (tokens, background, colour, typography); `:scope .md-<hash>-x { … }` and `:scope a { … }` style descendants. Never anchor an in-scope selector with `.mdoc[data-md-fragment="md-<hash>"]` alone: the scoping root is not matched by ordinary selectors inside `@scope`, so such a root rule would silently never apply and every `var(--md-<hash>-…)` reference would collapse. (A real-browser regression test guards this.)
+- Every class used in selectors (other than `:scope.mdoc` on the root) must start with `md-<hash>-`.
 - No ID selectors, no `html`/`body`/`:root`, no bare `*` reset.
 - Nested `@media`, `@supports`, `@container` are allowed.
 - Prefixed `@keyframes`, `data:`-only `@font-face`, prefixed `@property`, and prefixed `@layer` (statement form; any `@layer` block containing style rules stays inside the mandatory `@scope`) are allowed.
 - Forbidden: `@import`, remote `url()`, `@page`, `@charset`, `@namespace`, unprefixed names.
 - Every custom property definition and `var()` reference must start with `--md-<hash>-`.
 
-Custom CSS (`--custom-css FILE`) is either declarations only (wrapped in the root rule; custom properties are prefixed) or simple `selector { declarations }` rules (each selector prefixed with the root selector; comma lists handled; custom properties prefixed). `@import`, at-rules, remote `url()`, global selectors (`html`, `body`, `:root`, bare `*`) and nested blocks are rejected with exit 1. Re-run the validator with the same `--custom-css` when validating.
+Custom CSS (`--custom-css FILE`) is either declarations only (wrapped in a `:scope { … }` rule; custom properties are prefixed) or simple `selector { declarations }` rules (each selector scoped with `:scope`; a leading `.mdoc` becomes `:scope`; comma lists handled; custom properties prefixed). `@import`, at-rules, remote `url()`, global selectors (`html`, `body`, `:root`, bare `*`) and nested blocks are rejected with exit 1. Re-run the validator with the same `--custom-css` when validating.
 
 The browser floor: `@scope` became Baseline only in 2026. Pre-2026 browsers drop the fragment styling while the content stays readable. The standalone shell CSS is unaffected. Never emit non-conforming unwrapped rules as a fallback; state the browser floor.
 
@@ -103,7 +103,7 @@ Explicit extensions (each has its own fixtures):
 - **YAML front matter**: leading `---` block; restricted scalar keys `title`, `language`, `description` (quoted or plain scalars); stripped before block parsing; unknown keys warn. `title` feeds `<title>`; `language` sets default `lang`; `description` feeds meta description.
 - **Footnotes** `[^label]` and `[^label]: …` → ordered endnote list with backlinks.
 - **TOC and anchors**: `[TOC]`/`[[TOC]]` forces a TOC; otherwise a TOC is generated when there are at least 2 headings of level 2–6. TOC is a `<nav>` labelled by its title element. A heading may end with an explicit anchor `{#custom-id}`; it becomes the heading ID base and internal `#custom-id` links resolve to the namespaced ID.
-- **Math**: inline `$…$`, display `$$` blocks and `math` fences. Offline build-time rendering to MathML/inline SVG is allowed only with a local offline converter; otherwise the escaped TeX source is shown in `<pre>`/`<code dir="ltr">` with a visible `.…-math-note`. Never load MathJax/KaTeX from a CDN.
+- **Math**: inline `$…$` (dollar-flanking rules: no space after the opening `$` or before the closing `$`, closing `$` not followed by a digit, single-line, and an opening `$` after a letter/digit like `R$9.9` never opens math — so currency amounts stay literal), display `$$` blocks and `math` fences. Offline build-time rendering to MathML/inline SVG is allowed only with a local offline converter; otherwise the escaped TeX source is shown in `<pre>`/`<code dir="ltr">` with a visible `.…-math-note`. Never load MathJax/KaTeX from a CDN.
 - **Code fences**: keep `language-*` classes; static highlighting only (no JS/CDN); plain escaped code otherwise; all `<pre>` and `<code>` carry `dir="ltr"`.
 - **Charset and images**: local raster images (png/jpeg/gif/webp) are embedded as `data:` URLs; remote or missing/SVG images become a visible placeholder note (never a network load).
 - **Headings**: if the source has no H1, one is added from front matter title/filename; extra H1s are demoted to H2 with a warning. Heading rank skips are validator warnings (downward only).
@@ -156,7 +156,7 @@ python scripts/validate.py FILE [FILE ...] [--fragment FRAGMENT.html]
 
 - Filenames ending `.fragment.html` are validated as fragments; others as standalone pages (their embedded fragment is validated; a sibling `.fragment.html` must match it or `fragment-mismatch` is reported).
 - `--source` against a standalone checks the document hash matches the source, rebuilds deterministically and reports `nondeterministic` if the delivered standalone/embedded fragment differ from the rebuild (this also catches chart data that differs from the source). Pass `--custom-css` too if the build used custom CSS. Translated builds' `data-md-source-hash` is checked by the parity gate against the original source.
-- Checks: standalone/fragment skeleton; style-first; document tags in fragment; single top-level `@scope` without scope start; CSS scoping/class/custom-property/at-rule/URL checks; shell CSS rules; print CSS present (`@media print` required in the fragment); token-contrast check on the light/dark root token sets (ink/bg, muted/bg, accent/bg, accent_ink/accent, code_ink/code_bg, ink/surface); ID uniqueness/prefix/references; banned tags/attributes/URL schemes (`a[href]` limited to http/https/mailto/relative/fragment; unsafe `data:`/`ftp:`/`file:` schemes rejected); script safety; remote resources; hidden content; `lang`/`dir`; RTL rules (`:lang(ar)`, `<pre>`/`<code dir="ltr">`, no `letter-spacing`/justify/`direction`); alt/captions/figures/table scopes; SVG accessibility; math note; chart table/snapshot consistency including SVG value labels and agent label; placeholders (`[REPLACE:`, `{{…}}`, TODO/TBD/FIXME); heading H1/rank warnings; size warning >1.5 MB.
+- Checks: standalone/fragment skeleton; style-first; document tags in fragment; single top-level `@scope` whose scope start is the root selector, with every selector beginning `:scope`; CSS scoping/class/custom-property/at-rule/URL checks; shell CSS rules; print CSS present (`@media print` required in the fragment); token-contrast check on the light/dark root token sets (ink/bg, muted/bg, accent/bg, accent_ink/accent, code_ink/code_bg, ink/surface); ID uniqueness/prefix/references; banned tags/attributes/URL schemes (`a[href]` limited to http/https/mailto/relative/fragment; unsafe `data:`/`ftp:`/`file:` schemes rejected); script safety; remote resources; hidden content; `lang`/`dir`; RTL rules (`:lang(ar)`, `<pre>`/`<code dir="ltr">`, no `letter-spacing`/justify/`direction`); alt/captions/figures/table scopes; SVG accessibility; math note; chart table/snapshot consistency including SVG value labels and agent label; placeholders (`[REPLACE:`, `{{…}}`, TODO/TBD/FIXME); heading H1/rank warnings; size warning >1.5 MB.
 - `--custom-css FILE` is validated too (rejected at build and reported as `custom-css` by the validator); pass the same file with `--source` for the deterministic rebuild.
 - `--json` report fields: `schemaVersion`, `ok`, `files` (`[{path, kind: standalone|fragment}]`), `errors`, `warnings` (each `{code, message, file?, detail?}`), `metrics` (`files`, `bytes`, `headings`, `links`, `images`, `tables`, `figures`, `charts`, `diagrams`), `browserChecks` (`{ran, reason, results}`).
 - `--browser` probes for a local Playwright installation; when present it runs JS-on/off content, zero-request, 320 px reflow and print-media checks and records `{name, passed, detail?}` results. When absent it reports `ran: false` with a reason. Never fabricate browser, print, screen-reader, RTL or PDF/UA checks.

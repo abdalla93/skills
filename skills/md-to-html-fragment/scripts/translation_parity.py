@@ -94,6 +94,16 @@ def iter_elements(node):
             yield from iter_elements(child)
 
 
+# Elements whose text must be separated from neighbours when flattening to text
+# (adjacent table cells, list items, paragraphs...). Inline elements stay glued so
+# tokens like `<bdi>25</bdi>%` keep their meaning.
+TEXT_BLOCK_TAGS = {
+    "address", "article", "aside", "blockquote", "br", "caption", "dd", "details", "div", "dl", "dt",
+    "figcaption", "figure", "footer", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "li", "main",
+    "nav", "ol", "p", "section", "summary", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "ul",
+}
+
+
 def text_content(node, skip=("script", "style", "pre", "code")):
     parts = []
     for child in node.children:
@@ -104,7 +114,11 @@ def text_content(node, skip=("script", "style", "pre", "code")):
                 continue
             if child.tag == "nav":
                 continue
-            parts.append(text_content(child, skip))
+            inner = text_content(child, skip)
+            if child.tag in TEXT_BLOCK_TAGS:
+                parts.append(" " + inner + " ")
+            else:
+                parts.append(inner)
     return "".join(parts)
 
 
@@ -114,7 +128,11 @@ def text_content_all(node, skip=("script", "style", "pre", "code")):
         if isinstance(child, str):
             parts.append(child)
         elif child.tag not in skip:
-            parts.append(text_content_all(child, skip))
+            inner = text_content_all(child, skip)
+            if child.tag in TEXT_BLOCK_TAGS:
+                parts.append(" " + inner + " ")
+            else:
+                parts.append(inner)
     return "".join(parts)
 
 
@@ -281,10 +299,20 @@ def source_text_for_numbers(body):
     text = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text)
     text = re.sub(r"`+[^`]*`+", " ", text)
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
-    text = re.sub(r"<[^>]+>", " ", text)
-    text = re.sub(r"^\s*\|?[\s:|-]+\|?\s*$", " ", text)
+    # Autolinks stay visible text; strip only real HTML tags, never across lines
+    # (prose like "< EGP 10mn/week ... p-values >" is not a tag).
+    text = re.sub(r"<((?:https?|mailto):[^>\s]+)>", r"\1", text)
+    text = re.sub(r"<([A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})>", r"\1", text)
+    text = re.sub(r"<!--.*?-->", " ", text, flags=re.S)
+    text = re.sub(r"</?[A-Za-z][A-Za-z0-9-]*(?:[ \t][^<>\n]*)?/?>", " ", text)
+    # Reference link definitions are not visible text; footnote definitions keep
+    # their text (endnotes render it visibly).
+    text = re.sub(r"^[ \t]*\[(?!\^)[^\]]+\]:[ \t]*\S+.*$", " ", text, flags=re.M)
+    text = re.sub(r"^[ \t]*\|?[ \t:|-]+\|?[ \t]*$", " ", text, flags=re.M)
     text = re.sub(r"\[\^[^\]]+\]", " ", text)
-    text = re.sub(r"^\s*\[\^[^\]]+\]:[^\n]*$", " ", text, flags=re.M)
+    text = re.sub(r"^[ \t]*\[\^[^\]]+\]:[ \t]*", "", text, flags=re.M)
+    # Ordered-list ordinals render as <ol> markers, not text.
+    text = re.sub(r"^(?:[ \t]*>[ \t]?)*[ \t]*\d{1,9}[.)][ \t]+(?=\S)", " ", text, flags=re.M)
     return text
 
 
@@ -292,7 +320,8 @@ def source_urls(body):
     text = strip_fences(body)
     text = re.sub(r"`+[^`]*`+", " ", text)
     text = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text)
-    urls = URL_RE.findall(text)
+    urls = [u.rstrip(".,;:!?'\"") for u in URL_RE.findall(text)]
+    urls = [u for u in urls if u]
     for m in re.finditer(r"\]\(\s*(<[^>]*>|[^)\s]+)", text):
         dest = m.group(1).strip("<>")
         if dest and not dest.startswith("#") and not dest.startswith("mailto:"):

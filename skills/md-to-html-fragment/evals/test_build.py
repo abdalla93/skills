@@ -42,10 +42,11 @@ class BuildTests(unittest.TestCase):
         self.assertIsNotNone(m, frag[:200])
         h = m.group(1)
         self.assertEqual(h, data["hash"])
-        # style is the first child and uses one top-level @scope with no scope start
+        # style is the first child and uses one top-level @scope pinned to the fragment root;
+        # the root rule must use :scope (inside @scope, a .mdoc[...] selector does not match the root)
         self.assertRegex(frag, r'<article[^>]*>\s*<style id="mdoc-' + h + r'-fragment-style">')
-        self.assertIn("@scope {\n.mdoc[data-md-fragment=\"md-" + h + '"] {', frag)
-        self.assertNotIn("@scope (", frag)
+        self.assertIn(f'@scope (.mdoc[data-md-fragment="md-{h}"]) {{\n:scope {{', frag)
+        self.assertNotRegex(frag, r'@scope[^{]*\{\s*\.mdoc\[data-md-fragment=')
         self.assertNotRegex(frag, r"<html|<head|<body|<!doctype|<meta|<link")
         # script last child
         self.assertIsNotNone(re.search(r'<script id="mdoc-' + h + r'-fragment-script">.*?</script>\s*</article>\s*$', frag, re.S))
@@ -321,7 +322,8 @@ a -> b
         css.write_text("a { color: #114488; }\n", encoding="utf-8")
         data2, _ = T.build_ok(self.tmp, md, name="custom2", extra=["--custom-css", css], env=NO_TOOLS_ENV)
         frag2 = Path(data2["outputs"]["fragment"]).read_text(encoding="utf-8")
-        self.assertIn(f'.mdoc[data-md-fragment="md-{data2["hash"]}"] a {{ color: #114488; }}', frag2)
+        self.assertIn(":scope a { color: #114488; }", frag2)
+        self.assertNotIn(f'.mdoc[data-md-fragment="md-{data2["hash"]}"] a', frag2)
         cp_plain, report_plain = T.validate([data2["outputs"]["standalone"], "--custom-css", css])
         self.assertEqual(cp_plain.returncode, 0, report_plain)
         bad_css = self.tmp / "bad-validate.css"
@@ -502,6 +504,93 @@ Q1,not-a-number
         cp2, _, _ = T.build(self.tmp, bad_csv, name="badcsv", env=NO_TOOLS_ENV)
         self.assertEqual(cp2.returncode, 1)
         self.assertIn("invalid numeric chart cell", cp2.stderr)
+
+    def test_currency_dollars_are_not_math_and_math_still_works(self):
+        md = (
+            "# Pricing\n\n"
+            "Flash is $0.15 input / $0.60 output off-peak (peak double: $0.30/$1.20); Pro is $0.66/$1.98.\n\n"
+            "Go, Go Plus and Go Teams cost $10, $40 and $20 per member per month.\n\n"
+            "Brazil day traders lost R$9.9 billion; costs $5 and $10 totals.\n\n"
+            "Inline math $x^2$ and $2^n$ stays math, and \\$5 is literal.\n"
+        )
+        data, src = T.build_ok(self.tmp, md, env=NO_TOOLS_ENV)
+        frag = Path(data["outputs"]["fragment"]).read_text(encoding="utf-8")
+        for literal in ("$0.15 input", "$0.60 output", "$0.30/$1.20", "$10, $40 and $20", "R$9.9 billion", "$5 and $10"):
+            self.assertIn(literal, frag)
+        math_spans = re.findall(r'<code class="md-[0-9a-f]+-math md-[0-9a-f]+-math-fallback" dir="ltr">([^<]*)</code>', frag)
+        self.assertEqual(math_spans, ["x^2", "2^n"])
+        cp, report = self._validate(data, ["--source", src])
+        self.assertEqual(cp.returncode, 0, report)
+
+    def _find_local_browser(self):
+        import shutil
+
+        cands = []
+        for env_name in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
+            base = os.environ.get(env_name)
+            if not base:
+                continue
+            cands += [
+                Path(base) / "Google/Chrome/Application/chrome.exe",
+                Path(base) / "Microsoft/Edge/Application/msedge.exe",
+            ]
+        for exe in ("chrome", "msedge", "chromium", "google-chrome", "chromium-browser"):
+            found = shutil.which(exe)
+            if found:
+                cands.append(Path(found))
+        for c in cands:
+            if c.is_file():
+                return str(c)
+        return None
+
+    def test_root_css_and_theme_script_apply_in_real_browser(self):
+        browser = self._find_local_browser()
+        if not browser:
+            self.skipTest("no local Chromium-based browser available")
+        import subprocess
+
+        md = "# Styled title\n\n## Section\n\nBody text with `code`.\n\n```python\nx = 1\n```\n"
+        data, _ = T.build_ok(self.tmp, md, name="browsercheck", env=NO_TOOLS_ENV)
+        frag = Path(data["outputs"]["fragment"]).read_text(encoding="utf-8")
+        h = data["hash"]
+        probe_js = (
+            "<pre id='probe-out'></pre><script>"
+            "(function(){var r=document.querySelector('article.mdoc');var h1=r.querySelector('h1');"
+            "var btn=r.querySelector('button');var pre=r.querySelector('pre');"
+            "var cs=getComputedStyle(r);var out={rootColor:cs.color,rootBg:cs.backgroundColor,"
+            "rootFont:cs.fontFamily,token:cs.getPropertyValue('--md-" + h + "-bg').trim(),"
+            "h1Size:h1?getComputedStyle(h1).fontSize:'',themeHidden:btn?btn.hidden:null,"
+            "copyButtons:r.querySelectorAll('.md-" + h + "-copy').length,"
+            "preColor:pre?getComputedStyle(pre).color:''};"
+            "if(btn){btn.click();out.themeAfter=r.getAttribute('data-theme');"
+            "out.bgAfter=getComputedStyle(r).backgroundColor;btn.click();"
+            "out.themeAfter2=r.getAttribute('data-theme');out.bgAfter2=getComputedStyle(r).backgroundColor;}"
+            "document.getElementById('probe-out').textContent=JSON.stringify(out);})();"
+            "</script>"
+        )
+        page = self.tmp / "browser_probe.html"
+        page.write_text("<!doctype html><html><body>\n" + frag + "\n" + probe_js + "\n</body></html>", encoding="utf-8")
+        cp = subprocess.run(
+            [browser, "--headless=new", "--disable-gpu", "--no-sandbox", "--dump-dom", page.resolve().as_uri()],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90,
+        )
+        m = re.search(r"<pre id=\"probe-out\">(.*?)</pre>", cp.stdout, re.S)
+        self.assertIsNotNone(m, f"browser produced no probe output (exit {cp.returncode})")
+        import html as html_lib
+
+        info = json.loads(html_lib.unescape(m.group(1)))
+        # The root rule MUST apply: tokens defined, palette applied, h1 sized, button themed.
+        self.assertTrue(info["token"].startswith("#"), info)
+        self.assertIn(info["rootBg"], ("rgb(247, 249, 252)", "rgb(13, 17, 23)"), info)
+        self.assertIn(info["rootColor"], ("rgb(23, 32, 44)", "rgb(230, 237, 243)"), info)
+        self.assertNotIn("Times New Roman", info["rootFont"])
+        self.assertEqual(info["h1Size"], "32px")
+        self.assertFalse(info["themeHidden"])
+        self.assertGreaterEqual(info["copyButtons"], 1)
+        self.assertEqual(info["preColor"], "rgb(230, 237, 243)" if info["rootBg"] == "rgb(13, 17, 23)" else "rgb(232, 238, 246)")
+        self.assertEqual(info["themeAfter"], "dark")
+        self.assertEqual(info["themeAfter2"], "light")
+        self.assertEqual(info["bgAfter2"], "rgb(247, 249, 252)")
 
     def test_missing_input_exit_codes(self):
         cp = T.run_script("build.py", [self.tmp / "missing.md"])
