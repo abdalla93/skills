@@ -40,7 +40,7 @@ Scripts are stdlib-only Python 3.9+ except `embed_image.py`, which needs Pillow.
 
 ### 1. Intake and plan
 
-- Extract: topic and governing question, reader, language, output path (default `<cwd>/<topic-slug>.html`), explicit depth. Ask only if reader, scope or angle would change the report; otherwise decide and state assumptions in the report. Never interrogate for more than 2–3 questions.
+- Extract: topic and governing question, reader, language, output path (default `H:\SkillsOutput\research-report\<topic-slug>.html`, with its `.fragment.html` written next to it; if `H:` is unavailable use `<cwd>/<topic-slug>.html`; scratch chart JSON/SVG specs and other intermediates can stay in the working directory), explicit depth. Ask only if reader, scope or angle would change the report; otherwise decide and state assumptions in the report. Never interrogate for more than 2–3 questions.
 - Classify the report type with `references/report-types.md`: explainer, comparison/decision, how-to, landscape/trends, timeline/history, decision brief, or profile (hybrids are fine — pick a primary).
 - Write a one-line brief for yourself: question, reader, type, as-of date (today's date from the environment), and 4–7 sub-questions. Use the as-of date consistently in the hero, method box, source access dates and footer.
 

@@ -44,7 +44,7 @@ Scripts live in `scripts/` next to this file (resolve relative to the skill dire
 
 ### 1. Write the plan, then fetch playlist metadata
 
-Agree the working directory (`<workspace>/skill-test/` or similar), session ids/labels and storage key. Then:
+Agree the working directory (`<workspace>/skill-test/` or similar), session ids/labels and storage key. Build and QA in that working directory; the final deliverable `workout-tracker.html` is copied to `H:\SkillsOutput\youtube-workout-tracker-builder\workout-tracker.html` (default output path; if `H:` is unavailable keep it in the working directory) and that path is reported. Then:
 
 ```bash
 python scripts/fetch_playlists.py \

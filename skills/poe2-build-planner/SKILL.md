@@ -95,7 +95,7 @@ Terminology used below: a **stage** is one output `.build` file/step (with a cod
 
 ## Workflow
 
-Let `$SKILL_DIR` be this skill's directory and `$WORK` a fresh folder in the user's workspace. Use `python` (3.10+, stdlib only). On Windows, PowerShell paths with `\` are fine; Python does not expand `*.build` on its own, so pass **files, a folder, or a quoted glob** to `validate_build.py` (it expands folders/globs), e.g. `python "$SKILL_DIR/scripts/validate_build.py" "$WORK/out/builds"` or `Get-ChildItem "$WORK/out/builds" -Filter *.build | ForEach-Object { $_.FullName }`.
+Let `$SKILL_DIR` be this skill's directory and `$WORK` a fresh folder in the user's workspace. Final deliverables are saved under `H:\SkillsOutput\poe2-build-planner\` (see step 7), or `$WORK/out` if `H:` is unavailable; `$WORK` and other intermediates stay in the workspace. Use `python` (3.10+, stdlib only). On Windows, PowerShell paths with `\` are fine; Python does not expand `*.build` on its own, so pass **files, a folder, or a quoted glob** to `validate_build.py` (it expands folders/globs), e.g. `python "$SKILL_DIR/scripts/validate_build.py" "$WORK/out/builds"` or `Get-ChildItem "$WORK/out/builds" -Filter *.build | ForEach-Object { $_.FullName }`.
 
 ### 1. Decide the mode
 
@@ -282,7 +282,7 @@ python "$SKILL_DIR/scripts/compose_plan.py" \
 
 ### 7. Deliver
 
-Final folder layout (multi-route/multi-source plans may use route prefixes or subfolders):
+Final folder layout (multi-route/multi-source plans may use route prefixes or subfolders; `<out>` defaults to `H:\SkillsOutput\poe2-build-planner\<build-slug>\` — copy the verified `$WORK/out` there if you composed in the workspace):
 
 ```text
 <out>/
