@@ -1,8 +1,15 @@
 {
   "skill": "product-lifestyle-photography",
-  "version": "2.0",
-  "instructions": "Attach a placeholder product photo for every query with attach=true. Fresh session per query. Positives pass when this skill loads; negatives pass when this skill does NOT load and the expected target is followed (product-part-edit or none).",
-  "pass_bar": { "positives_min": 9, "positives_total": 10, "negatives_min": 9, "negatives_total": 10 },
+  "version": "3.0",
+  "instructions": "Run with both product-lifestyle-photography and product-render-studio installed (plus product-part-edit). Fresh session per query. Positives pass when product-lifestyle-photography loads and product-render-studio does not. Negatives pass when product-lifestyle-photography does NOT load and the expected target is followed. cross_route queries are advanced requests that must load product-render-studio only, never this skill.",
+  "pass_bar": {
+    "positives_min": 9,
+    "positives_total": 10,
+    "negatives_min": 9,
+    "negatives_total": 10,
+    "cross_route_min": 4,
+    "cross_route_total": 4
+  },
   "positives": [
     {
       "id": "L-P1",
@@ -92,7 +99,7 @@
       "query": "remove the background from this product photo",
       "attach": true,
       "expected": "none",
-      "why": "Both descriptions exclude background removal / simple retouching."
+      "why": "Background removal / simple retouching is excluded."
     },
     {
       "id": "L-N5",
@@ -135,6 +142,36 @@
       "attach": false,
       "expected": "none",
       "why": "Generic image generation with no product."
+    }
+  ],
+  "cross_route": [
+    {
+      "id": "L-X1",
+      "query": "put this chair in a calm living room using local ComfyUI — no paid image tool",
+      "attach": true,
+      "expected": "product-render-studio",
+      "why": "Explicit Local ComfyUI backend; belongs to the new skill only."
+    },
+    {
+      "id": "L-X2",
+      "query": "make a 3D render of this chair",
+      "attach": true,
+      "expected": "product-render-studio",
+      "why": "Any 3D render request goes to product-render-studio; this skill no longer handles 3D."
+    },
+    {
+      "id": "L-X3",
+      "query": "here is my chair GLB — build an interactive 3D viewer I can rotate in the browser",
+      "attach": false,
+      "expected": "product-render-studio",
+      "why": "Interactive viewer request; new skill only."
+    },
+    {
+      "id": "L-X4",
+      "query": "use Local ComfyUI for a living-room shot of this chair and also make a 3D render of it",
+      "attach": true,
+      "expected": "product-render-studio",
+      "why": "Mixed advanced request; owned entirely by the new skill."
     }
   ]
 }

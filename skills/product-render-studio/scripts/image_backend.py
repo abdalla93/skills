@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""Remember which image backend the product-lifestyle-photography skill uses.
+"""Remember which raster image backend the product-render-studio skill uses.
 
 The choice is stored once per user, outside the skill folder, so skill updates
 never wipe it and every OpenCode / T3 Code session on this PC shares it:
 
-    C:\\Users\\<name>\\.config\\opencode\\skill-settings\\product-lifestyle-photography.json
+    C:\\Users\\<name>\\.config\\opencode\\skill-settings\\product-render-studio.json
 
-Set PLS_SETTINGS_PATH to override the path (tests, portable installs).
+Set PRS_SETTINGS_PATH to override the path (tests, portable installs).
 
 Commands (all print JSON on stdout, exit 0 unless the arguments are invalid):
 
     image_backend.py get
     image_backend.py status
-    image_backend.py set <opencode|local> [--by asked|switched|fallback|unanswered]
+    image_backend.py set <opencode|local> [--by asked|switched|fallback|unanswered|migrated]
     image_backend.py reset
 
+Default when no file exists: local (the new-skill default).
 Stdlib only (Python 3.8+).
 """
 
@@ -30,9 +31,10 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+SCHEMA_VERSION = 1
 BACKENDS = ("opencode", "local")
-SET_BY_VALUES = ("asked", "switched", "fallback", "unanswered")
-DEFAULT_BACKEND = "opencode"
+SET_BY_VALUES = ("asked", "switched", "fallback", "unanswered", "migrated")
+DEFAULT_BACKEND = "local"
 
 # Files that must exist under <models_dir> for each model bundle / feature.
 MODEL_FILES = {
@@ -56,10 +58,10 @@ MODEL_FILES = {
 
 
 def settings_path() -> Path:
-    override = os.environ.get("PLS_SETTINGS_PATH")
+    override = os.environ.get("PRS_SETTINGS_PATH")
     if override:
         return Path(override).expanduser()
-    return Path.home() / ".config" / "opencode" / "skill-settings" / "product-lifestyle-photography.json"
+    return Path.home() / ".config" / "opencode" / "skill-settings" / "product-render-studio.json"
 
 
 def default_local() -> dict:
@@ -104,6 +106,7 @@ def get_state() -> dict:
     path = settings_path()
     raw, error = _read_raw(path)
     state = {
+        "schema": SCHEMA_VERSION,
         "configured": False,
         "image_backend": DEFAULT_BACKEND,
         "default": True,
@@ -122,6 +125,7 @@ def get_state() -> dict:
         state["error"] = f"invalid image_backend value in settings: {backend!r}"
         return state
     state.update(
+        schema=raw.get("schema", SCHEMA_VERSION),
         configured=True,
         image_backend=backend,
         default=False,
@@ -129,6 +133,8 @@ def get_state() -> dict:
         updated_at=raw.get("updated_at"),
         local=_merged_local(raw.get("local")),
     )
+    if "migrated_from" in raw:
+        state["migrated_from"] = raw["migrated_from"]
     return state
 
 
@@ -141,6 +147,7 @@ def save_state(backend: str, set_by: str) -> dict:
     previous, _ = _read_raw(path)
     local = _merged_local(previous.get("local") if isinstance(previous, dict) else None)
     data = {
+        "schema": SCHEMA_VERSION,
         "image_backend": backend,
         "set_by": set_by,
         "updated_at": _now(),
@@ -206,10 +213,10 @@ def status_state(ping_server: bool = True) -> dict:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Read or change the saved image backend (opencode | local).")
+    parser = argparse.ArgumentParser(description="Read or change the saved raster image backend (local | opencode).")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("get", help="print the saved choice (default opencode when no file exists)")
+    sub.add_parser("get", help="print the saved choice (default local when no file exists)")
 
     p_status = sub.add_parser("status", help="saved choice plus local ComfyUI stack readiness")
     p_status.add_argument("--no-ping", action="store_true", help="skip the local server check")

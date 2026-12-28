@@ -21,7 +21,7 @@ Commands (JSON on stdout; exit 0 on success, non-zero on failure):
     local_image.py free
 
 Settings (paths, base URL) come from scripts/image_backend.py's saved choice,
-with PLS_SETTINGS_PATH honoured for tests.
+with PRS_SETTINGS_PATH honoured for tests.
 """
 
 from __future__ import annotations
@@ -804,7 +804,7 @@ def cmd_free(args) -> dict:
 # ---------------------------------------------------------------------------
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Local ComfyUI backend for product-lifestyle-photography.")
+    parser = argparse.ArgumentParser(description="Local ComfyUI backend for product-render-studio.")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_status = sub.add_parser("status", help="check install, models and server (optionally start the server)")

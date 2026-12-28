@@ -1,5 +1,9 @@
 # Two image backends (OpenCode default + local ComfyUI) with a remembered choice
 
+> **Superseded in part by [ADR 0004](0004-split-product-render-studio.md).** The Local backend and
+> its settings now live in `product-render-studio` under `product-render-studio.json`; the slim
+> `product-lifestyle-photography` skill is OpenCode only.
+
 ## Context
 
 `skills/product-lifestyle-photography` generated images through the client's built-in image tool,

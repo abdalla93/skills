@@ -1,9 +1,9 @@
 # Blender render route (true 3D)
 
-Read when the user said yes to the 3D-render ask (or asked for a 3D render) and the product has a
-real mesh to render: one the user supplied, or an approved approximate model for a simple
-hard-surface product. This is route 1 of **3D render (optional)** in `SKILL.md`; use the
-image-tool 3D-style render (`assets/3d-render-brief.md`) or the hand-off prompt in every other case.
+Read when the user requests a 3D render and the product has a real mesh to render: one the user
+supplied, or an approved approximate model for a simple hard-surface product. This is route B in
+`SKILL.md`; use the image-tool 3D-style render (`assets/3d-render-brief.md`) or the hand-off prompt
+in every other case.
 
 ## 1. Source of the 3D model
 
@@ -38,50 +38,17 @@ Ask before building, in one line:
 > photos and render it — it will be a simplification, not an exact replica. Or I can make the
 > 3D-style render instead.
 
-Only on yes, write the model builder in the working folder (for example `work/<slug>/model.py`),
-run it to save a `.blend` or export a `.glb`, render that with the studio script, and keep the
-builder script beside the deliverable. Pull dimensions or proportions only from Product Lock values
-the user gave; otherwise pick a plausible size, say so, and never present it as measured. Label
-the result **"approximate model from the reference photos"**.
+Only on yes, write a product-specific copy of `assets/approx-model-template.py` in the working
+folder (for example `work/<slug>/model.py`). Export a `.glb` (for the viewer or Blender) and/or
+`.blend`, render it with the studio script, and keep the builder script beside the deliverable. Pull
+dimensions or proportions only from Product Lock values the user gave; otherwise pick a plausible
+size, say so, and never present it as measured. Label the result **"approximate model from the
+reference photos"**.
 
-Minimal builder starting point (lathe profile; adapt or replace it per product):
-
-```python
-# blender -b --factory-startup --python model.py
-import bpy, bmesh, math
-from mathutils import Vector
-
-bpy.ops.wm.read_factory_settings(use_empty=True)
-profile = [(0.0, 0.0), (0.045, 0.0), (0.050, 0.006), (0.054, 0.092),
-           (0.050, 0.092), (0.046, 0.010), (0.0, 0.010)]           # (radius, height), metres
-segments = 64
-verts = [(r * math.cos(2 * math.pi * s / segments), r * math.sin(2 * math.pi * s / segments), z)
-         for r, z in profile for s in range(segments)]
-faces = []
-for i in range(len(profile) - 1):
-    for s in range(segments):
-        a = i * segments + s
-        b = i * segments + (s + 1) % segments
-        faces.append((a, b, b + segments, a + segments))
-mesh = bpy.data.meshes.new("ProductMesh")
-mesh.from_pydata(verts, [], faces)
-mesh.update()
-obj = bpy.data.objects.new("Product", mesh)
-bpy.context.scene.collection.objects.link(obj)
-bm = bmesh.new(); bm.from_mesh(mesh)
-bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-bm.to_mesh(mesh); bm.free()
-mat = bpy.data.materials.new("Glaze")
-mat.use_nodes = True
-bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-bsdf.inputs["Base Color"].default_value = (0.72, 0.69, 0.63, 1.0)   # linear colour from the Lock
-bsdf.inputs["Roughness"].default_value = 0.35
-mesh.materials.append(mat)
-bpy.ops.wm.save_as_mainfile(filepath="work/product-model.blend")
-```
-
-Check the model's silhouette and part counts against the references before rendering — a wrong
-procedural model is a failed render.
+`assets/approx-model-template.py` is a minimal lathe-profile starting point (accepts `-- --out
+<model.glb> [--blend <model.blend>]`); adapt or replace it per product, adding every part and count
+from the Lock. Check the model's silhouette and part counts against the references before rendering —
+a wrong procedural model is a failed render.
 
 ## 2. Freshness check — before every Blender render
 
@@ -97,20 +64,25 @@ Run `scripts/check_blender.py --json` (or the equivalent steps by hand):
    knows the LTS lines; add a new line to `KNOWN_LTS_SERIES` in `check_blender.py` when Blender
    announces one). Checked 27 Dec 2026: stable **5.3.1**, LTS **5.2.6**.
 3. Accept the installed version when it equals the current stable **or** the current LTS.
-   - `outdated` (older than both, including an older patch of an accepted series) → **update
-     before rendering** (section 3). Never render with an outdated build.
-   - `unaccepted` (not the current stable or LTS, e.g. a pre-release) → replace it with an
-     accepted release before rendering.
+   - `outdated` (older than both, including an older patch of an accepted series) → ask before
+     updating (section 3). Do not render with it unless the user declines the fallback and explicitly
+     accepts an unverified render.
+   - `unaccepted` (not the current stable or LTS, e.g. a pre-release) → ask before replacing it with
+     an accepted release.
    - `unverified` (release index unreachable) → say *"couldn't verify Blender is current"*; proceed
      only on the user's explicit OK and record `Blender <version> (unverified)`.
-   - `missing` → install it (section 3).
+   - `missing` → ask before installing (section 3).
 
 The check runs only on a run that actually uses this route.
 
-## 3. Install / update
+## 3. Install / update — only with explicit consent
 
-Post a one-line notice in the reply before doing it: *"Blender 5.3.1 not found — installing…"* or
-*"Blender 5.2.5 is older than 5.2.6 — updating…"*.
+**Ask before installing or updating; never download unasked.** One line in the reply, then wait for
+the user's yes: *"Blender 5.3.1 is not installed — install it (about 370 MB) and do the Blender
+render, or use a 3D-style still instead?"* or *"Blender 5.2.5 is older than 5.2.6 — update it, or
+use a 3D-style still instead?"* Only on explicit yes install or update. If the user declines, fails
+to answer, or the install fails, stop this route and fall back to the image-tool 3D-style render or
+the hand-off prompt.
 
 Method, in order:
 
@@ -131,7 +103,8 @@ then the current stable. Record the exact version used (`blender --version`).
 
 If the install or update fails, stop this route, say what failed, and fall back to the image-tool
 3D-style render or the hand-off prompt if one is available — labelled as that, never as a Blender
-render.
+render. `scripts/check_blender.py` only checks by default; `portable-install` downloads only when
+explicitly invoked after consent.
 
 ## 4. Render the studio shot
 
@@ -151,7 +124,7 @@ version, bounds, engine and any warnings. It adds no props, text, overlays or pe
 
 - **Backdrop:** `neutral` (default) is a soft light-grey seamless backdrop with a grounded contact
   shadow; `white` is for a render meant as a marketplace main image — verify the corners are pure
-  RGB 255,255,255 and the product fills the frame per `references/marketplaces.md`.
+  RGB 255,255,255 and the product fills the frame per `references/qa-gates.md`.
 - **Views:** `three-quarter` (default) at mid-height; `iso` is orthographic; use `front`, `side`
   or `back` only for views the references actually support.
 - **Aspect:** square 1:1 by default; pass `--size WxH` to match the request (e.g. `2048x2560` for 4:5).
@@ -168,7 +141,7 @@ near-white at 0 and better at `--exposure -0.7`. Harmless on 5.3.1: `Material.us
 
 ## 5. QA, label and report
 
-Run the same must-pass product-fidelity checks as any candidate (`references/failure-modes.md`),
+Run the same must-pass product-fidelity checks as any candidate (`references/qa-gates.md`),
 against the reference photos:
 
 - silhouette and proportions match the product (not just the model);
@@ -178,5 +151,8 @@ against the reference photos:
 Record the result in the QA table and deliver:
 
 - image path, **route** (`Blender render — supplied model` or `Blender render — approximate model from the reference photos`), **Blender version** and, for supplied models, the file name the user gave;
-- `3D render / CGI visualization — not a photograph` as the label (in the deliverable text and metadata, never painted on the image);
-- any residual defects and the marketplace notes that apply (`references/marketplaces.md` — e.g. Etsy still needs one unedited real photo; Google Shopping needs the `TrainedAlgorithmicMedia` tag).
+- the exact honesty wording from `references/qa-gates.md`, including
+  `3D render / CGI visualization — not a photograph.` (in the deliverable text and metadata, never
+  painted on the image);
+- any residual defects and the marketplace notes that apply (`references/qa-gates.md` — e.g. Etsy
+  still needs one unedited real photo; disclosure/metadata rules vary by platform).

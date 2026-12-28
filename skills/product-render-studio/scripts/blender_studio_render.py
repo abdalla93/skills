@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Headless studio product render for the product-lifestyle-photography skill.
+"""Headless studio product render for the product-render-studio skill.
 
 Run inside Blender (Blender 5.x; see references/blender-render.md):
 
@@ -14,7 +14,7 @@ the model automatically, renders one still and prints one `RESULT {...}` JSON li
 Blender version, model bounds and any warnings. It never adds text, props or overlays.
 
 The model is rendered as supplied: the script does not reshape it. Check the render against the
-reference photos (references/failure-modes.md) before delivering it.
+reference photos (references/qa-gates.md) before delivering it.
 """
 import argparse
 import json

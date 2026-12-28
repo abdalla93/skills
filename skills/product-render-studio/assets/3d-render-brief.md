@@ -1,8 +1,8 @@
 # 3D Product Render Brief (paste-ready)
 
-Use with an image tool that accepts reference images when the user said yes to the 3D-render ask
-and the render is made with the image tool (3D-style render). Attach all product photos in order,
-fill in the PRODUCT LOCK, delete the lines that do not apply, then paste everything.
+Use with an image tool that accepts reference images when the user requests a 3D still without a
+supplied model and the still is made with an image tool (3D-style render). Attach all product photos
+in order, fill in the PRODUCT LOCK, delete the lines that do not apply, then paste everything.
 
 ---
 

@@ -1,8 +1,8 @@
 # Local backend — ComfyUI on this PC
 
-The zero-extra-cost image backend for `product-lifestyle-photography`. Read this before the first
-Local run. Selection, memory and fallback rules live in `SKILL.md` → **Image backend**; this file
-covers the stack itself.
+The zero-extra-cost Local backend for `product-render-studio`. Read this before the first Local run.
+Opening questions, saved state and fallback rules live in `SKILL.md`; this file covers the stack
+itself.
 
 The Local backend runs **ComfyUI Portable v0.50.0** headlessly on this PC and talks to its HTTP API
 on `http://127.0.0.1:8188` through `scripts/local_image.py`. The app, models, caches and outputs sit
@@ -19,7 +19,7 @@ on `H:\AI\`; only the small backend-choice JSON lives on `C:`.
 | Logs | `H:\AI\logs\comfy.log` |
 | Hugging Face token / caches | `H:\AI\cache\hf\` |
 | API-format workflow exports | `H:\AI\workflows\` and `assets/comfy/` |
-| Saved backend choice | `C:\Users\abdal\.config\opencode\skill-settings\product-lifestyle-photography.json` |
+| Saved backend choice | `C:\Users\abdal\.config\opencode\skill-settings\product-render-studio.json` |
 
 Server rules: bind `127.0.0.1` only (never bare `--listen` or port-forward), keep
 `--disable-partner-nodes` on, no untrusted custom nodes. The server is started on demand by
@@ -127,7 +127,7 @@ the Product fidelity box.
    from the reference (or choose an angle where it is not readable) and re-check at 100% crop.
 5. **Verify.** Run `scripts/qa_sheet.py` against the references, inspect 100% crops of every
    product/label area (OCR the text when present), then score the must-pass boxes from
-   `references/failure-modes.md`. Record which protection steps ran in `run.json`/the deliverable.
+   `references/qa-gates.md`. Record which protection steps ran in `run.json`/the deliverable.
 
 **3D-style render (new studio view).** The product is re-posed and re-scaled, so no protection step
 can restore real product pixels: `--mask` would paste the old background, any wrapped areas and the
@@ -177,9 +177,10 @@ time (the script runs candidates sequentially). First candidate after server sta
 
 ## Calibration and gates on this PC
 
-Measured 28 Dec 2026 on RTX 3060 Ti 8 GB / Ryzen 7 5800X / 31.9 GB RAM, models on an HDD. Full
-scorecards, crops and outputs: `H:\SkillsOutput\product-lifestyle-photography\local-calibration\`
-(`scorecard.md`).
+Measured 28 Dec 2026 on RTX 3060 Ti 8 GB / Ryzen 7 5800X / 31.9 GB RAM, models on an HDD. Historical
+scorecards, crops and outputs (evidence, not part of the skill):
+`H:\SkillsOutput\product-lifestyle-photography\local-calibration\` (`scorecard.md`); new validation
+evidence lives under `H:\SkillsOutput\product-render-studio\validation\`.
 
 - **Gate 1 (stack): PASS.** ComfyUI v0.50.0 answers `/api/system_stats` on 127.0.0.1:8188; smoke
   graph returns a PNG; klein4b, flux3, BiRefNet and 4x-ESRGAN files are listed in
@@ -205,7 +206,7 @@ scorecards, crops and outputs: `H:\SkillsOutput\product-lifestyle-photography\lo
   batches on the same seeds/captions as klein4b: **4/6 pass** (stools 2/3 with the rear-panel caption,
   chair 2/3) vs klein4b 2/6 raw. Failures: one stool seed tufted the smooth rear panel, one chair
   seed dropped the backrest peg. Small batch — directional, not a benchmark.
-- **3D-style render (image-tool route), 28 Dec 2026.** Blue chair, 1024×1024 1:1, seeds 4001–4003,
+- **3D-style render (3D-style route), 28 Dec 2026.** Blue chair, 1024×1024 1:1, seeds 4001–4003,
   caption `blue-chair-3d.txt` (filled `assets/3d-render-brief.md`): klein4b **0/3** — all three lost
   the small black peg on the backrest's top-right corner (signature detail), seed 4001 also drew a
   6-arm base / 6 casters; flux3 **3/3** pass (peg, 5 arms + 5 casters, T band + lumbar band, armrest

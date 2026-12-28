@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Blender freshness check and portable-install helper for product-lifestyle-photography.
+"""Blender freshness check and portable-install helper for product-render-studio.
 
 Check mode (default):
     python check_blender.py [--json] [--blender PATH] [--release-url URL] [--timeout SECONDS]
@@ -7,10 +7,13 @@ Check mode (default):
 Prints the installed Blender, the newest stable and newest LTS releases from the official release
 index (https://download.blender.org/release/), and a state:
     ok          installed version equals the current stable or the current LTS release
-    outdated    older than both accepted releases -> update before rendering
-    unaccepted  not the current stable or LTS (for example a pre-release) -> replace it
-    missing     no Blender found -> install it (package manager first, portable as fallback)
+    outdated    older than both accepted releases -> ask before updating; do not render by default
+    unaccepted  not the current stable or LTS (for example a pre-release) -> ask before replacing
+    missing     no Blender found -> ask before installing (package manager first, portable fallback)
     unverified  Blender found but the release index could not be read -> ask the user
+
+portable-install downloads only when invoked explicitly after the user's consent.
+Never install or download Blender unasked.
 
 Portable fallback (no admin rights needed; Windows x64 and Linux x64 only):
     python check_blender.py portable-install [--version X.Y.Z] [--dir DIR] [--force] [--dry-run]
@@ -37,7 +40,7 @@ import zipfile
 from pathlib import Path
 
 DEFAULT_RELEASE_URL = "https://download.blender.org/release/"
-USER_AGENT = "product-lifestyle-photography-skill/2.1 (+blender-check)"
+USER_AGENT = "product-render-studio-skill/1.0 (+blender-check)"
 TOOLS_DIR_NAME = "product-skill-tools"
 
 # Blender LTS lines (major, minor). A new LTS line is announced roughly every 1-2 years:
