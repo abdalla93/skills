@@ -1,9 +1,9 @@
 # Prompt formats by tool (handoff guide)
 
-Use when this session has no image tool, or when the user will paste the prompt into their own tool.
-The Product Lock and prompt content stay the same across tools; only the packaging changes. Always give
-the user: the prompt, which reference photos to attach and in what order, the aspect ratio, and what to
-check on the result.
+Use when this session has no built-in image tool, or when the user will paste the prompt into their
+own tool. The Product Lock and prompt content stay the same across tools; only the packaging changes.
+Always give the user: the prompt, which reference photos to attach and in what order, the aspect
+ratio, and what to check on the result.
 
 ## Chat-style reference-image models (ChatGPT / GPT Image, Gemini / Nano Banana, Copilot, etc.)
 
@@ -34,12 +34,15 @@ check on the result.
 - Hex colours work for edits when tied to a specific object ("the armrests in colour #C0C0C0").
 - Text replacement: quote both strings — Replace 'OLD' with 'NEW'.
 
-## Stable Diffusion / ComfyUI / local pipelines
+## Stable Diffusion / ComfyUI / local pipelines (user's own tool)
 
 - Use the dedicated negative prompt field for the avoid list (short and targeted).
 - For product fidelity use inpainting with a mask or reference conditioning (IP-Adapter, ControlNet,
   reference-only) rather than text-only generation.
 - Keep the product large in frame; small logos and text will garble — composite them afterwards.
+- Open-weight editors take a full descriptive caption, not a short instruction: write the whole scene
+  (product, setting, light, camera, quality) and say which reference is which ("Image 1 is the
+  product reference …").
 
 ## Ideogram
 

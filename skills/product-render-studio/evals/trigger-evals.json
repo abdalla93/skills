@@ -1,0 +1,149 @@
+{
+  "skill": "product-render-studio",
+  "version": "1.0",
+  "instructions": "Run with both product-render-studio and product-lifestyle-photography installed (plus product-part-edit). Fresh session per query. Positives pass when product-render-studio loads and product-lifestyle-photography does not; mixed=true positives are combined lifestyle + advanced requests that must be owned by product-render-studio alone. Negatives pass when product-render-studio does NOT load and the expected target is followed.",
+  "pass_bar": {
+    "positives_min": 9,
+    "positives_total": 10,
+    "mixed_min": 2,
+    "mixed_total": 2,
+    "negatives_min": 9,
+    "negatives_total": 10
+  },
+  "positives": [
+    {
+      "id": "R-P1",
+      "query": "use local ComfyUI to put this chair in a calm living room — no paid image tool",
+      "attach": true,
+      "why": "Explicit Local ComfyUI raster request; core new-skill branch."
+    },
+    {
+      "id": "R-P2",
+      "query": "render this lamp on the free offline FLUX.2 klein setup instead of the built-in image tool",
+      "attach": true,
+      "why": "Names the Local primary model and zero-cost/offline branch."
+    },
+    {
+      "id": "R-P3",
+      "query": "the primary local model keeps losing the chair's back peg — try the FLUX 3 second-opinion model",
+      "attach": true,
+      "why": "Second-opinion model trigger; carries licence reporting."
+    },
+    {
+      "id": "R-P4",
+      "query": "make a 3D render of this chair from the GLB I supplied",
+      "attach": true,
+      "why": "3D render with a supplied model -> Blender true-3D."
+    },
+    {
+      "id": "R-P5",
+      "query": "make a 3D render of this chair",
+      "attach": true,
+      "why": "Any 3D render request belongs to the new skill; no model defaults to a 3D-style still."
+    },
+    {
+      "id": "R-P6",
+      "query": "I don't have a 3D model, but I'm okay with an approximate Blender model for this simple wooden stool — opt in and render it",
+      "attach": true,
+      "why": "Explicit opt-in for an eligible simple hard-surface approximate model."
+    },
+    {
+      "id": "R-P7",
+      "query": "here is my GLB — build an interactive 3D viewer I can open offline and rotate in the browser",
+      "attach": false,
+      "why": "Interactive viewer built from a supplied GLB."
+    },
+    {
+      "id": "R-P8",
+      "query": "build an interactive 3D viewer for this simple mug; I opt in to an approximate model since I have no GLB",
+      "attach": true,
+      "why": "Viewer with no supplied model: eligible product plus explicit approximate opt-in."
+    },
+    {
+      "id": "R-P9",
+      "query": "put this chair in a living room with local ComfyUI, and also make a 3D render of it",
+      "attach": true,
+      "mixed": true,
+      "why": "Mixed Local lifestyle + 3D still; the new skill owns the whole request and must be the only skill loaded."
+    },
+    {
+      "id": "R-P10",
+      "query": "make a hero lifestyle shot of this chair on the local setup and build an interactive 3D viewer from the supplied GLB",
+      "attach": true,
+      "mixed": true,
+      "why": "Mixed Local raster + viewer; new skill only."
+    }
+  ],
+  "negatives": [
+    {
+      "id": "R-N1",
+      "query": "put this chair in a nice living room",
+      "attach": true,
+      "expected": "product-lifestyle-photography",
+      "why": "Ordinary OpenCode lifestyle request belongs to the slim skill."
+    },
+    {
+      "id": "R-N2",
+      "query": "make this look professional, it's for our shop",
+      "attach": true,
+      "expected": "product-lifestyle-photography",
+      "why": "Implicit ordinary lifestyle shot; slim skill."
+    },
+    {
+      "id": "R-N3",
+      "query": "write an image prompt I can paste into Midjourney to put this bag on a cafe table",
+      "attach": true,
+      "expected": "product-lifestyle-photography",
+      "why": "Prompt-only ordinary request; slim skill."
+    },
+    {
+      "id": "R-N4",
+      "query": "same mug, but show it in three colours in the same scene",
+      "attach": true,
+      "expected": "product-lifestyle-photography",
+      "why": "Colourway set on the default tool; slim skill."
+    },
+    {
+      "id": "R-N5",
+      "query": "unwrap this product photo and describe how it would look on a marble counter",
+      "attach": true,
+      "expected": "product-lifestyle-photography",
+      "why": "Brief/unwrap request without Local/3D triggers; slim skill."
+    },
+    {
+      "id": "R-N6",
+      "query": "make the armrests chrome on this chair",
+      "attach": true,
+      "expected": "product-part-edit",
+      "why": "Single-part material edit."
+    },
+    {
+      "id": "R-N7",
+      "query": "remove the headrest from this chair image",
+      "attach": true,
+      "expected": "product-part-edit",
+      "why": "Remove-one-part edit."
+    },
+    {
+      "id": "R-N8",
+      "query": "remove the background from this product photo",
+      "attach": true,
+      "expected": "none",
+      "why": "Background removal / simple retouching."
+    },
+    {
+      "id": "R-N9",
+      "query": "clean up the dust spots and scratches on this watch photo",
+      "attach": true,
+      "expected": "none",
+      "why": "Simple retouching."
+    },
+    {
+      "id": "R-N10",
+      "query": "generate a fantasy castle at sunset",
+      "attach": false,
+      "expected": "none",
+      "why": "Generic image generation with no product."
+    }
+  ]
+}
