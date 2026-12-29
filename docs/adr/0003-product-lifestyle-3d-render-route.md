@@ -1,6 +1,6 @@
 # Optional 3D product render: ask every run, image-tool default, Blender as the optional true-3D route
 
-> **Superseded in part by [ADR 0004](0004-split-product-render-studio.md).** The 3D route now lives
+> **Superseded in part by [ADR 0005](0005-split-product-render-studio.md).** The 3D route now lives
 > in `product-render-studio`; the every-run ask is dropped; Blender install/update requires explicit
 > consent.
 

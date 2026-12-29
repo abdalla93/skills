@@ -65,10 +65,10 @@ questions (3D render and image backend). The core OpenCode-only workflow had not
 
 ## Supersedes
 
-- **ADR 0002** (3D route asked every run; Blender auto-install/update with notice): the 3D route moves
+- **ADR 0003** (3D route asked every run; Blender auto-install/update with notice): the 3D route moves
   to `product-render-studio`; the every-run ask is dropped; Blender install/update now requires
   explicit consent.
-- **ADR 0003** (two backends in `product-lifestyle-photography`; settings in
+- **ADR 0004** (two backends in `product-lifestyle-photography`; settings in
   `product-lifestyle-photography.json`; slim default OpenCode): the Local backend and settings move
   to `product-render-studio` under a new filename; the new skill's default is Local; the slim skill
   is OpenCode only.
