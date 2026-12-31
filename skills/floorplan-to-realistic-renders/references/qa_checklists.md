@@ -77,11 +77,12 @@ Coordinate system: right-handed X east / Y north / Z up (origin ...). Image Y-do
 ## 6. Packaging / zip checklist
 
 - [ ] Zip built only after final QA and docs are complete.
-- [ ] Member list documented in README/package manifest; zip scope stated (visual-only vs includes docs/blends/specs).
+- [ ] Member list documented in README under a `Package members` heading (tables/bullets with backticked paths and a `**N members**` count); zip scope stated (visual-only vs includes docs/blends/specs).
 - [ ] Extract zip into a clean temp folder; SHA-256 each extracted entry equals the workspace final.
+- [ ] `python -X utf8 scripts/verify_package.py <package_dir> --json <work>/verify_package.json` returns PASS: README member list/count, manifest hashes, zip member set/hashes, image integrity, no `.blend1`/`.pyc`/`__pycache__` strays, and no stray `C:\SkillsOutput` mirror for non-C drives. Write the report outside the package so it never invalidates the manifest.
 - [ ] Raw top/dollhouse entries inside zip are already map-oriented (M1/M2); no post-flipped raw labelled as raw.
 - [ ] Blind caption pass on extracted terrace-visible images (plan sheet, dollhouse, terrace eye view, living view, raw top); no bed-like term for terrace.
-- [ ] Object-name scan on rebuilt .blend files: no `Daybed`/`Bunk`/`Crib` names; no terrace soft/cushion/pillow/throw groups; allowed outdoor groups only.
+- [ ] Object-name scan (or metadata scan) on rebuilt .blend files via `blender_qa.py --mode eye --targets ...`: no `daybed`/`bunk`/`crib` names outside bedrooms; no terrace soft/cushion/pillow/throw groups; allowed outdoor groups only. Helper must PASS; eye mode without targets is a FAIL, not a skip.
 - [ ] README/docs counts and statements match actual files.
 
 ## 7. Final-message checklist

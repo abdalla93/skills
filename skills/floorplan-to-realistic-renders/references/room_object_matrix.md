@@ -1,7 +1,7 @@
 # Room / object plausibility matrix & registry
 
 Hard gate for Step 4–7. Category labels never override what an object looks like.
-Extend this registry explicitly in `plan_spec.json` before adding a new category.
+Extend this registry explicitly before adding a new category: add categories additively with a `registry_extensions` object in `furniture_plan.json` or `plan_spec.json` (`{category: {rooms: [room_types], reason}}`) or pass `--registry-extension ext.json` to `check_contract.py`; the contract report lists every extension used. Built-in common variants: `dining_table_4`, `dining_table_6`, `under_counter_fridge`, `extractor_hood`.
 
 ## 1. Category → allowed room types
 
@@ -11,11 +11,11 @@ Room `type` values come from `rooms[].type` in `plan_spec.json`: `bedroom`, `liv
 |---|---|---|
 | `bed` | `bedroom` | **Only bedrooms.** Bed-like signature applies to all other categories. |
 | `nightstand`, `wardrobe_media_unit` | `bedroom` | `wardrobe` may also be allowed in `dressing` |
-| `sofa_3seat`, `armchair`, `coffee_table`, `side_table`, `dining_table_8`, `dining_chair` | `living_dining` | Not outdoors, not in bedrooms unless explicitly approved in an opted-in programme |
+| `sofa_3seat`, `armchair`, `coffee_table`, `side_table`, `dining_table_8`, `dining_table_6`, `dining_table_4`, `dining_chair` | `living_dining` | Not outdoors, not in bedrooms unless explicitly approved in an opted-in programme |
 | `rug` | `bedroom`, `living_dining`, `dressing`, `circulation`, `entrance_lobby` | Not in kitchen/bathroom (bath mat is separate) or outdoors |
 | `doormat` | `living_dining`, `entrance_lobby` | Approved added item when not drawn |
 | `media_console_tv` | `bedroom`, `living_dining` | Wall-mounted TV stays inside |
-| `base_cabinets_counter`, `sink`, `hob`, `tall_unit_fridge`, `upper_cabinets` | `kitchen` | Upper cabinets/hood/backsplash are approved added items unless drawn |
+| `base_cabinets_counter`, `sink`, `hob`, `tall_unit_fridge`, `under_counter_fridge`, `upper_cabinets`, `extractor_hood` | `kitchen` | Upper cabinets/hood/backsplash are approved added items unless drawn |
 | `vanity_basin`, `wc`, `shower`, `mirror` | `bathroom` (`mirror` also `dressing`, `entrance_lobby`) | |
 | `table_lamp` | `living_dining`, `bedroom` | Approved added unless drawn |
 | `open_wardrobe_shelving` | `dressing` | Approved added unless drawn |
