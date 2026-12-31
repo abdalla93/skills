@@ -2,7 +2,7 @@
 """JSON contract / semantic lint for the floorplan-to-realistic-renders skill.
 
 Usage:
-  python check_contract.py plan_spec.json [furniture_plan.json] [--out qa_contract.json]
+  python check_contract.py plan_spec.json [furniture_plan.json] [--out qa_contract.json] [--registry-extension ext.json ...]
 
 Checks (no Blender / no rendering required):
   * right-handed coordinate metadata
@@ -12,7 +12,14 @@ Checks (no Blender / no rendering required):
   * category/room matrix, bed-like signature only in bedrooms, outdoor registry only in open_sky
   * approvals for added records + decor_registry; plan_furniture purity; proposed-only not rendered
   * source-empty policy consistency
-Exit code 0 = PASS, 1 = FAIL. Extend REGISTRY for new categories explicitly.
+  * registry extensions used (explicitly reported)
+
+Registry extensions (additive only; defaults can never be removed):
+  * JSON file passed with --registry-extension (repeatable), or
+  * "registry_extensions" object in furniture_plan.json or plan_spec.json
+  Format: {"category": ["room_type", ...]} or {"category": {"rooms": ["room_type", ...], "reason": "why"}}.
+  Common variants (dining_table_4/6, under_counter_fridge, extractor_hood) are built in.
+Exit code 0 = PASS, 1 = FAIL, 2 = usage/extension error.
 """
 from __future__ import annotations
 import argparse, json, math, re, sys
@@ -30,11 +37,13 @@ REGISTRY = {
     "wardrobe_media_unit": {"bedroom"}, "media_console_tv": {"bedroom", "living_dining"},
     "rug": {"bedroom", "living_dining", "dressing", "circulation", "entrance_lobby"},
     "sofa_3seat": {"living_dining"}, "armchair": {"living_dining"}, "coffee_table": {"living_dining"},
-    "side_table": {"living_dining"}, "dining_table_8": {"living_dining"}, "dining_chair": {"living_dining"},
+    "side_table": {"living_dining"}, "dining_table_8": {"living_dining"}, "dining_table_6": {"living_dining"},
+    "dining_table_4": {"living_dining"}, "dining_chair": {"living_dining"},
     "doormat": {"living_dining", "entrance_lobby"}, "table_lamp": {"living_dining", "bedroom"},
     "open_wardrobe_shelving": {"dressing"}, "mirror": {"bathroom", "dressing", "entrance_lobby"},
     "shoe_cabinet_bench": {"entrance_lobby"}, "upper_cabinets": {"kitchen"},
     "base_cabinets_counter": {"kitchen"}, "sink": {"kitchen"}, "hob": {"kitchen"}, "tall_unit_fridge": {"kitchen"},
+    "under_counter_fridge": {"kitchen"}, "extractor_hood": {"kitchen"},
     "vanity_basin": {"bathroom"}, "wc": {"bathroom"}, "shower": {"bathroom"},
     "planter_box": {"terrace", "balcony", "courtyard"}, "planter_pot": {"terrace", "balcony", "courtyard"},
     "outdoor_side_table": {"terrace", "balcony", "courtyard"}, "outdoor_bistro_table": {"terrace", "balcony", "courtyard"},
@@ -59,8 +68,60 @@ def rect_of(it):
     return None
 
 
-def check(spec, furniture=None):
+def _normalize_one_extension(raw, source):
+    """Return [{category, rooms:[...], reason, source}] from an extension mapping."""
+    if raw is None:
+        return []
+    if not isinstance(raw, dict):
+        raise ValueError(f"registry_extensions from {source} must be a JSON object mapping category -> room types")
+    out = []
+    for cat, val in raw.items():
+        if not isinstance(cat, str) or not cat.strip():
+            raise ValueError(f"registry extension from {source} has an empty/invalid category key")
+        reason = ""
+        if isinstance(val, list):
+            rooms = val
+        elif isinstance(val, dict):
+            rooms = val.get("rooms", val.get("room_types", val.get("allowed_room_types")))
+            reason = str(val.get("reason", ""))
+            if rooms is None:
+                raise ValueError(f"registry extension '{cat}' from {source} needs 'rooms' (list of room types)")
+        else:
+            raise ValueError(f"registry extension '{cat}' from {source} must be a list or {{rooms:[...], reason}}")
+        if not isinstance(rooms, list) or not rooms or not all(isinstance(r, str) and r.strip() for r in rooms):
+            raise ValueError(f"registry extension '{cat}' from {source} needs a non-empty list of room-type strings")
+        out.append({"category": cat.strip(), "rooms": sorted({r.strip() for r in rooms}), "reason": reason, "source": source})
+    return out
+
+
+def collect_registry_extensions(spec, furniture, extra_extensions=None):
+    """Merge additive registry extensions from spec, furniture doc and CLI files."""
+    entries = []
+    for obj, label in ((spec or {}, "plan_spec.json"), (furniture or {}, "furniture_plan.json")):
+        raw = obj.get("registry_extensions") if isinstance(obj, dict) else None
+        entries += _normalize_one_extension(raw, label)
+    for extra in (extra_extensions or []):
+        if isinstance(extra, dict) and "extensions" in extra and "source" in extra:
+            entries += _normalize_one_extension(extra["extensions"], str(extra["source"]))
+        else:
+            entries += _normalize_one_extension(extra, "cli/registry-extension")
+    registry = {k: set(v) for k, v in REGISTRY.items()}
+    applied, by_cat = [], {}
+    for e in entries:
+        cat = e["category"]
+        before = set(registry.get(cat, set()))
+        added = sorted(set(e["rooms"]) - before)
+        registry.setdefault(cat, set()).update(e["rooms"])
+        rec = {"category": cat, "rooms": e["rooms"], "added_room_types": added,
+               "is_new_category": cat not in REGISTRY, "reason": e["reason"], "source": e["source"]}
+        applied.append(rec)
+        by_cat[cat] = rec
+    return registry, applied, by_cat
+
+
+def check(spec, furniture=None, extra_extensions=None):
     issues, checks = [], {}
+    registry, extensions_applied, extensions_by_cat = collect_registry_extensions(spec, furniture, extra_extensions)
     def add(name, ok, details=""):
         checks[name] = {"pass": bool(ok), "details": details}
         if not ok:
@@ -165,9 +226,10 @@ def check(spec, furniture=None):
         sig = f"{it.get('id', '')} {cat}"
         if (BED_RE.search(sig) or "daybed" in sig.lower()) and rtype != "bedroom":
             bed_bad.append((it.get("id"), cat, rid))
-        if cat not in REGISTRY:
-            unknown_cat.append((it.get("id"), cat)); matrix_bad.append((it.get("id"), cat, "category not in registry"))
-        elif rtype not in REGISTRY[cat]:
+        if cat not in registry:
+            unknown_cat.append((it.get("id"), cat))
+            matrix_bad.append((it.get("id"), cat, "category not in registry (add via registry_extensions)"))
+        elif rtype not in registry[cat]:
             matrix_bad.append((it.get("id"), cat, f"not allowed in room type {rtype} ({rid})"))
         if cat in OUTDOOR_CATS and enc != "open_sky": outdoor_bad.append((it.get("id"), cat, rid))
         if enc == "open_sky" and cat not in OUTDOOR_CATS: outdoor_bad.append((it.get("id"), cat, f"non-outdoor item in {rid}"))
@@ -175,6 +237,14 @@ def check(spec, furniture=None):
     add("items_contained_in_rooms", not contain_bad, contain_bad[:8] if contain_bad else f"{len(items)} items")
     add("outside_bedroom_bedlike_zero", not bed_bad, bed_bad or "0")
     add("room_object_matrix", not matrix_bad, matrix_bad[:8] if matrix_bad else "OK")
+    used_by_items = sorted({it.get("category") for _, it in items if it.get("category") in extensions_by_cat})
+    add("registry_extensions", True, {
+        "extensions_used_by_items": used_by_items,
+        "applied": [{"category": e["category"], "added_room_types": e["added_room_types"],
+                     "is_new_category": e["is_new_category"], "reason": e["reason"], "source": e["source"]}
+                    for e in extensions_applied],
+        "note": "extensions are additive only; defaults cannot be removed",
+    } if extensions_applied else "none used (defaults only)")
     add("outdoor_registry", not outdoor_bad, outdoor_bad[:8] if outdoor_bad else "OK")
 
     # approvals / schedule hygiene
@@ -213,10 +283,28 @@ def main():
     ap.add_argument("spec", help="plan_spec.json")
     ap.add_argument("furniture", nargs="?", default=None, help="furniture_plan.json (optional)")
     ap.add_argument("--out", default="qa_contract.json")
+    ap.add_argument("--registry-extension", action="append", default=[], metavar="EXT_JSON",
+                    help="additive registry extension JSON (repeatable): {category: [room_types] or {rooms:[...], reason}}")
     args = ap.parse_args()
     spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
     furn = json.loads(Path(args.furniture).read_text(encoding="utf-8")) if args.furniture else None
-    res = check(spec, furn)
+    extra = []
+    for path in args.registry_extension:
+        p = Path(path)
+        if not p.exists():
+            print(f"CONTRACT ERROR: registry extension file not found: {p}")
+            sys.exit(2)
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except Exception as exc:
+            print(f"CONTRACT ERROR: cannot parse registry extension {p}: {exc}")
+            sys.exit(2)
+        extra.append({"source": f"file:{p.name}", "extensions": data})
+    try:
+        res = check(spec, furn, extra)
+    except ValueError as exc:
+        print("CONTRACT ERROR:", exc)
+        sys.exit(2)
     Path(args.out).write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
     for k, v in res["checks"].items():
         print(f"{'PASS' if v['pass'] else 'FAIL'}  {k}: {v['details']}")

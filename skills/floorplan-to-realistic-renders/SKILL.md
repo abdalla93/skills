@@ -1,6 +1,8 @@
 ---
 name: floorplan-to-realistic-renders
 description: Turn a 2D house or single-room floor plan (clean drawing, hand sketch, or phone photo of a printed plan) into dimension-faithful, realistic furnished 2D top-down and 3D visuals, with explicit assumptions, semantic plausibility checks, QA overlays and honest limits. Use whenever the user supplies a 2D floor plan image and asks for a realistic 2D and/or 3D furnished house or room that respects the layout, walls, windows, doors and dimensions — including requests for only one room, plans with furniture already drawn, and plans with no furniture.
+metadata:
+  version: "1.1.0"
 ---
 
 # Floor Plan → Realistic Furnished 2D & 3D Visuals
@@ -47,13 +49,16 @@ description: Turn a 2D house or single-room floor plan (clean drawing, hand sket
 ## Step 1 — Normalize the input
 
 1. Preserve the original untouched in the work folder. Work on copies.
-2. If the input is a phone photo:
+2. **Vector-PDF fast path — mandatory first check for any PDF input.** Run `python -X utf8 scripts/extract_vector_pdf.py input.pdf --out-dir vector_extract` BEFORE rasterizing or zooming. Read `vector_extract.json` and view `vector_extract_annotated.png`.
+   - If `meta.is_vector_pdf` is true: start from the extracted long H/V wall segments, text spans and `grid_candidates` (dominant line coordinates), and confirm them visually on the annotated PNG. Use `calibration.scale_pt_per_m` / `spans_used` / `excluded` as the calibration baseline (still reconcile with printed dims and log conflicts). When `panels.repeated_panels_detected` is true, crop/model only the panel the user chose (`panels[].bbox_display_pt`); never merge repeated panels.
+   - Fall back to the raster route (steps 3–6) only when `is_vector_pdf` is false/mixed, or the extractor reports `calibration.status != "ok"` — then use the annotated PNG to see which labels are unresolved and measure those spans manually.
+3. If the input is a phone photo:
    - crop to the plan/page; rectify with a four-corner planar homography (e.g., OpenCV `getPerspectiveTransform` + `warpPerspective`) using page or plan corners;
    - verify that long walls/dimension lines are now straight and orthogonal; if corners are hidden, the crop is incomplete, or page curl/lens distortion is severe, ask for a flat scan or a straight-on photo;
    - use faithful upscaling for reading only; never change the aspect ratio.
-3. If the input is a clean digital plan: crop tightly, keep aspect ratio, upscale only faithfully for reading. One plan/floor per image.
-4. Do **not** ask an image model to redraw or "clean up" the plan at this stage.
-5. Record calibration inputs in image pixels only: source size, plan crop, rectified-plan axes, origin px and measured clear spans. Treat image coordinates as Y-down authoring data; convert once to world coordinates when writing `plan_spec.json` (Step 2). Never let Y-down image coordinates become spec/world coordinates.
+4. If the input is a clean digital plan (raster, or mixed PDF where the extractor reports vector + embedded image): crop tightly, keep aspect ratio, upscale only faithfully for reading. One plan/floor per image.
+5. Do **not** ask an image model to redraw or "clean up" the plan at this stage.
+6. Record calibration inputs in image pixels only: source size, plan crop, rectified-plan axes, origin px and measured clear spans. Treat image coordinates as Y-down authoring data; convert once to world coordinates when writing `plan_spec.json` (Step 2). Never let Y-down image coordinates become spec/world coordinates.
 
 ## Step 2 — Extract the spatial contract (`plan_spec.json`)
 
@@ -146,6 +151,10 @@ Read text with OCR plus visual inspection, cross-checking digit by digit. Record
 
 Keep the engine options: **Sweet Home 3D** (free, GPL; auto-cut openings, catalogue, photo; MCP plugin optional with localhost+token auth), **Blender** (free, GPL; `blender -b file.blend -P script.py`; Cycles GPU; script it; BlenderMCP optional localhost/safe mode/token), or **hosted planners** (accounts/credits; verify imported dimensions manually). Build from `plan_spec.json`, never from the 2D AI render, and apply these gates in order:
 
+**QA metadata contract (do this in the builder):** set `scene["fp_model_kind"] = "eye" | "plan" | "dollhouse"` and tag each object (or a parent empty) with custom properties `fp_room` (room id from `plan_spec.json`), `fp_category` (registry category), and optional `fp_group` (focus-target grouping); use `fp_kind = "ceiling" | "roof"` for structure and `fp_transparent = True` for glass-like objects whose names do not contain glass/curtain. `blender_qa.py` reads these tags first and falls back to legacy name heuristics only for untagged scenes — no object-renaming workarounds needed.
+
+**Toolchain note:** on this machine `blender` is on PATH (4.5.12 LTS at `C:\Tools\blender-4.5.12\blender-4.5.12-windows-x64`). Blender's bundled Python lacks host libraries such as `shapely`: precompute polygons/unions/geometry in host Python and pass them to Blender via a JSON export (e.g., `geometry_export.json`) instead of importing shapely inside Blender.
+
 1. **Consume world coordinates directly:** X east, Y north, Z up. No axis swap or mirror at import. Camera positions/targets, light positions, sun direction, top camera centre and look-at labels all use spec coordinates. Record `meta.coordinate_system` and confirm raw top view orientation before styling/compositing.
 2. **Wall construction:** solids from declared non-overlapping wall pieces/groups, truthful openings cut around frames/sills/heads; no overlapping boxes at corners, no co-located cut caps. Before render: pairwise overlap = 0, union preserved, opening inventory matches built wall fragments. A z-fighting pillar class of defect must fail a script, not rely on visual luck.
 3. **Ceiling/roof masks + daylight path:** read `rooms[].enclosure`; generate ceilings/roofs **only** for `enclosed` rooms. `open_sky` and `void` spaces get no ceiling plane, roof slab, soffit or overhang above their polygon; never add a full-footprint roof over the plan. Automated check: (a) ceiling/roof object mask equals `enclosure == enclosed` (eye model); (b) cast rays upward from sample grids on every open_sky/void floor (above wall height) — they must reach sky with zero ceiling/roof hits; and cast rays from each window/slider opening toward the sun — required sun-facing openings must have unobstructed structural paths (report counts/hits in `qa_3d.md`). If a roof is added for exterior appearance, cut it away over open_sky/void footprints.
@@ -168,18 +177,18 @@ Keep the engine options: **Sweet Home 3D** (free, GPL; auto-cut openings, catalo
    - **Exterior simplification:** exterior through windows is a quiet backdrop: sky/world gradient, restrained ground/terrace paving, boundary/massing/hedge kept at/below sill height near windows, 1–2 simple trees placed ≥3 m from openings. No dense leaf-blob canopies, no tall high-contrast boundary wall pressed against windows, no invented landmarks; keep exterior contrast below interior focus.
    - **Added-items gate:** only approved added families in eye/plan/dollhouse builders; no rejected/renamed bed-like objects; every decor object family appears in the approval manifest. Proposed-only additions are listed, not built/rendered.
 9. **Blind semantic caption gate (required):** before packaging, give 1–2 fresh-context reviewers/captioners unlabelled crops of key spaces (especially terrace/outdoor, lobby, hall, lightwell and any source-empty space) from the final raw top-down render and, when available, relevant eye-level/dollhouse renders. Do not show file names, plans, prompts, `furniture_plan.json` or labels. Ask: "For each image, list every object or piece of furniture visible, then say what kind of space it is." FAIL if a terrace/outdoor crop is called a bed/daybed/bedroom or described with bed-like/upholstered-seating terms (mattress, headboard, pillow stack, bedding/duvet/throw, lounger, sofa, banquette) or shows an object the matrix forbids. Record verbatim captions + verdicts in `qa_semantic.md`. If caption fails, delete/replace and re-run; never merely rename.
-10. **QA summary (`qa_3d.md` + `qa_semantic.md`):** orthographic top vs vector (walls, opening inventory, rooms); **wall-overlap/union PASS; ceiling-mask/daylight PASS; raw top orientation without flip PASS; camera clearance + occlusion/focus/foreground PASS; art-offset/curtain-stack checks; blind semantic caption PASS; added-items approval PASS**; no floating/clipped/duplicated furniture; window highlights unclipped; verticals straight; pilot before finals. If no 3D engine was used: label results *"illustrative 3D-style concept render — not a geometry-verified model"* and claim no dimensional fidelity; never feed a whole floor plan to image-to-3D expecting a house.
+10. **QA summary (`qa_3d.md` + `qa_semantic.md`):** orthographic top vs vector (walls, opening inventory, rooms); **wall-overlap/union PASS; ceiling-mask/daylight PASS; raw top orientation without flip PASS; camera clearance + occlusion/focus/foreground PASS; art-offset/curtain-stack checks; blind semantic caption PASS; added-items approval PASS**; no floating/clipped/duplicated furniture; window highlights unclipped; verticals straight; pilot before finals. Run `blender_qa.py --mode eye --targets <camera_targets.json>` on the eye model (eye mode FAILS rather than skips if targets are missing; focus targets default to centre + top-face sampling, or take explicit `anchor`/`samples` in the targets JSON); use `--mode plan` / `--mode dollhouse` for cut models. If no 3D engine was used: label results *"illustrative 3D-style concept render — not a geometry-verified model"* and claim no dimensional fidelity; never feed a whole floor plan to image-to-3D expecting a house.
 
 ## Step 7 — Package and report
 
-Deliver a folder containing (as applicable):
+Deliver a folder — default `H:\SkillsOutput\floorplan-to-realistic-renders\<slug>\` (or a folder in the working directory if `H:` is unavailable) unless the user names another path — containing (as applicable):
 - `input_original.*`, `rectified_plan.png`;
 - `plan_spec.json`, `plan_vector.svg/png`, `furniture_plan.json`, `added_items.md` (or registry section) and `proposed_additions` if any;
 - `assumptions_and_limits.md`, `qa_geometry.md`, `qa_2d.md`, `qa_3d.md`, `qa_semantic.md` (or one `qa_report.md`);
 - `plan_2d_realistic.png`, `plan_2d_overlay_check.png`, 3D stills, raw top/dollhouse renders (only if already map-oriented) and editable 3D file (`.sh3d`/`.blend`/glTF) if built.
 
 Packaging rules:
-- If a zip is produced, list its members in README, state whether it is visual-only or includes docs/blends/specs, build it only from post-QA finals, and verify extracted member hashes + visual/caption check (no stale rendered artifacts).
+- If a zip is produced, list its members in README under a `Package members` heading (tables/bullets with backticked paths and a `**N members**` count), state whether it is visual-only or includes docs/blends/specs, build it only from post-QA finals, and keep the hash files outside the zip. Then run the verifier before delivery: `python -X utf8 scripts/verify_package.py <package_dir> --json <work>/verify_package.json`. It checks README member list/count vs actual files, manifest hashes vs disk, zip member set/hashes, image integrity, stray backup/cache files (`.blend1`, `.pyc`, `__pycache__`), and the `C:\SkillsOutput` stray-mirror guard for non-C drives. Fix every FAIL and rebuild the zip as needed; the verifier must PASS.
 - Raw top/dollhouse entries are valid only if authored map-oriented (no post-flip); never label a post-flipped image as raw orientation.
 
 Final message template (keep short):
@@ -333,8 +342,10 @@ When the plan gives explicit dimensions, they always beat these defaults. Conver
 
 ## Helper references (when present alongside this skill)
 
-- `scripts/check_contract.py` — JSON-level lint of spec/furniture geometry, wall overlap/union, approvals, matrix and source-empty policy (run before any engine).
-- `scripts/blender_qa.py` — read-only Blender scene gate for ceiling masks, daylight rays, camera clearance/occlusion and outdoor bed-like object scan (run on built `.blend`; takes `--targets` JSON).
+- `scripts/extract_vector_pdf.py` — **run first on any PDF**: extracts axis-aligned vector line segments, text spans/numeric labels, repeated-panel translations/bboxes and consensus-calibrated scale (least-squares spans + conflicts) into JSON + annotated PNG. Mandatory fast path when the PDF is vector (no raster archaeology).
+- `scripts/check_contract.py` — JSON-level lint of spec/furniture geometry, wall overlap/union, approvals, matrix and source-empty policy (run before any engine). Built-in variants include `dining_table_4/6`, `under_counter_fridge`, `extractor_hood`; add other categories additively via `--registry-extension ext.json` (repeatable) or a `registry_extensions` object in `furniture_plan.json` / `plan_spec.json`; the report lists extensions used.
+- `scripts/blender_qa.py` — read-only Blender scene gate for ceiling masks, daylight rays, camera clearance/occlusion and outdoor/bed-like scans. Use `--mode eye|plan|dollhouse` (or `auto` with `scene["fp_model_kind"]`/clear filename); eye mode requires `--targets` with views and FAILS when absent. Consumes `fp_room` / `fp_category` / `fp_group` / `fp_kind` object metadata first, with legacy name heuristics only as fallback; focus targets accept `anchor` / `samples` or default to centre + top-face sampling.
+- `scripts/verify_package.py` — post-packaging verifier for README member list/count, manifest hashes, zip member set + hashes, image integrity, stray `.blend1`/cache files and the `C:\SkillsOutput` stray-mirror guard. Must PASS before delivery; write its JSON report outside the package.
 - `references/room_object_matrix.md` — full category/space registry, bed-like signature examples, outdoor vocabulary, approval schema.
 - `references/qa_checklists.md` — blind-caption protocol + QA report/package templates.
 - `templates/plan_spec.example.json`, `templates/furniture_plan.example.json` — schema-shaped examples for the helper scripts.
